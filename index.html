@@ -272,6 +272,19 @@ html.skin2 .card{border-color:transparent}
 .tkc .six{top:-7px;right:-14px;width:auto;padding:0 4px;border-radius:9px;background:var(--text);color:var(--surface);box-shadow:0 0 0 2px var(--surface)}
 .tk.sel .tkc{outline:3px solid var(--accent);outline-offset:3px}
 .pista-det{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+/* ---------- Copa NBA ---------- */
+.cupc .t{font:400 20px/1.1 var(--font-title, inherit);text-transform:uppercase}
+.cupg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cupg.one{grid-template-columns:1fr}
+.cupm{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.cupm .lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.cupt{display:flex!important;align-items:center;gap:8px;width:100%;background:var(--surface)!important;border:1.5px solid var(--line)!important;border-radius:10px!important;padding:6px 8px!important;min-height:0;color:var(--text)!important;font-weight:600;text-align:left}
+.cupt .d{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--tc);box-shadow:0 0 0 2px var(--tr);color:#fff;font:400 10px/30px var(--font-title, inherit);text-align:center;letter-spacing:.3px}
+.cupt .n{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cupt.on{border-color:var(--accent)!important;background:var(--accentlight-orange15, rgba(242,140,40,.12))!important}
+.cupt.empty{opacity:.5}.cupt.empty .d{background:transparent;box-shadow:none;border:1.5px dashed var(--muted)}
+.cupt:disabled{opacity:1!important}.cupt.empty:disabled{opacity:.5!important}
+.cupt.ok{border-color:var(--ok)!important;background:rgba(46,158,98,.1)!important}.cupt.ko{border-color:var(--bad)!important;background:rgba(214,69,69,.08)!important;text-decoration:line-through}
+.cupt .mk{margin-left:auto}.cupt.ok .mk{color:var(--ok)}.cupt.ko .mk{color:var(--bad)}
 /* Arcade (Triples, AIR, DROP): conserva la paleta oscura original dentro del overlay */
 html.skin2 .arcm{
   --bg:#0f1115; --surface:#181b22; --surface2:#20242d; --line:#2b303b;
@@ -864,6 +877,81 @@ function drawPista(){
 }
 function pistaEdit(){ const el = $('#luEd'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
 function pistaTap(id){ if(!S.pista) return; S.pj = id; openView('jugador'); }
+// ---------- Copa NBA: bracket 4-2-1 (cuartos 1, semis 2, final 3; desempate = puntos totales de la final) ----------
+const NBA_NAME = { ATL:'Hawks', BOS:'Celtics', BKN:'Nets', CHA:'Hornets', CHI:'Bulls', CLE:'Cavaliers', DAL:'Mavericks', DEN:'Nuggets', DET:'Pistons', GSW:'Warriors',
+  HOU:'Rockets', IND:'Pacers', LAC:'Clippers', LAL:'Lakers', MEM:'Grizzlies', MIA:'Heat', MIL:'Bucks', MIN:'Timberwolves', NOP:'Pelicans', NYK:'Knicks',
+  OKC:'Thunder', ORL:'Magic', PHI:'76ers', PHX:'Suns', POR:'Trail Blazers', SAC:'Kings', SAS:'Spurs', TOR:'Raptors', UTA:'Jazz', WAS:'Wizards' };
+async function loadCup(){ try{ const { data } = await sb.rpc('cup_state', { p_league:S.league.id }); S.cup = data || null; }catch(e){ S.cup = null; } return S.cup; }
+const cupVisible = c => c && (!c.demo || isComm());
+const cupDate = t => new Date(t).toLocaleString('es-ES', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+async function cupCard(){
+  const c = await loadCup(); if(!cupVisible(c)) return '';
+  const mine = (c.picks || []).find(p => p.user_id === S.user.id);
+  const sub = c.locked ? 'Bracket cerrado · ' + (c.results.final ? 'terminada' : 'en juego') : mine ? 'Tu bracket está guardado · puedes cambiarlo hasta el cierre' : 'Aún no has rellenado tu bracket';
+  return `<div class="card cupc" onclick="openView('copa')" style="cursor:pointer">
+    <div class="between"><div><div class="t">Copa NBA · Bracket</div><div class="small muted">${sub}</div></div><span class="pill ${c.locked ? '' : mine ? 'ok' : 'accent'}">${c.locked ? 'Cerrado' : mine ? 'Guardado' : 'Pendiente'}</span></div>
+    <div class="small" style="margin-top:6px">${c.locked ? 'Toca para ver los brackets de todos y la clasificación.' : 'Cierra ' + cupDate(c.locks_at) + ' · ganador ⚡ segundo capitán + 2M · perfecto +5M'}</div>
+    ${c.demo ? '<div class="small" style="margin-top:6px;color:var(--bad)">Prototipo con cruces de ejemplo: solo lo ve el comisionado.</div>' : ''}</div>`;
+}
+function cupTeam(t, o = {}){ if(!t) return `<button class="cupt empty" disabled><span class="d"></span><span class="n">${o.ph || 'Por decidir'}</span></button>`;
+  const col = NBA_COL[t] || ['#595959', '#ACACAC'];
+  return `<button class="cupt ${o.on ? 'on' : ''} ${o.st || ''}" ${o.click ? `onclick="${o.click}"` : 'disabled'}><span class="d" style="--tc:${col[0]};--tr:${col[1]}">${t}</span><span class="n">${NBA_NAME[t] || t}</span>${o.st === 'ok' ? '<b class="mk">✓</b>' : o.st === 'ko' ? '<b class="mk">✗</b>' : ''}</button>`; }
+async function viewCopa(){
+  const back = '<p style="margin-top:14px"><a href="#" onclick="closeView();return false">← Volver</a></p>';
+  $('#tab').innerHTML = back + '<p class="muted">Cargando…</p>';
+  const c = await loadCup(); if(S.view !== 'copa') return;
+  if(!cupVisible(c)){ $('#tab').innerHTML = back + '<p class="muted">La Copa todavía no está abierta.</p>'; return; }
+  const mine = (c.picks || []).find(p => p.user_id === S.user.id);
+  if(!S.cupDraft || S.cupDraft.season !== c.locks_at) S.cupDraft = { season:c.locks_at, qf: mine ? mine.picks.qf.slice() : [null,null,null,null], sf: mine ? mine.picks.sf.slice() : [null,null], final: mine ? mine.picks.final : null, tb: mine ? mine.tiebreak : '', dirty:false };
+  if(c.locked) return cupDrawLocked(c, back);
+  cupDraw(c, back);
+}
+function cupDraw(c, back){
+  const D = S.cupDraft, q = c.qf, R = c.results || {};
+  const pick = (round, i, t) => `cupPick('${round}',${i},'${t}')`;
+  const qfCard = i => `<div class="cupm"><div class="lbl">${q[i].conf} · cruce ${i % 2 + 1}</div>${[q[i].a, q[i].b].map(t => cupTeam(t, { on: D.qf[i] === t, click: pick('qf', i, t) })).join('')}</div>`;
+  const sfTeams = j => [D.qf[j * 2], D.qf[j * 2 + 1]];
+  const sfCard = j => `<div class="cupm"><div class="lbl">Semifinal ${j ? 'Oeste' : 'Este'}</div>${sfTeams(j).map((t, k) => t ? cupTeam(t, { on: D.sf[j] === t, click: pick('sf', j, t) }) : cupTeam(null, { ph: 'Elige el cruce ' + (k + 1) })).join('')}</div>`;
+  const fin = `<div class="cupm"><div class="lbl">Final · Indianápolis</div>${[D.sf[0], D.sf[1]].map((t, k) => t ? cupTeam(t, { on: D.final === t, click: pick('final', 0, t) }) : cupTeam(null, { ph: 'Campeón del ' + (k ? 'Oeste' : 'Este') })).join('')}</div>`;
+  const done = D.qf.every(Boolean) && D.sf.every(Boolean) && D.final && D.tb;
+  $('#tab').innerHTML = back + `
+    <h1 style="margin-bottom:2px">Copa NBA · Bracket</h1>
+    <p class="small muted" style="margin-top:0">Cierra ${cupDate(c.locks_at)}, al saque del primer partido de cuartos. Hasta entonces nadie ve tu bracket y puedes cambiarlo.</p>
+    ${c.demo ? '<p class="small" style="color:var(--bad)">Prototipo con cruces de ejemplo (los reales se conocen el 28 de noviembre). Lo que guardes ahora se borrará al abrir la Copa.</p>' : ''}
+    <h2>Cuartos <span class="small muted">· 1 punto por acierto</span></h2><div class="cupg">${[0,1,2,3].map(qfCard).join('')}</div>
+    <h2>Semifinales <span class="small muted">· 2 puntos</span></h2><div class="cupg">${[0,1].map(sfCard).join('')}</div>
+    <h2>Final <span class="small muted">· 3 puntos</span></h2><div class="cupg one">${fin}</div>
+    <h2>Desempate</h2>
+    <div class="card"><label class="small muted" for="cupTb">Puntos totales de la final (sumando los dos equipos)</label>
+      <input id="cupTb" type="number" inputmode="numeric" min="100" max="400" placeholder="Ej.: 228" value="${D.tb ?? ''}" style="margin-bottom:0"></div>
+    <div class="card small" style="margin-top:10px">
+      <b>Premios.</b> Ganador: ⚡ segundo capitán (en la jornada que elija, otro jugador puntúa ×2) y +2M. Bracket perfecto (11 de 11): +5M. Segundo: 🏅 mención. Si hay empate a puntos, decide quien más se acerque en el desempate; si sigue el empate, se reparte el premio.</div>
+    <button id="cupSave" style="width:100%;margin-top:12px" ${done && D.dirty ? '' : 'disabled'}>${!done ? 'Completa el bracket para guardarlo' : D.dirty ? 'Guardar mi bracket' : 'Bracket guardado'}</button>
+    <p class="small muted" style="text-align:center">${c.submitted} de ${S.members.length || 3} equipos lo han enviado</p>`;
+  $('#cupTb').oninput = e => { D.tb = e.target.value ? +e.target.value : ''; D.dirty = true; const b = $('#cupSave'); const ok = D.qf.every(Boolean) && D.sf.every(Boolean) && D.final && D.tb; b.disabled = !ok; b.textContent = ok ? 'Guardar mi bracket' : 'Completa el bracket para guardarlo'; };
+  $('#cupSave').onclick = async () => {
+    const { error } = await sb.rpc('cup_save', { p_league:S.league.id, p_picks:{ qf:D.qf, sf:D.sf, final:D.final }, p_tiebreak:+D.tb });
+    if(error) return fail(error); D.dirty = false; toast('Bracket guardado. Puedes cambiarlo hasta el cierre'); await loadCup(); cupDraw(S.cup, back); };
+}
+function cupPick(round, i, t){ const D = S.cupDraft;
+  if(round === 'qf'){ if(D.qf[i] === t) return; const old = D.qf[i]; D.qf[i] = t; const j = i < 2 ? 0 : 1;
+    if(D.sf[j] === old){ if(D.final === D.sf[j]) D.final = null; D.sf[j] = null; } }
+  else if(round === 'sf'){ if(D.sf[i] === t) return; if(D.final === D.sf[i]) D.final = null; D.sf[i] = t; }
+  else D.final = t;
+  D.dirty = true; const y = window.scrollY; cupDraw(S.cup, '<p style="margin-top:14px"><a href="#" onclick="closeView();return false">← Volver</a></p>'); window.scrollTo(0, y); }
+function cupDrawLocked(c, back){
+  const R = c.results || {}, me = S.user.id;
+  const rows = (c.picks || []).slice().sort((a, b) => b.score - a.score || (a.tb_diff ?? 999) - (b.tb_diff ?? 999));
+  const st = (round, i, t) => { const w = round === 'final' ? R.final : (R[round] || [])[i]; return !w ? '' : w === t ? 'ok' : 'ko'; };
+  const L = t => `<div class="small muted" style="margin:8px 0 4px;letter-spacing:1px;text-transform:uppercase;font-size:10px">${t}</div>`;
+  const bracketOf = p => `${L('Cuartos')}<div class="cupg">${[0,1,2,3].map(i => cupTeam(p.picks.qf[i], { on:true, st: st('qf', i, p.picks.qf[i]) })).join('')}</div>
+    ${L('Semifinales')}<div class="cupg">${[0,1].map(i => cupTeam(p.picks.sf[i], { on:true, st: st('sf', i, p.picks.sf[i]) })).join('')}</div>
+    ${L('Campeón')}<div class="cupg one">${cupTeam(p.picks.final, { on:true, st: st('final', 0, p.picks.final) })}</div>
+    <div class="small muted" style="margin-top:6px">Desempate: ${p.tiebreak} puntos en la final${p.tb_diff != null ? ' · a ' + p.tb_diff + ' del real' : ''}</div>`;
+  $('#tab').innerHTML = back + `<h1 style="margin-bottom:2px">Copa NBA · Bracket</h1>
+    <p class="small muted" style="margin-top:0">Cerrado. Cuartos 1 punto, semis 2 y final 3 (máximo 11). En verde los aciertos, en rojo los fallos.</p>
+    ${rows.map((p, k) => `<div class="card" ${p.user_id === me ? 'style="border-color:var(--accent)"' : ''}><div class="between"><div class="name">${k + 1}º · ${esc(member(p.user_id).team)}</div><b style="font-size:20px">${p.score} <span class="small muted">/ 11</span></b></div><div style="margin-top:8px">${bracketOf(p)}</div></div>`).join('') || '<p class="muted">Nadie envió su bracket.</p>'}`;
+}
 // Ficha del jugador en la jornada (se abre desde la pista)
 async function viewPlayer(){
   const P = S.pista, id = S.pj, p = S.byId[id] || {};
@@ -2586,7 +2674,7 @@ async function beatPlay(id){
 }
 
 function renderView(){
-  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer })[S.view]();
+  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa })[S.view]();
 }
 function viewProfile(){
   const me = member(S.user.id), cur = me.avatar || '';
@@ -3196,7 +3284,7 @@ async function renderPred(){
   const mine = Object.fromEntries(data.filter(d=>d.user_id===S.user.id).map(d=>[d.award,d]));
   const opts = (rookie) => S.players.filter(p=>!rookie||p.rookie).map(p=>`<option value="${esc(p.name)} · ${p.team}">`).join('');
   // Las pedradas originales quedan ocultas (copia en predictions_backup_2026) hasta lanzar las nuevas
-  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}`; return; }
+  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div id="cupSlot"></div>${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}`; cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); return; }
   $('#tab').innerHTML = `
     ${S.league.draft_status === 'cerrado' ? `${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}<h2>Pedradas de temporada</h2>` : ''}
     <p class="muted small">${closed ? 'Pedradas cerradas.' : 'Se cierran el ' + (closeAt ? closeAt.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '—') + '. Ya no suman puntos de liga: darán ventaja para el draft de la temporada que viene (se ampliarán con más categorías). Podéis repetir jugador.'}</p>
