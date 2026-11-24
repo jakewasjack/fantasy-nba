@@ -285,6 +285,13 @@ html.skin2 .card{border-color:transparent}
 .cupt:disabled{opacity:1!important}.cupt.empty:disabled{opacity:.5!important}
 .cupt.ok{border-color:var(--ok)!important;background:rgba(46,158,98,.1)!important}.cupt.ko{border-color:var(--bad)!important;background:rgba(214,69,69,.08)!important;text-decoration:line-through}
 .cupt .mk{margin-left:auto}.cupt.ok .mk{color:var(--ok)}.cupt.ko .mk{color:var(--bad)}
+.cupr{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.cupr .cl{flex:0 0 52px;font-size:11px;color:var(--muted)}.cupr .vs{font-size:11px;color:var(--muted)}
+.cupx{flex:1;display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;padding:4px 8px;border-radius:8px;border:1.5px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cupx .d{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:var(--tc);box-shadow:0 0 0 1.5px var(--tr)}
+.cupx.off{color:var(--muted)}.cupx.off .d{opacity:.45}
+.cupx.on{font-weight:700;border-color:var(--accent);background:var(--accentlight-orange15, rgba(242,140,40,.12))}
+.cupx.on.ok{border-color:var(--ok);background:rgba(46,158,98,.1);color:var(--ok)}.cupx.on.ko{border-color:var(--bad);background:rgba(214,69,69,.08);color:var(--bad);text-decoration:line-through}
 /* Arcade (Triples, AIR, DROP): conserva la paleta oscura original dentro del overlay */
 html.skin2 .arcm{
   --bg:#0f1115; --surface:#181b22; --surface2:#20242d; --line:#2b303b;
@@ -943,11 +950,17 @@ function cupDrawLocked(c, back){
   const R = c.results || {}, me = S.user.id;
   const rows = (c.picks || []).slice().sort((a, b) => b.score - a.score || (a.tb_diff ?? 999) - (b.tb_diff ?? 999));
   const st = (round, i, t) => { const w = round === 'final' ? R.final : (R[round] || [])[i]; return !w ? '' : w === t ? 'ok' : 'ko'; };
-  const L = t => `<div class="small muted" style="margin:8px 0 4px;letter-spacing:1px;text-transform:uppercase;font-size:10px">${t}</div>`;
-  const bracketOf = p => `${L('Cuartos')}<div class="cupg">${[0,1,2,3].map(i => cupTeam(p.picks.qf[i], { on:true, st: st('qf', i, p.picks.qf[i]) })).join('')}</div>
-    ${L('Semifinales')}<div class="cupg">${[0,1].map(i => cupTeam(p.picks.sf[i], { on:true, st: st('sf', i, p.picks.sf[i]) })).join('')}</div>
-    ${L('Campeón')}<div class="cupg one">${cupTeam(p.picks.final, { on:true, st: st('final', 0, p.picks.final) })}</div>
-    <div class="small muted" style="margin-top:6px">Desempate: ${p.tiebreak} puntos en la final${p.tb_diff != null ? ' · a ' + p.tb_diff + ' del real' : ''}</div>`;
+  const L = t => `<div class="small muted" style="margin:10px 0 4px;letter-spacing:1px;text-transform:uppercase;font-size:10px">${t}</div>`;
+  // Un cruce en una línea: los dos equipos, el elegido destacado y su resultado
+  const chip = (t, chosen, s) => { const col = NBA_COL[t] || ['#595959', '#ACACAC'];
+    return `<span class="cupx ${chosen ? 'on' : 'off'} ${chosen ? s : ''}"><span class="d" style="--tc:${col[0]};--tr:${col[1]}"></span>${NBA_NAME[t] || t}${chosen && s === 'ok' ? ' ✓' : chosen && s === 'ko' ? ' ✗' : ''}</span>`; };
+  const row = (lbl, a, b, pick, s) => `<div class="cupr"><span class="cl">${lbl}</span>${chip(a, pick === a, s)}<span class="vs">vs</span>${chip(b, pick === b, s)}</div>`;
+  const bracketOf = p => { const P = p.picks;
+    return `${L('Cuartos · 1 punto')}${[0,1,2,3].map(i => row(c.qf[i].conf + ' ' + (i % 2 + 1), c.qf[i].a, c.qf[i].b, P.qf[i], st('qf', i, P.qf[i]))).join('')}
+    ${L('Semifinales · 2 puntos')}${[0,1].map(i => row(i ? 'Oeste' : 'Este', P.qf[i * 2], P.qf[i * 2 + 1], P.sf[i], st('sf', i, P.sf[i]))).join('')}
+    ${L('Final · 3 puntos')}${row('Final', P.sf[0], P.sf[1], P.final, st('final', 0, P.final))}
+    <div class="small" style="margin-top:8px">🏆 Campeón: <b>${NBA_NAME[P.final] || P.final}</b></div>
+    <div class="small muted" style="margin-top:6px">Desempate: ${p.tiebreak} puntos en la final${p.tb_diff != null ? ' · a ' + p.tb_diff + ' del real' : ''}</div>`; };
   $('#tab').innerHTML = back + `<h1 style="margin-bottom:2px">Copa NBA · Bracket</h1>
     <p class="small muted" style="margin-top:0">Cerrado. Cuartos 1 punto, semis 2 y final 3 (máximo 11). En verde los aciertos, en rojo los fallos.</p>
     ${rows.map((p, k) => `<div class="card" ${p.user_id === me ? 'style="border-color:var(--accent)"' : ''}><div class="between"><div class="name">${k + 1}º · ${esc(member(p.user_id).team)}</div><b style="font-size:20px">${p.score} <span class="small muted">/ 11</span></b></div><div style="margin-top:8px">${bracketOf(p)}</div></div>`).join('') || '<p class="muted">Nadie envió su bracket.</p>'}`;
