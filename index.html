@@ -348,7 +348,7 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .lr-n{min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0!important;background:none!important;border:0!important;font-size:17px!important;font-weight:700!important;line-height:1.25}
 .lr-a{display:flex;gap:6px;flex:none}
 button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!important;border-radius:8px!important;line-height:28px}
-.lr-sub{margin-top:6px}
+.lr-sub{margin-top:6px}.lr-sub .pos{vertical-align:middle;position:relative;top:-1px;margin-right:2px}
 .lr .small{line-height:1.45}
 .lr-b{margin-top:14px;display:flex;flex-direction:column;gap:6px}
 .lr .form{display:block;margin:0!important}.lr .form>span:last-child{display:flex!important;gap:6px;margin-top:6px}
@@ -1272,8 +1272,8 @@ function drawTeam(){
       ? `${r.status==='negotiating' || r.agreed ? `<button class="sm" onclick="openRoom(${id})">Sala de negociación</button>` : ''}${r.agreed ? '' : `<button class="sm ghost" onclick="mkCancel('${r.id}')">Cancelar fichaje (vuelve ${pname(r.player_out)})</button>`}`
       : `<button class="sm" onclick="startSwap(${id})">Cambiar por un agente libre</button>${T.paid[id] != null && !(T.tradeLock && T.tradeLock.has(id)) ? `<button class="sm ghost" onclick="luRelease(${id})">${S.relArm === id ? 'Confirmar despido' : 'Despedir'}</button>` : ''}`}</div></li>`; };
   const lrow = (id, badge, role, acts) => `<li class="lr" style="${L.open===id?'border-bottom:0':''}">
-      <div class="lr-top"><div class="lr-nm"><button class="lnk name lr-n" onclick="luOpen(${id})">${pname(id)}</button>${injIcon(id)}${badge}${tag(id)}</div><div class="lr-a">${acts}</div></div>
-      <div class="small muted lr-sub">${role}${sub(id)}</div>${injLine(id)}<div class="lr-b">${formLine(id)}${gamesLine(T,id)}</div></li>`;
+      <div class="lr-top"><div class="lr-nm"><button class="lnk name lr-n" onclick="luOpen(${id})">${pname(id)}</button>${injIcon(id)}${tag(id)}</div><div class="lr-a">${acts}</div></div>
+      <div class="small muted lr-sub">${role}${badge} ${sub(id)}</div>${injLine(id)}<div class="lr-b">${formLine(id)}${gamesLine(T,id)}</div></li>`;
   const pOk = posOk(L.starters);
   const ready = luReady();
   const status = !T.week ? '' : L.dirty ? (L.saved || L.from ? 'Cambios sin guardar' : 'Propuesta sin guardar') : L.from ? `Se mantiene la de la jornada ${L.from}` : 'Guardada';
