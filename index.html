@@ -1981,7 +1981,7 @@ async function viewNotis(){
     <h1>Notificaciones</h1>
     <div class="card" style="padding:4px 14px"><ul class="list">${S.notis.map(x => `<li style="align-items:flex-start;${new Date(x.created_at) > since ? 'background:rgba(242,140,40,.08);margin:0 -14px;padding:10px 14px' : ''}">
       <span style="font-size:20px;line-height:1.2">${NICON[x.kind] || '🔔'}</span>
-      <div class="grow"><div class="name" style="white-space:normal">${esc(x.title)}</div>${x.body ? `<div class="small" style="overflow-wrap:anywhere">${esc(x.body)}</div>` : ''}
+      <div class="grow"><div class="name" style="white-space:normal">${esc(x.title)}</div>${x.body ? `<div class="small" style="overflow-wrap:anywhere;white-space:pre-line">${esc(x.body)}</div>` : ''}
         <div class="small muted">${x.kind === 'comi' ? 'Comisionado · ' : x.kind === 'org' ? 'Organización · ' : ''}${new Date(x.created_at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div>
       ${x.link ? `<button class="sm ghost" onclick="S.view=null;openLink('${x.link}')">Ver</button>` : ''}</li>`).join('') || '<li class="muted">Nada por aquí todavía.</li>'}</ul></div>`;
   await sb.rpc('notif_mark_seen'); S.unread = 0;
