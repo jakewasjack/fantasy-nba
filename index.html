@@ -936,7 +936,7 @@ function rankRk(R){
     return `<li class="${r.u === me ? 'me' : ''} rkrow" onclick="rkTog('${r.u}')" style="cursor:pointer"><span>${open ? '▾' : '▸'} ${i + 1}º ${short(r.u)}</span><b>${fmtP(r.rookie)}</b><span class="small muted">${i ? 'a ' + fmtP(lead.rookie - r.rookie) : 'lidera'}</span></li>
       ${open ? `<li class="rkby"><span>${by.length ? by.map(x => `${esc(pname(x.p))} <b>${fmtP(x.pts)}</b>${x.gone ? ' <span class="muted">(ya no está)</span>' : x.fresh ? ' <span class="muted">(aún sin sumar)</span>' : ''}`).join('<br>') : '<span class="muted">Sin rookies</span>'}</span></li>` : ''}`; }).join('')}</ol>`;
 }
-const prevLbl = P => P.open && P.open.length ? `${P.mes[0].toUpperCase() + P.mes.slice(1)} va así, a falta de cerrar la ${P.open.map(w => 'J' + w).join(' y la ')}:` : `Así acabó ${P.mes}:`;
+const prevLbl = P => P.open && P.open.length ? `${P.mes[0].toUpperCase() + P.mes.slice(1)}, a falta de la ${P.open.map(w => 'J' + w).join(' y la ')}:` : `Así acabó ${P.mes}:`;
 function raceInner(R){
   const me = S.user.id, short = u => esc((member(u).team || '—').trim().split(/\s+/)[0]), started = R.done.length > 0;
   const T = { rookie:['🌟','Rookie','Rookie del mes','uno de tus rookies puntúa ×2 una jornada'], manager:['📈','Mánager','Mánager del mes','🏅 mención en tu vitrina'], pupas:['🤕','Pupas','Pupas del mes','+1M para remontar'] };
