@@ -922,10 +922,12 @@ async function loadRace(){
   const ms = new Date(w.locks_at) - Date.now(); if(!raceForce() && (ms <= 0 || ms > 864e5)) return;
   try{ const { data } = await sb.rpc('month_race', { p_league:S.league.id, p_week:w.week_no }); if(data && (data.first || data.last || raceForce())) S.race = data; }catch(e){}
 }
-function raceCard(){ return S.race && S.race.rows ? `<div class="card rcard" id="rcard">${raceInner()}</div>` : ''; }
-function raceTab(k){ S.raceTab = k; const el = $('#rcard'); if(el) el.innerHTML = raceInner(); }
-function raceInner(){
-  const R = S.race, me = S.user.id, short = u => esc((member(u).team || '—').trim().split(/\s+/)[0]), started = R.done.length > 0;
+function raceCard(R = S.race, id = 'rcard'){ return R && R.rows ? `<div class="card rcard" id="${id}">${raceInner(R)}</div>` : ''; }
+function raceTab(k){ S.raceTab = k; [['rcard', S.race], ['rcardPg', S.racePg]].forEach(([id, R]) => { const el = $('#' + id); if(el && R) el.innerHTML = raceInner(R); }); }
+async function racePg(){ try{ const { data } = await sb.rpc('month_race', { p_league:S.league.id, p_week:null }); S.racePg = data ? { ...data, pg:true } : null; }catch(e){ S.racePg = null; }
+  const el = $('#raceSlot'); if(el) el.innerHTML = raceCard(S.racePg, 'rcardPg'); }
+function raceInner(R){
+  const me = S.user.id, short = u => esc((member(u).team || '—').trim().split(/\s+/)[0]), started = R.done.length > 0;
   const T = { rookie:['🌟','Rookie','Rookie del mes','uno de tus rookies puntúa ×2 una jornada'], manager:['📈','Mánager','Mánager del mes','🏅 mención en tu vitrina'], pupas:['🤕','Pupas','Pupas del mes','+1M para remontar'] };
   const k = T[S.raceTab] ? S.raceTab : 'rookie', key = k === 'rookie' ? 'rookie' : 'total', asc = k === 'pupas';
   const rank = (rows, key, asc) => { rows = rows.slice().sort((a, b) => asc ? a[key] - b[key] : b[key] - a[key]); const lead = rows[0];
@@ -936,8 +938,8 @@ function raceInner(){
   if(k === 'rookie') body = started ? rank(R.rows, 'rookie') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies : `<div class="small" style="margin:2px 0">Todos a cero.${R.prev ? ` Así acabó ${R.prev.mes}:` : ''}</div>` + (R.prev ? rank(R.prev.rows, 'rookie') : '') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies;
   else body = started ? rank(R.rows, 'total', asc) : `<div class="small" style="margin:2px 0">Todos a cero.${R.prev ? ` Así acabó ${R.prev.mes}:` : ''}</div>` + (R.prev ? rank(R.prev.rows, 'total', asc) : '');
   const mine = R.rows.find(r => r.u === me) || { boosters:[] }, left = R.weeks.length - R.done.length;
-  const head = R.last ? `🎯 Última jornada de ${R.mes}: se decide todo` : `🎯 Arranca ${R.mes}: lo que está en juego`;
-  const sub = R.last ? `Lo que hagas en la J${R.week} decide los premios del mes.` : `${R.weeks.length} jornadas (J${R.weeks[0]}–J${R.weeks[R.weeks.length - 1]}).`;
+  const head = R.pg ? `🎯 Carreras de ${R.mes}` : R.last ? `🎯 Última jornada de ${R.mes}: se decide todo` : `🎯 Arranca ${R.mes}: lo que está en juego`;
+  const sub = R.pg ? `J${R.weeks[0]}–J${R.weeks[R.weeks.length - 1]} · ${R.done.length} de ${R.weeks.length} jornadas cerradas · se actualiza al cerrar cada jornada` : R.last ? `Lo que hagas en la J${R.week} decide los premios del mes.` : `${R.weeks.length} jornadas (J${R.weeks[0]}–J${R.weeks[R.weeks.length - 1]}).`;
   return `<div class="name" style="font-size:18px;white-space:normal">${head}</div><div class="small muted" style="margin:2px 0 10px">${sub}</div>
     <div class="rtabs" role="tablist">${Object.entries(T).map(([id, t]) => `<button role="tab" aria-selected="${id === k}" class="rtab ${id === k ? 'on' : ''}" onclick="raceTab('${id}')">${t[0]} ${t[1]}</button>`).join('')}</div>
     <div class="rcr"><div class="name" style="font-size:15px;white-space:normal">${T[k][2]}</div>
@@ -1606,7 +1608,7 @@ function challengesCard(){
     ['⭐','All-Star Weekend','Febrero','🛡️ Banquillo al 50 % una jornada + hasta 3M','Febrero'],
     ['🔮','Pedradas de temporada','Junio','Ventaja para el draft de la temporada siguiente','Junio'],
     ['🕹️','Arcade del mes','Fin de mes · suma todos los juegos (3 \'N BRICK y AIR)','🏅 Mención','Activo']];
-  return `<h2>Challenges</h2><div class="card" style="padding:4px 14px"><ul class="list">${rows.map(r => `<li><span style="font-size:20px">${r[0]}</span><div class="grow"><div class="name">${r[1]}</div><div class="small muted">${r[2]} · ${r[3]}</div></div><span class="pill ${r[4]==='Activo'?'ok':''}">${r[4]}</span></li>`).join('')}</ul>
+  return `<h2>Challenges · cómo se ganan</h2><div class="card" style="padding:4px 14px"><ul class="list">${rows.map(r => `<li><span style="font-size:20px">${r[0]}</span><div class="grow"><div class="name">${r[1]}</div><div class="small muted">${r[2]} · ${r[3]}</div></div><span class="pill ${r[4]==='Activo'?'ok':''}">${r[4]}</span></li>`).join('')}</ul>
     <p class="small muted" style="margin:6px 0 10px">Nada de esto suma puntos de liga: la liga se decide por jornadas. Los challenges dan ventajas para gastar durante la temporada.</p></div>`;
 }
 // ---------- Jornada cerrada: tarjeta en Hoy durante 24 h ----------
@@ -1615,12 +1617,22 @@ async function loadLastFinal(){
   try {
     const { data:c } = await sb.from('league_week_close').select('week_no,closed_at,mode').eq('league_id', S.league.id).order('week_no', { ascending:false }).limit(1);
     const cl = c && c[0]; if(!cl || Date.now() - new Date(cl.closed_at) > 24*3600e3) return;
-    const [ws, dw, ins] = await Promise.all([
+    const [ws, dw, ins, rm] = await Promise.all([
       sb.rpc('week_scores', { p_league:S.league.id, p_week:cl.week_no }),
       sb.from('drafteados_week').select('player_ids').eq('season', SEASON).eq('week_no', cl.week_no).maybeSingle(),
-      sb.from('insignias').select('user_id,amount').eq('league_id', S.league.id).eq('source', 'drafteados:' + cl.week_no)]);
-    S.lastFinal = { week: cl.week_no, rows: (ws.data || []).slice().sort((a,b) => (a.rank ?? 99) - (b.rank ?? 99)), five: cl.mode === 'five' ? (dw.data?.player_ids || []) : [], ins: ins.data || [] };
+      sb.from('insignias').select('user_id,amount').eq('league_id', S.league.id).eq('source', 'drafteados:' + cl.week_no),
+      sb.from('race_moves').select('data').eq('league_id', S.league.id).eq('week_no', cl.week_no).maybeSingle()]);
+    S.lastFinal = { week: cl.week_no, rows: (ws.data || []).slice().sort((a,b) => (a.rank ?? 99) - (b.rank ?? 99)), five: cl.mode === 'five' ? (dw.data?.player_ids || []) : [], ins: ins.data || [], moves: rm.data?.data || null };
   } catch(e){}
+}
+function raceMovesHTML(M){
+  if(!M) return ''; const me = S.user.id, short = u => esc((member(u).team || '—').trim().split(/\s+/)[0]);
+  const line = (ico, name, k) => { const L = M[k] || [], r = L.find(x => x.u === me); if(!r) return '';
+    const arrow = M.first || r.prev == null ? '' : r.pos < r.prev ? ` <b style="color:var(--ok, #2e7d32)">▲${r.prev - r.pos}</b>` : r.pos > r.prev ? ` <b style="color:var(--bad)">▼${r.pos - r.prev}</b>` : ' <span class="muted">=</span>';
+    const ahead = L.filter(x => x.pos < r.pos).sort((a, b) => b.pos - a.pos)[0], next = L.filter(x => x.pos > r.pos).sort((a, b) => a.pos - b.pos)[0];
+    const gap = ahead ? `a ${fmtP(ahead.v - r.v)} de ${short(ahead.u)}` : next ? `+${fmtP(r.v - next.v)} sobre ${short(next.u)}` : '';
+    return `<div>${ico} ${name}: <b>${r.pos}º</b>${arrow} · ${gap}</div>`; };
+  return `<div class="small" style="margin-top:10px;line-height:1.6"><div class="muted">Carreras de ${esc(M.mes)}</div>${line('🌟', 'Rookie', 'rookie')}${line('📈', 'Mánager', 'total')}</div>`;
 }
 function finalCard(posts){
   const F = S.lastFinal; if(!F || !F.rows.length) return '';
@@ -1635,6 +1647,7 @@ function finalCard(posts){
     <div class="name" style="font-size:19px;margin:2px 0 10px;white-space:normal">${head}</div>
     <div class="podium">${F.rows.slice(0, 3).map((r, i) => `<div class="pd ${r.user_id===me?'me':''}">${avatar(r.user_id, i === 0 ? 44 : 36)}<div class="small" style="margin-top:4px">${medal[i] || ''} ${esc(r.team_name.trim().split(/\s+/)[0])}</div><div style="font-weight:800">${fmtP(r.total)}</div><div class="small muted">+${r.league_pts ?? 0} de liga</div></div>`).join('')}</div>
     ${F.five.length ? `<p class="small" style="margin:10px 0 0">🏀 <b>Quinteto Drafteados:</b> ${F.five.map(pname).join(', ')}${F.ins.length ? ` · ${F.ins.filter(x => x.amount).map(x => `<b>${esc(member(x.user_id).team.trim().split(/\s+/)[0])} +${x.amount}M</b>`).join(' · ')}` : ''}</p>` : ''}
+    ${raceMovesHTML(F.moves)}
     <div class="row" style="margin-top:10px"><button class="sm" onclick="S.jw=${F.week};openJornada('box')">📊 Ver box score</button>${canImp ? `<button class="sm ${impd?'':'ghost'}" onclick="doImp(${post.id})">${impd ? '⚖️ Impugnado' : '⚖️ Impugnar'}</button>` : ''}</div>
   </div>`;
 }
@@ -3342,7 +3355,7 @@ async function renderPred(){
   const mine = Object.fromEntries(data.filter(d=>d.user_id===S.user.id).map(d=>[d.award,d]));
   const opts = (rookie) => S.players.filter(p=>!rookie||p.rookie).map(p=>`<option value="${esc(p.name)} · ${p.team}">`).join('');
   // Las pedradas originales quedan ocultas (copia en predictions_backup_2026) hasta lanzar las nuevas
-  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div id="cupSlot"></div>${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}`; cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); return; }
+  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div id="cupSlot"></div><div id="raceSlot"></div>${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}`; cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); return; }
   $('#tab').innerHTML = `
     ${S.league.draft_status === 'cerrado' ? `${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}<h2>Pedradas de temporada</h2>` : ''}
     <p class="muted small">${closed ? 'Pedradas cerradas.' : 'Se cierran el ' + (closeAt ? closeAt.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '—') + '. Ya no suman puntos de liga: darán ventaja para el draft de la temporada que viene (se ampliarán con más categorías). Podéis repetir jugador.'}</p>
