@@ -1244,7 +1244,7 @@ function formBlock(id, bench){ const g = S.form[id] || [];
   const avg = played.length ? Math.round(played.reduce((a,b)=>a+b,0) / played.length) : null;
   const st = avg == null || !fp ? '' : avg >= fp * 1.10 ? '<b class="ok">▲ por encima</b>' : avg <= fp * 0.90 ? '<b class="ko">▼ por debajo</b>' : '<span>= en su línea</span>';
   return `<div class="lr2-r" title="Media de sus últimos partidos comparada con su FPPG">
-    <div class="lbl">Forma</div><div class="big">${avg == null ? '–' : avg}</div><div class="stt">${avg == null ? '<span>sin partidos</span>' : st}</div>${bench && avg != null ? `<div class="stt">aporta <b style="color:var(--text-primary, var(--text))">~${Math.round(avg * 0.2)}</b></div>` : ''}
+    <div class="lbl">Forma</div><div class="big">${avg == null ? '–' : avg}</div><div class="stt">${avg == null ? '<span>sin partidos</span>' : st}</div>
     <div class="chips">${g.slice(-5).map(x => `<span class="fc ${cls(x.fp)}" title="${new Date(x.d+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</div></div>`; }
 function formLine(id){ const g = S.form[id]; if(!g || !g.length) return '';
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
