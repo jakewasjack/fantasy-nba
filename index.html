@@ -290,7 +290,7 @@ html.skin2 .card{border-color:transparent}
 .cupx{flex:1;display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;padding:4px 8px;border-radius:8px;border:1.5px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cupx .d{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:var(--tc);box-shadow:0 0 0 1.5px var(--tr)}
 .cupx.off{color:var(--muted)}.cupx.off .d{opacity:.45}
-.rcr{padding:10px 0 2px}.rtabs{display:flex;gap:6px}.rtab{flex:1;padding:7px 4px!important;border-radius:999px!important;border:1px solid var(--line, rgba(0,0,0,.15))!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:500!important;white-space:nowrap}.rtab.on{border-color:var(--accent-default, var(--accent))!important;background:var(--accentlight-orange15, rgba(242,140,40,.12))!important;font-weight:700!important}.rcl{list-style:none;margin:4px 0 0;padding:0}.rcl li{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:baseline;padding:3px 0;font-size:14px}.rcl li span:last-child{text-align:right}.rcl.rk li{grid-template-columns:90px 1fr}.rcl.rk li span:last-child{text-align:left}.rcl li.me{font-weight:700}
+.rcr{padding:10px 0 2px}.rtabs{display:flex;gap:6px}.rtab{flex:1;padding:7px 4px!important;border-radius:999px!important;border:1px solid var(--line, rgba(0,0,0,.15))!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:500!important;white-space:nowrap}.rtab.on{border-color:var(--accent-default, var(--accent))!important;background:var(--accentlight-orange15, rgba(242,140,40,.12))!important;font-weight:700!important}.rcl{list-style:none;margin:4px 0 0;padding:0}.rcl li{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:baseline;padding:3px 0;font-size:14px}.rcl li span:last-child{text-align:right}.rcl.rk li{grid-template-columns:90px 1fr}.rcl.rk li span:last-child{text-align:left}.rcl li.me{font-weight:700}.rcl li.rkby{display:block;font-weight:400;font-size:13px;padding:0 0 6px 18px;line-height:1.6}
 .cupx.on{font-weight:700;border-color:var(--accent);background:var(--accentlight-orange15, rgba(242,140,40,.12))}
 .cupx.on.ok{border-color:var(--ok);background:rgba(46,158,98,.1);color:var(--ok)}.cupx.on.ko{border-color:var(--bad);background:rgba(214,69,69,.08);color:var(--bad);text-decoration:line-through}
 /* Arcade (Triples, AIR, DROP): conserva la paleta oscura original dentro del overlay */
@@ -926,6 +926,16 @@ function raceCard(R = S.race, id = 'rcard'){ return R && R.rows ? `<div class="c
 function raceTab(k){ S.raceTab = k; [['rcard', S.race], ['rcardPg', S.racePg]].forEach(([id, R]) => { const el = $('#' + id); if(el && R) el.innerHTML = raceInner(R); }); }
 async function racePg(){ try{ const { data } = await sb.rpc('month_race', { p_league:S.league.id, p_week:null }); S.racePg = data ? { ...data, pg:true } : null; }catch(e){ S.racePg = null; }
   const el = $('#raceSlot'); if(el) el.innerHTML = raceCard(S.racePg, 'rcardPg'); }
+function rkTog(u){ S.rkOpen = S.rkOpen || {}; S.rkOpen[u] = !rkOpenQ(u); raceTab('rookie'); }
+const rkOpenQ = u => S.rkOpen && u in S.rkOpen ? S.rkOpen[u] : u === S.user.id;
+function rankRk(R){
+  const me = S.user.id, rows = R.rows.slice().sort((a, b) => b.rookie - a.rookie), lead = rows[0], short = u => esc((member(u).team || '—').trim().split(/\s+/)[0]);
+  return `<ol class="rcl">${rows.map((r, i) => {
+    const by = (r.rk_by || []).slice(), seen = new Set(by.map(x => x.p)); (r.rookies || []).forEach(p => { if(!seen.has(p)) by.push({ p, pts:0, fresh:true }); });
+    const open = rkOpenQ(r.u);
+    return `<li class="${r.u === me ? 'me' : ''} rkrow" onclick="rkTog('${r.u}')" style="cursor:pointer"><span>${open ? '▾' : '▸'} ${i + 1}º ${short(r.u)}</span><b>${fmtP(r.rookie)}</b><span class="small muted">${i ? 'a ' + fmtP(lead.rookie - r.rookie) : 'lidera'}</span></li>
+      ${open ? `<li class="rkby"><span>${by.length ? by.map(x => `${esc(pname(x.p))} <b>${fmtP(x.pts)}</b>${x.gone ? ' <span class="muted">(ya no está)</span>' : x.fresh ? ' <span class="muted">(aún sin sumar)</span>' : ''}`).join('<br>') : '<span class="muted">Sin rookies</span>'}</span></li>` : ''}`; }).join('')}</ol>`;
+}
 function raceInner(R){
   const me = S.user.id, short = u => esc((member(u).team || '—').trim().split(/\s+/)[0]), started = R.done.length > 0;
   const T = { rookie:['🌟','Rookie','Rookie del mes','uno de tus rookies puntúa ×2 una jornada'], manager:['📈','Mánager','Mánager del mes','🏅 mención en tu vitrina'], pupas:['🤕','Pupas','Pupas del mes','+1M para remontar'] };
@@ -935,7 +945,7 @@ function raceInner(R){
   const rookies = `<ol class="rcl rk">${R.rows.map(r => `<li class="${r.u === me ? 'me' : ''}"><span>${short(r.u)}</span><span style="white-space:normal">${r.rookies.length ? r.rookies.map(pname).join(', ') : '<span class="muted">ninguno</span>'}</span></li>`).join('')}</ol>`;
   const rule = { rookie:`Gana quien más sume con sus rookies en ${R.mes}.`, manager:`Gana quien más puntos sume en las jornadas de ${R.mes}.`, pupas:`El que menos sume en ${R.mes} se lleva un empujón.` }[k];
   let body;
-  if(k === 'rookie') body = started ? rank(R.rows, 'rookie') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies : `<div class="small" style="margin:2px 0">Todos a cero.${R.prev ? ` Así acabó ${R.prev.mes}:` : ''}</div>` + (R.prev ? rank(R.prev.rows, 'rookie') : '') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies;
+  if(k === 'rookie') body = started ? rankRk(R) + `<div class="small muted" style="margin-top:6px">Toca un equipo para ver qué rookie ha sumado cada punto.</div>` : `<div class="small" style="margin:2px 0">Todos a cero.${R.prev ? ` Así acabó ${R.prev.mes}:` : ''}</div>` + (R.prev ? rank(R.prev.rows, 'rookie') : '') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies;
   else body = started ? rank(R.rows, 'total', asc) : `<div class="small" style="margin:2px 0">Todos a cero.${R.prev ? ` Así acabó ${R.prev.mes}:` : ''}</div>` + (R.prev ? rank(R.prev.rows, 'total', asc) : '');
   const mine = R.rows.find(r => r.u === me) || { boosters:[] }, left = R.weeks.length - R.done.length;
   const head = R.pg ? `🎯 Carreras de ${R.mes}` : R.last ? `🎯 Última jornada de ${R.mes}: se decide todo` : `🎯 Arranca ${R.mes}: lo que está en juego`;
