@@ -341,6 +341,11 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .h2act .bellN{top:-6px;right:-8px}
 .dlb{display:flex;justify-content:center;padding:var(--space-12) var(--space-20);background:var(--accent-subtle);color:var(--text-primary);cursor:pointer}
 .dlb.ready{background:var(--accent-default)}
+.mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--accent-subtle);color:var(--text-primary);cursor:pointer}
+.mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
+.mbar b{display:block;font:700 17px/1.2 var(--font-body);font-variant-numeric:tabular-nums}.mbar span{font-size:11px;color:var(--text-secondary, #6b6b6b)}
+.mbar.neg>div:nth-child(2) b{color:var(--status-alert, #d33)}
+.mbar i{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font:italic 700 10px/14px Georgia,serif;text-align:center;opacity:.55}
 .dlb.missing{background:var(--status-alert);color:var(--text-inverse)}
 .dlb .row2{display:flex;gap:var(--space-8);align-items:baseline;white-space:nowrap}
 .dlb .l{font:400 14px/1.4 var(--font-body)}
@@ -1223,6 +1228,18 @@ function teamMoney(){ const T = S.td; if(!T) return '';
       <div class="stat"><b style="${T.bal < 0 ? 'color:var(--bad)' : ''}">${T.bal}M</b><span>saldo disponible</span></div>
       <div class="stat"><b>${Math.max(maxSign, 0)}M</b><span>fichaje máximo sin quedar en negativo</span></div></div>
     <div class="small muted">${pend ? `Incluye ${pend === 1 ? 'tu fichaje pendiente' : 'tus ' + pend + ' fichajes pendientes'}, que se confirma${pend === 1 ? '' : 'n'} al cierre. ` : ''}El fichaje máximo es soltando a tu jugador más caro.</div>`; }
+// Plantilla (v2): la gestión económica sustituye al banner de cierre, en una barra compacta
+function mbarHTML(){ const T = S.td;
+  const value = (T.eff || []).reduce((a, id) => a + (T.cost[id] || 0), 0);
+  const canOut = T.roster.filter(id => !T.outs.has(id) && !(T.tradeLock && T.tradeLock.has(id)));
+  const maxSign = Math.max(0, T.bal + Math.max(0, ...canOut.map(id => T.paid[id] || 0)));
+  const pend = (T.mineLive || []).filter(t => ['pending','negotiating'].includes(t.status)).length;
+  const note = (pend ? `Incluye ${pend === 1 ? 'tu fichaje pendiente, que se confirma' : 'tus ' + pend + ' fichajes pendientes, que se confirman'} al cierre. ` : '') + 'Fichaje máximo: lo que podrías pagar soltando a tu jugador más caro, sin quedar en negativo.';
+  return `<div class="mbar ${T.bal < 0 ? 'neg' : ''}" role="button" tabindex="0" onclick="toast(this.dataset.n)" data-n="${esc(note)}">
+    <div><b>${value}M</b><span>Valor plantilla</span></div>
+    <div><b>${T.bal}M</b><span>Saldo${pend ? ' *' : ''}</span></div>
+    <div><b>${maxSign}M</b><span>Fichaje máx.</span></div>
+    <i aria-hidden="true">i</i></div>`; }
 function drawTeam(){
   const L = S.lu, T = S.td;
   const reqIn = id => T.mineLive.find(t => t.player_in === id);
@@ -1290,13 +1307,13 @@ function drawTeam(){
       </li>${strip(id)}`; }).join('') || '<li class="muted">Banquillo vacío</li>'}
     </ul>
     <p class="small muted">Los suplentes suman el 20% de su media. Si un titular no juega en toda la semana, entra al 100% el primer suplente que comparta su posición (los de dos colores valen para ambas). Si no hay ninguno, ese hueco no puntúa. Por el sexto hombre entra el primero disponible, sea de la posición que sea. Va por tu orden, pero si un híbrido hace falta para cubrir un hueco que nadie más puede cubrir, pasa por delante.</p>
-    ${pistaOn() ? `<h2>Gestión</h2><div class="card">${teamMoney()}</div>` : ''}
+    ${pistaOn() && !V2 ? `<h2>Gestión</h2><div class="card">${teamMoney()}</div>` : ''}
     <p class="small muted">Toca el nombre de un jugador para cambiarlo por un agente libre o despedirlo. Un puesto libre cuenta 0 donde esté (el banquillo no lo cubre) y cuesta 1M por cada cierre de jornada que siga libre.</p>
     ${T.week ? `<button style="width:100%;margin-top:8px" onclick="luSave()" ${ready && L.dirty ? '' : 'disabled'}>${L.dirty ? 'Guardar alineación' : 'Alineación guardada'}</button>
       ${ready ? '' : '<p class="small muted">Para guardar necesitas 5 puestos en el quinteto con un quinteto válido, y capitán y vicecapitán (que no pueden ser puestos libres).</p>'}` : ''}
     <p class="small muted" style="margin-top:14px">Saldo: ${T.bal}M${T.sanc ? ' · sanciones ' + T.sanc + 'M' : ''}${T.adj ? ' · acuerdos ' + (T.adj>0?'+':'') + T.adj + 'M' : ''}${T.mineLive.length ? ' · contando ' + T.mineLive.length + (T.mineLive.length===1?' fichaje pendiente':' fichajes pendientes') : ''}.</p>
     ${T.week && L.dirty ? `<div style="height:76px"></div><div class="savebar"><div class="small" style="flex:1"><b>Cambios sin guardar</b><div class="muted">${ready ? 'Si sales sin guardar, se descartan' : 'Necesitas 5 titulares válidos, capitán y vice'}</div></div><button onclick="luSave()" ${ready?'':'disabled'}>Guardar</button></div>` : ''}`;
-  loadPista();
+  loadPista(); if(V2) dlbPaint();
 }
 function luReady(){ const L = S.lu; return !!(L && L.starters.length === 5 && L.c > 0 && L.vc > 0 && L.c !== L.vc && posOk(L.starters) && L.bench.length >= 1); }
 // Al salir de Plantilla con cambios sin guardar: se avisa y, si se insiste, se descartan
@@ -3235,6 +3252,7 @@ window.addEventListener('resize', () => fitHeader());
 try{ document.fonts && document.fonts.ready.then(() => fitHeader()); }catch(e){}
 // Estados del componente DeadlineBanner: calm (falta más de un día), ready (último día), missing (sin alineación)
 function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T && T.week;
+  if(S.tab === 'equipo' && !S.view && pistaOn()){ clearInterval(S.dlbT); el.innerHTML = T && T.roster ? mbarHTML() : ''; return; }
   if(!w || S.league.draft_status !== 'cerrado'){ el.innerHTML = ''; return; }
   const ms = new Date(w.locks_at) - Date.now(), saved = !!T.lineup || !!T.prevLineup;
   const neg = T.bal < 0, st = !saved || neg ? 'missing' : ms < 864e5 ? 'ready' : 'calm';
