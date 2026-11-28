@@ -1244,7 +1244,7 @@ function formBlock(id, bench){ const g = S.form[id] || [];
   const avg = played.length ? Math.round(played.reduce((a,b)=>a+b,0) / played.length) : null;
   const st = avg == null || !fp ? '' : avg >= fp * 1.10 ? '<b class="ok">▲ por encima</b>' : avg <= fp * 0.90 ? '<b class="ko">▼ por debajo</b>' : '<span>= en su línea</span>';
   return `<div class="lr2-r" title="Media de sus últimos partidos comparada con su FPPG">
-    <div class="lbl">Forma</div><div class="big">${avg == null ? '–' : avg}</div><div class="stt">${avg == null ? '<span>sin partidos</span>' : st}</div>
+    <div class="lbl">Forma · últ. 5</div><div class="big">${avg == null ? '–' : avg}</div><div class="stt">${avg == null ? '<span>sin partidos</span>' : st}</div>
     <div class="chips">${g.slice(-5).map(x => `<span class="fc ${cls(x.fp)}" title="${new Date(x.d+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</div></div>`; }
 function formLine(id){ const g = S.form[id]; if(!g || !g.length) return '';
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
@@ -1313,8 +1313,8 @@ function drawTeam(){
   $('#tab').innerHTML = `${negWarn()}
     ${pistaOn() ? `<div id="pista">${S.pista && S.pista.league === S.league.id ? '' : '<div class="pista-card"><span class="small muted">Cargando la pista…</span></div>'}</div>` : ''}
     <div class="card" id="luEd" style="margin-top:12px;scroll-margin-top:120px">
-      <div class="between"><div class="name">${T.week ? 'Jornada ' + T.week.week_no : 'Temporada terminada'}</div><span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap">${status}</span></div>
-      <div class="small muted">${T.week ? 'Alineación para la jornada ' + T.week.week_no + '. Se puede cambiar hasta ' + fmtLock(T.week) + ' (1 h antes del primer partido). Hasta entonces nadie ve la tuya.' : ''}</div>
+      <div class="between" style="align-items:flex-end;gap:8px"><div class="pista-h" style="margin:0"><div class="t">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div><span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap">${status}</span></div>
+      <div class="small muted">${T.week ? 'La que juega la próxima jornada. Puedes cambiarla hasta ' + fmtLock(T.week) + ' (1 h antes del primer partido); hasta entonces nadie la ve. Los partidos son los de la J' + T.week.week_no + ' y la forma, sus últimos 5.' : ''}</div>
       ${pistaOn() ? '' : teamMoney()}
     </div>
     ${boostersCard()}
