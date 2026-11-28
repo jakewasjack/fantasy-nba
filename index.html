@@ -933,7 +933,7 @@ function raceInner(){
   const rookies = `<ol class="rcl rk">${R.rows.map(r => `<li class="${r.u === me ? 'me' : ''}"><span>${short(r.u)}</span><span style="white-space:normal">${r.rookies.length ? r.rookies.map(pname).join(', ') : '<span class="muted">ninguno</span>'}</span></li>`).join('')}</ol>`;
   const rule = { rookie:`Gana quien más sume con sus rookies en ${R.mes}.`, manager:`Gana quien más puntos sume en las jornadas de ${R.mes}.`, pupas:`El que menos sume en ${R.mes} se lleva un empujón.` }[k];
   let body;
-  if(k === 'rookie') body = started ? rank(R.rows, 'rookie') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies : `<div class="small" style="margin:2px 0">Todos a cero. Los rookies que tiene cada uno:</div>` + rookies;
+  if(k === 'rookie') body = started ? rank(R.rows, 'rookie') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies : `<div class="small" style="margin:2px 0">Todos a cero.${R.prev ? ` Así acabó ${R.prev.mes}:` : ''}</div>` + (R.prev ? rank(R.prev.rows, 'rookie') : '') + `<div class="small muted" style="margin-top:6px">Rookies de cada uno</div>` + rookies;
   else body = started ? rank(R.rows, 'total', asc) : `<div class="small" style="margin:2px 0">Todos a cero.${R.prev ? ` Así acabó ${R.prev.mes}:` : ''}</div>` + (R.prev ? rank(R.prev.rows, 'total', asc) : '');
   const mine = R.rows.find(r => r.u === me) || { boosters:[] }, left = R.weeks.length - R.done.length;
   const head = R.last ? `🎯 Última jornada de ${R.mes}: se decide todo` : `🎯 Arranca ${R.mes}: lo que está en juego`;
