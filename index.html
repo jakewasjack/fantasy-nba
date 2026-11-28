@@ -910,7 +910,7 @@ function cupHome(){
   const mine = (c.picks || []).find(p => p.user_id === S.user.id);
   const urgent = !mine && ms < 864e5;
   return `<div class="card cuph" onclick="openView('copa')" style="cursor:pointer;${urgent ? 'border-color:var(--bad)' : ''}">
-    <div class="name">🏆 Copa NBA</div>
+    <h2 class="t2" style="margin:0 0 8px">Copa NBA</h2>
     <div class="small ${mine ? 'muted' : ''}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;font-size:12.5px;letter-spacing:-.1px">${mine ? 'Cuadro guardado. Puedes cambiarlo hasta el cierre' : '<b>Aún no has rellenado tu cuadro</b>'}</div>
     <div class="small muted">Cierra en ${left}</div>
     <div class="cupz"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div>
