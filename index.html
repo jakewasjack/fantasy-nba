@@ -1238,13 +1238,13 @@ function injLine(id){ const r = S.inj[id]; if(!r) return '';
 // Bloque de forma a la derecha de la fila de jugador (Plantilla v2)
 // Si el nombre no cabe junto a sus etiquetas, pasa a la inicial del nombre de pila
 function fitNames(){ document.querySelectorAll('.lr2-nm .lr-n[data-short]').forEach(b => { if(b.scrollWidth > b.clientWidth + 1) b.textContent = b.dataset.short; }); }
-function formBlock(id){ const g = S.form[id] || [];
+function formBlock(id, bench){ const g = S.form[id] || [];
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
   const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp * 1.10 ? 'up' : v <= fp * 0.90 ? 'down' : '';
   const avg = played.length ? Math.round(played.reduce((a,b)=>a+b,0) / played.length) : null;
   const st = avg == null || !fp ? '' : avg >= fp * 1.10 ? '<b class="ok">▲ por encima</b>' : avg <= fp * 0.90 ? '<b class="ko">▼ por debajo</b>' : '<span>= en su línea</span>';
   return `<div class="lr2-r" title="Media de sus últimos partidos comparada con su FPPG">
-    <div class="lbl">Forma</div><div class="big">${avg == null ? '–' : avg}</div><div class="stt">${avg == null ? '<span>sin partidos</span>' : st}</div>
+    <div class="lbl">Forma</div><div class="big">${avg == null ? '–' : avg}</div><div class="stt">${avg == null ? '<span>sin partidos</span>' : st}</div>${bench && avg != null ? `<div class="stt">aporta <b style="color:var(--text-primary, var(--text))">~${Math.round(avg * 0.2)}</b></div>` : ''}
     <div class="chips">${g.slice(-5).map(x => `<span class="fc ${cls(x.fp)}" title="${new Date(x.d+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</div></div>`; }
 function formLine(id){ const g = S.form[id]; if(!g || !g.length) return '';
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
@@ -1301,11 +1301,11 @@ function drawTeam(){
       : `<button class="sm" onclick="startSwap(${id})">Cambiar por un agente libre</button>${T.paid[id] != null && !(T.tradeLock && T.tradeLock.has(id)) ? `<button class="sm ghost" onclick="luRelease(${id})">${S.relArm === id ? 'Confirmar despido' : 'Despedir'}</button>` : ''}`}</div></li>`; };
   const shortName = (id, force) => { const n = pname(id); if(!force && n.length <= 16) return n; const p = n.split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : n; };
   const meta = id => { const pl = S.byId[id] || {}; return `${pl.team||''} · ${T.cost[id]}M${pl.fp!=null?' · '+Math.round(pl.fp)+' FPPG':''}${pl.rookie?' · <span class="pill ok">rookie</span>':''}`; };
-  const lrow = (id, badge, role, acts) => `<li class="lr2" style="${L.open===id?'border-bottom:0':''}">
+  const lrow = (id, badge, role, acts, bench) => `<li class="lr2" style="${L.open===id?'border-bottom:0':''}">
       <div class="lr2-l"><div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})" title="${esc(pname(id))}" data-short="${esc(shortName(id, true))}">${esc(pname(id))}</button>${badge}${role}${tag(id)}</div>
         <div class="small muted lr-sub">${meta(id)}</div>${gamesLine(T,id)}
         <div class="lr-a">${acts}</div></div>
-      ${formBlock(id)}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
+      ${formBlock(id, bench)}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
   const pOk = posOk(L.starters);
   const ready = luReady();
   const status = !T.week ? '' : L.dirty ? (L.saved || L.from ? 'Cambios sin guardar' : 'Propuesta sin guardar') : L.from ? `Se mantiene la de la jornada ${L.from}` : 'Guardada';
@@ -1333,16 +1333,9 @@ function drawTeam(){
     </ul>
     <h2>Banquillo <span class="small muted">· entra por este orden si un titular o el sexto no juega en toda la semana</span></h2>
     <ul class="list card" style="padding:0 14px">
-      ${L.bench.slice(1).map((id,j)=>{ const i = j+1; if(id < 0) return holeLi(id, 'bench'); return `<li style="flex-wrap:wrap;${L.open===id?'border-bottom:0':''}">
-        <span class="pill">${j+1}º</span>
-        ${posBadge(posOf(id), true)}
-        <div class="grow"><button class="lnk name" onclick="luOpen(${id})">${pname(id)}${injIcon(id)}${tag(id)}</button><div class="small muted">${sub(id)}</div>${injLine(id)}${formLine(id)}${gamesLine(T,id)}</div>
-        <div style="width:100%;display:flex;gap:6px;justify-content:flex-end">
-        <button class="tg" onclick="luMove(${id},-1)" ${i===1?'disabled':''} aria-label="Subir prioridad">▲</button>
-        <button class="tg" onclick="luMove(${id},1)" ${i===L.bench.length-1?'disabled':''} aria-label="Bajar prioridad">▼</button>
-        <button class="tg" onclick="luSixth(${id})" aria-label="Hacer sexto hombre" style="padding:8px 10px">Sexto</button>
-        <button class="tg" onclick="luStart(${id})" aria-label="Hacer titular" style="padding:8px 10px">Titular</button></div>
-      </li>${strip(id)}`; }).join('') || '<li class="muted">Banquillo vacío</li>'}
+      ${L.bench.slice(1).map((id,j)=>{ const i = j+1; if(id < 0) return holeLi(id, 'bench');
+        return lrow(id, posBadge(posOf(id), true), `<span class="rtag" title="Orden de entrada">${i}º</span>`,
+          `<button class="tg xs" onclick="luMove(${id},-1)" ${i===1?'disabled':''} aria-label="Subir prioridad" title="Subir prioridad">▲</button><button class="tg xs" onclick="luMove(${id},1)" ${i===L.bench.length-1?'disabled':''} aria-label="Bajar prioridad" title="Bajar prioridad">▼</button><button class="tg xs" onclick="luSixth(${id})" aria-label="Hacer sexto hombre" title="Hacer sexto hombre">6º</button><button class="tg xs" onclick="luStart(${id})" aria-label="Hacer titular" title="Subir al quinteto">↑</button>`, true) + strip(id); }).join('') || '<li class="muted">Banquillo vacío</li>'}
     </ul>
     <p class="small muted">Los suplentes suman el 20% de su media. Si un titular no juega en toda la semana, entra al 100% el primer suplente que comparta su posición (los de dos colores valen para ambas). Si no hay ninguno, ese hueco no puntúa. Por el sexto hombre entra el primero disponible, sea de la posición que sea. Va por tu orden, pero si un híbrido hace falta para cubrir un hueco que nadie más puede cubrir, pasa por delante.</p>
     ${pistaOn() && !V2 ? `<h2>Gestión</h2><div class="card">${teamMoney()}</div>` : ''}
