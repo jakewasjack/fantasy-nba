@@ -341,6 +341,19 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .h2act .bellN{top:-6px;right:-8px}
 .dlb{display:flex;justify-content:center;padding:var(--space-12) var(--space-20);background:var(--accent-subtle);color:var(--text-primary);cursor:pointer}
 .dlb.ready{background:var(--accent-default)}
+.lr2{display:grid!important;grid-template-columns:1fr auto;gap:12px;padding:16px 0!important;align-items:stretch}
+.lr2-l{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.lr2-nm{display:flex;align-items:flex-start;gap:6px;max-width:100%}.lr2-nm>*{flex:none}.lr2-l .lr-n{flex:0 1 auto;white-space:normal!important;overflow:visible!important;text-align:left}
+.lr2-l .lr-a{margin-top:auto;padding-top:12px}
+.lr2-l .small{margin-top:4px}
+.lr2-r{display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:128px}
+.lr2-r .lbl{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary, #838383)}
+.lr2-r .big{font:700 36px/1 var(--font-body);font-variant-numeric:tabular-nums;margin-top:2px;color:var(--text-primary, var(--text))}
+.lr2-r .stt{font-size:12px;margin-top:4px;color:var(--text-secondary, #838383)}.lr2-r .stt .ok{color:var(--ok)}.lr2-r .stt .ko{color:var(--bad)}
+.lr2-r .chips{display:flex;gap:4px;margin-top:auto;padding-top:10px}
+.lr2-r .fc{width:26px;height:24px;min-width:26px;font-size:11px;border-radius:6px;flex:none}
+.lr2-r .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}
+.lr2-r .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .lr{display:block!important;padding:16px 0!important}
 .lr-top{display:flex;align-items:center;gap:10px;min-width:0}
 .lr-top .pos{flex:none}
@@ -1219,6 +1232,15 @@ function injText(r){ const bp = BODY[r.body_part] || (r.body_part||'').toLowerCa
   return (injOut(r) ? 'Baja' : 'Duda') + (bp ? ' · ' + bp : '') + ret; }
 function injLine(id){ const r = S.inj[id]; if(!r) return '';
   return `<div class="small" style="color:${injOut(r)?'var(--bad)':'#f2a33a'};font-weight:600">${esc(injText(r))}</div>`; }
+// Bloque de forma a la derecha de la fila de jugador (Plantilla v2)
+function formBlock(id){ const g = S.form[id] || [];
+  const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
+  const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp * 1.10 ? 'up' : v <= fp * 0.90 ? 'down' : '';
+  const avg = played.length ? Math.round(played.reduce((a,b)=>a+b,0) / played.length) : null;
+  const st = avg == null || !fp ? '' : avg >= fp * 1.10 ? '<b class="ok">▲ por encima</b>' : avg <= fp * 0.90 ? '<b class="ko">▼ por debajo</b>' : '<span>= en su línea</span>';
+  return `<div class="lr2-r" title="Media de sus últimos partidos comparada con su FPPG">
+    <div class="lbl">Forma</div><div class="big">${avg == null ? '–' : avg}</div><div class="stt">${avg == null ? '<span>sin partidos</span>' : st}</div>
+    <div class="chips">${g.slice(-5).map(x => `<span class="fc ${cls(x.fp)}" title="${new Date(x.d+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</div></div>`; }
 function formLine(id){ const g = S.form[id]; if(!g || !g.length) return '';
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
   const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp * 1.10 ? 'up' : v <= fp * 0.90 ? 'down' : '';
@@ -1272,9 +1294,11 @@ function drawTeam(){
     return `<li style="border-bottom:1px solid var(--line);padding:0 0 10px"><div class="row" style="width:100%">${r
       ? `${r.status==='negotiating' || r.agreed ? `<button class="sm" onclick="openRoom(${id})">Sala de negociación</button>` : ''}${r.agreed ? '' : `<button class="sm ghost" onclick="mkCancel('${r.id}')">Cancelar fichaje (vuelve ${pname(r.player_out)})</button>`}`
       : `<button class="sm" onclick="startSwap(${id})">Cambiar por un agente libre</button>${T.paid[id] != null && !(T.tradeLock && T.tradeLock.has(id)) ? `<button class="sm ghost" onclick="luRelease(${id})">${S.relArm === id ? 'Confirmar despido' : 'Despedir'}</button>` : ''}`}</div></li>`; };
-  const lrow = (id, badge, role, acts) => `<li class="lr" style="${L.open===id?'border-bottom:0':''}">
-      <div class="lr-top"><div class="lr-nm"><button class="lnk name lr-n" onclick="luOpen(${id})">${pname(id)}</button>${injIcon(id)}${tag(id)}</div><div class="lr-a">${acts}</div></div>
-      <div class="small muted lr-sub">${role}${badge} ${sub(id)}</div>${injLine(id)}<div class="lr-b">${formLine(id)}${gamesLine(T,id)}</div></li>`;
+  const lrow = (id, badge, role, acts) => `<li class="lr2" style="${L.open===id?'border-bottom:0':''}">
+      <div class="lr2-l"><div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})">${pname(id)}</button>${injIcon(id)}${tag(id)}</div>
+        <div class="small muted lr-sub">${role}${badge} ${sub(id).replace(/ (FPPG|·)/g, '&nbsp;$1').replace(/(\d)M/, '$1M')}</div>${injLine(id)}${gamesLine(T,id)}
+        <div class="lr-a">${acts}</div></div>
+      ${formBlock(id)}</li>`;
   const pOk = posOk(L.starters);
   const ready = luReady();
   const status = !T.week ? '' : L.dirty ? (L.saved || L.from ? 'Cambios sin guardar' : 'Propuesta sin guardar') : L.from ? `Se mantiene la de la jornada ${L.from}` : 'Guardada';
