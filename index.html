@@ -1236,6 +1236,8 @@ function injText(r){ const bp = BODY[r.body_part] || (r.body_part||'').toLowerCa
 function injLine(id){ const r = S.inj[id]; if(!r) return '';
   return `<div class="small" style="color:${injOut(r)?'var(--bad)':'#f2a33a'};font-weight:600">${esc(injText(r))}</div>`; }
 // Bloque de forma a la derecha de la fila de jugador (Plantilla v2)
+// Si el nombre no cabe junto a sus etiquetas, pasa a la inicial del nombre de pila
+function fitNames(){ document.querySelectorAll('.lr2-nm .lr-n[data-short]').forEach(b => { if(b.scrollWidth > b.clientWidth + 1) b.textContent = b.dataset.short; }); }
 function formBlock(id){ const g = S.form[id] || [];
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
   const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp * 1.10 ? 'up' : v <= fp * 0.90 ? 'down' : '';
@@ -1297,11 +1299,11 @@ function drawTeam(){
     return `<li style="border-bottom:1px solid var(--line);padding:0 0 10px"><div class="row" style="width:100%">${r
       ? `${r.status==='negotiating' || r.agreed ? `<button class="sm" onclick="openRoom(${id})">Sala de negociación</button>` : ''}${r.agreed ? '' : `<button class="sm ghost" onclick="mkCancel('${r.id}')">Cancelar fichaje (vuelve ${pname(r.player_out)})</button>`}`
       : `<button class="sm" onclick="startSwap(${id})">Cambiar por un agente libre</button>${T.paid[id] != null && !(T.tradeLock && T.tradeLock.has(id)) ? `<button class="sm ghost" onclick="luRelease(${id})">${S.relArm === id ? 'Confirmar despido' : 'Despedir'}</button>` : ''}`}</div></li>`; };
-  const shortName = id => { const n = pname(id); if(n.length <= 16) return n; const p = n.split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : n; };
+  const shortName = (id, force) => { const n = pname(id); if(!force && n.length <= 16) return n; const p = n.split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : n; };
   const meta = id => { const pl = S.byId[id] || {}; return `${pl.team||''} · ${T.cost[id]}M${pl.fp!=null?' · '+Math.round(pl.fp)+' FPPG':''}${pl.rookie?' · <span class="pill ok">rookie</span>':''}`; };
   const lrow = (id, badge, role, acts) => `<li class="lr2" style="${L.open===id?'border-bottom:0':''}">
-      <div class="lr2-l"><div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})" title="${esc(pname(id))}">${shortName(id)}</button>${role}${tag(id)}</div>
-        <div class="small muted lr-sub">${badge} ${meta(id)}</div>${gamesLine(T,id)}
+      <div class="lr2-l"><div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})" title="${esc(pname(id))}" data-short="${esc(shortName(id, true))}">${esc(pname(id))}</button>${badge}${role}${tag(id)}</div>
+        <div class="small muted lr-sub">${meta(id)}</div>${gamesLine(T,id)}
         <div class="lr-a">${acts}</div></div>
       ${formBlock(id)}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
   const pOk = posOk(L.starters);
@@ -1320,7 +1322,7 @@ function drawTeam(){
     ${courtStrip(L.starters)}
     ${L.pending ? `<p class="small"><b>¿A quién sustituye ${pname(L.pending)}?</b> <a href="#" onclick="luCancel();return false">Cancelar</a></p>` : ''}
     <ul class="list card" style="padding:0 14px">
-      ${L.starters.slice().sort((a,b)=>posRank(a)-posRank(b)).map(id=> id < 0 ? holeLi(id, 'st') : lrow(id, posBadge(posOf(id), true), id===L.c?'<span class="rtag c" title="Capitán ×2">C</span>':id===L.vc?'<span class="rtag" title="Vicecapitán">VC</span>':'',
+      ${L.starters.slice().sort((a,b)=>posRank(a)-posRank(b)).map(id=> id < 0 ? holeLi(id, 'st') : lrow(id, posBadge(posOf(id), true), id===L.c?'<span class="rtag c" title="Capitán ×2">C ×2</span>':id===L.vc?'<span class="rtag" title="Vicecapitán">VC</span>':'',
         L.pending ? `<button class="sm" onclick="luSwap(${id})">Sale</button>` : `<button class="tg xs ${id===L.c?'on':''}" onclick="luCap(${id})" aria-label="Hacer capitán">C</button><button class="tg xs ${id===L.vc?'on':''}" onclick="luVice(${id})" aria-label="Hacer vicecapitán">VC</button><button class="tg xs" onclick="luBench(${id})" aria-label="Mandar al banquillo">↓</button>`) + strip(id)).join('')}
       ${L.starters.length < 5 ? `<li class="muted">Te ${5-L.starters.length===1?'falta 1 titular':'faltan '+(5-L.starters.length)+' titulares'}: súbelo${5-L.starters.length===1?'':'s'} desde el banquillo.</li>` : ''}
     </ul>
@@ -1349,7 +1351,7 @@ function drawTeam(){
       ${ready ? '' : '<p class="small muted">Para guardar necesitas 5 puestos en el quinteto con un quinteto válido, y capitán y vicecapitán (que no pueden ser puestos libres).</p>'}` : ''}
     <p class="small muted" style="margin-top:14px">Saldo: ${T.bal}M${T.sanc ? ' · sanciones ' + T.sanc + 'M' : ''}${T.adj ? ' · acuerdos ' + (T.adj>0?'+':'') + T.adj + 'M' : ''}${T.mineLive.length ? ' · contando ' + T.mineLive.length + (T.mineLive.length===1?' fichaje pendiente':' fichajes pendientes') : ''}.</p>
     ${T.week && L.dirty ? `<div style="height:76px"></div><div class="savebar"><div class="small" style="flex:1"><b>Cambios sin guardar</b><div class="muted">${ready ? 'Si sales sin guardar, se descartan' : 'Necesitas 5 titulares válidos, capitán y vice'}</div></div><button onclick="luSave()" ${ready?'':'disabled'}>Guardar</button></div>` : ''}`;
-  loadPista(); if(V2) dlbPaint();
+  loadPista(); if(V2) dlbPaint(); fitNames();
 }
 function luReady(){ const L = S.lu; return !!(L && L.starters.length === 5 && L.c > 0 && L.vc > 0 && L.c !== L.vc && posOk(L.starters) && L.bench.length >= 1); }
 // Al salir de Plantilla con cambios sin guardar: se avisa y, si se insiste, se descartan
