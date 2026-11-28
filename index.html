@@ -910,11 +910,11 @@ function cupHome(){
   const mine = (c.picks || []).find(p => p.user_id === S.user.id);
   const urgent = !mine && ms < 864e5;
   return `<div class="card cuph" onclick="openView('copa')" style="cursor:pointer;${urgent ? 'border-color:var(--bad)' : ''}">
-    <div class="between" style="gap:10px"><div class="name">🏆 Copa NBA</div>
-      <button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar' : 'Rellenar'}</button></div>
+    <div class="name">🏆 Copa NBA</div>
     <div class="small ${mine ? 'muted' : ''}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;font-size:12.5px;letter-spacing:-.1px">${mine ? 'Cuadro guardado. Puedes cambiarlo hasta el cierre' : '<b>Aún no has rellenado tu cuadro</b>'}</div>
     <div class="small muted">Cierra en ${left}</div>
-    <div class="cupz"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div></div>`;
+    <div class="cupz"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div>
+    <div class="row" style="margin-top:12px"><button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar cuadro' : 'Rellenar cuadro'}</button></div></div>`;
 }
 // ---------- Momentos clave: lo que está en juego este mes (primera y última jornada del mes, el último día antes del cierre) ----------
 const raceForce = () => /[?&]race=1/.test(location.search) && isComm();
