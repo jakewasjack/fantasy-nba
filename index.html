@@ -341,6 +341,14 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .h2act .bellN{top:-6px;right:-8px}
 .dlb{display:flex;justify-content:center;padding:var(--space-12) var(--space-20);background:var(--accent-subtle);color:var(--text-primary);cursor:pointer}
 .dlb.ready{background:var(--accent-default)}
+.lr{display:block!important;padding:12px 0!important}
+.lr-top{display:flex;align-items:center;gap:8px;min-width:0}
+.lr-top .pos{flex:none}
+.lr-n{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0!important;background:none!important;border:0!important}
+.lr-a{display:flex;gap:6px;flex:none}
+button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!important;border-radius:8px!important;line-height:28px}
+.lr .small{margin-top:3px}
+.lr .form{display:block;margin-top:4px}.lr .form>span:last-child{display:flex!important;gap:4px;margin-top:4px}.lr .form .fc{flex:0 1 calc((100% - 16px) / 5);text-align:center}.lr .form{margin-top:2px!important}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
 .mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
 .mbar b{display:block;font:700 17px/1.2 var(--font-body);font-variant-numeric:tabular-nums}.mbar span{font-size:11px;color:var(--text-secondary, #6b6b6b)}
@@ -1257,6 +1265,9 @@ function drawTeam(){
     return `<li style="border-bottom:1px solid var(--line);padding:0 0 10px"><div class="row" style="width:100%">${r
       ? `${r.status==='negotiating' || r.agreed ? `<button class="sm" onclick="openRoom(${id})">Sala de negociación</button>` : ''}${r.agreed ? '' : `<button class="sm ghost" onclick="mkCancel('${r.id}')">Cancelar fichaje (vuelve ${pname(r.player_out)})</button>`}`
       : `<button class="sm" onclick="startSwap(${id})">Cambiar por un agente libre</button>${T.paid[id] != null && !(T.tradeLock && T.tradeLock.has(id)) ? `<button class="sm ghost" onclick="luRelease(${id})">${S.relArm === id ? 'Confirmar despido' : 'Despedir'}</button>` : ''}`}</div></li>`; };
+  const lrow = (id, badge, role, acts) => `<li class="lr" style="${L.open===id?'border-bottom:0':''}">
+      <div class="lr-top">${badge}<button class="lnk name lr-n" onclick="luOpen(${id})">${pname(id)}${injIcon(id)}${tag(id)}</button><div class="lr-a">${acts}</div></div>
+      <div class="small muted lr-sub">${role}${sub(id)}</div>${injLine(id)}${formLine(id)}${gamesLine(T,id)}</li>`;
   const pOk = posOk(L.starters);
   const ready = luReady();
   const status = !T.week ? '' : L.dirty ? (L.saved || L.from ? 'Cambios sin guardar' : 'Propuesta sin guardar') : L.from ? `Se mantiene la de la jornada ${L.from}` : 'Guardada';
@@ -1273,25 +1284,14 @@ function drawTeam(){
     ${courtStrip(L.starters)}
     ${L.pending ? `<p class="small"><b>¿A quién sustituye ${pname(L.pending)}?</b> <a href="#" onclick="luCancel();return false">Cancelar</a></p>` : ''}
     <ul class="list card" style="padding:0 14px">
-      ${L.starters.slice().sort((a,b)=>posRank(a)-posRank(b)).map(id=> id < 0 ? holeLi(id, 'st') : `<li style="${L.open===id?'border-bottom:0':''}">
-        ${posBadge(posOf(id))}
-        <div class="grow"><button class="lnk name" onclick="luOpen(${id})">${pname(id)}${injIcon(id)}${tag(id)}</button><div class="small muted">${id===L.c?'<b style="color:var(--accent)">Capitán ×2</b> · ':id===L.vc?'<b style="color:var(--text)">Vicecapitán</b> · ':''}${sub(id)}</div>${injLine(id)}${formLine(id)}${gamesLine(T,id)}</div>
-        ${L.pending ? `<button class="sm" onclick="luSwap(${id})">Sale</button>` : `
-          <button class="tg ${id===L.c?'on':''}" onclick="luCap(${id})" aria-label="Hacer capitán">C</button>
-          <button class="tg ${id===L.vc?'on':''}" onclick="luVice(${id})" aria-label="Hacer vicecapitán">VC</button>
-          <button class="tg" onclick="luBench(${id})" aria-label="Mandar al banquillo">↓</button>`}
-      </li>${strip(id)}`).join('')}
+      ${L.starters.slice().sort((a,b)=>posRank(a)-posRank(b)).map(id=> id < 0 ? holeLi(id, 'st') : lrow(id, posBadge(posOf(id)), id===L.c?'<b style="color:var(--accent)">Capitán ×2</b> · ':id===L.vc?'<b style="color:var(--text)">Vicecapitán</b> · ':'',
+        L.pending ? `<button class="sm" onclick="luSwap(${id})">Sale</button>` : `<button class="tg xs ${id===L.c?'on':''}" onclick="luCap(${id})" aria-label="Hacer capitán">C</button><button class="tg xs ${id===L.vc?'on':''}" onclick="luVice(${id})" aria-label="Hacer vicecapitán">VC</button><button class="tg xs" onclick="luBench(${id})" aria-label="Mandar al banquillo">↓</button>`) + strip(id)).join('')}
       ${L.starters.length < 5 ? `<li class="muted">Te ${5-L.starters.length===1?'falta 1 titular':'faltan '+(5-L.starters.length)+' titulares'}: súbelo${5-L.starters.length===1?'':'s'} desde el banquillo.</li>` : ''}
     </ul>
     ${L.starters.length === 5 && !pOk ? `<p class="small" style="color:var(--bad)"><b>Quinteto no válido.</b> Necesitas al menos un exterior (G) y un alero (F), y como mucho dos pívots puros (C).</p>` : `<p class="small muted">Posiciones: ${posBadge('G',1)} exterior, ${posBadge('F',1)} alero, ${posBadge('C',1)} pívot; los de dos colores (${posBadge('F-C',1)}) valen para ambas. Mínimo un exterior y un alero, máximo dos pívots puros. El capitán puntúa doble; si no juega, el doble pasa al vicecapitán.</p>`}
     <h2>Sexto hombre <span class="small muted">· puntúa siempre, sea de la posición que sea</span></h2>
     <ul class="list card" style="padding:0 14px;border-color:var(--accent)">
-      ${L.bench.slice(0,1).map(id=> id < 0 ? holeLi(id, 'six') : `<li style="${L.open===id?'border-bottom:0':''}">
-        <span class="pill accent">6º</span>
-        ${posBadge(posOf(id), true)}
-        <div class="grow"><button class="lnk name" onclick="luOpen(${id})">${pname(id)}${injIcon(id)}${tag(id)}</button><div class="small muted">${sub(id)}</div>${injLine(id)}${formLine(id)}${gamesLine(T,id)}</div>
-        <button class="tg" onclick="luStart(${id})" aria-label="Hacer titular">↑</button>
-      </li>${strip(id)}`).join('') || '<li class="muted">Elige un sexto hombre desde el banquillo (botón Sexto)</li>'}
+      ${L.bench.slice(0,1).map(id=> id < 0 ? holeLi(id, 'six') : lrow(id, posBadge(posOf(id)), '<b style="color:var(--accent)">Sexto hombre</b> · ', `<button class="tg xs" onclick="luStart(${id})" aria-label="Hacer titular">↑</button>`) + strip(id)).join('') || '<li class="muted">Elige un sexto hombre desde el banquillo (botón Sexto)</li>'}
     </ul>
     <h2>Banquillo <span class="small muted">· entra por este orden si un titular o el sexto no juega en toda la semana</span></h2>
     <ul class="list card" style="padding:0 14px">
