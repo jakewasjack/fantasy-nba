@@ -900,6 +900,20 @@ async function cupCard(){
     <div class="small" style="margin-top:6px">${c.locked ? 'Toca para ver los brackets de todos y la clasificación.' : 'Cierra ' + cupDate(c.locks_at) + ' · ganador ⚡ segundo capitán + 2M · perfecto +5M'}</div>
     ${c.demo ? '<div class="small" style="margin-top:6px;color:var(--bad)">Prototipo con cruces de ejemplo: solo lo ve el comisionado.</div>' : ''}</div>`;
 }
+// Acceso directo en Hoy mientras la Copa está abierta (hasta el cierre)
+function cupHome(){
+  const c = S.cup; if(!cupVisible(c) || c.locked) return '';
+  const ms = new Date(c.locks_at) - Date.now(); if(ms <= 0) return '';
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+  const left = d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
+  const mine = (c.picks || []).find(p => p.user_id === S.user.id);
+  const urgent = !mine && ms < 864e5;
+  return `<div class="card between cuph" onclick="openView('copa')" style="cursor:pointer;${urgent ? 'border-color:var(--bad)' : ''}">
+    <div style="min-width:0"><div class="name">🏆 Copa NBA</div>
+      <div class="small ${mine ? 'muted' : ''}" style="white-space:normal">${mine ? 'Cuadro guardado · puedes cambiarlo hasta el cierre' : '<b>Aún no has rellenado tu cuadro</b>'}</div>
+      <div class="small muted" style="white-space:normal">Cierra en ${left} · ⚡ capitán ×2 extra, +2M y +5M si lo clavas</div></div>
+    <button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar' : 'Rellenar'}</button></div>`;
+}
 function cupTeam(t, o = {}){ if(!t) return `<button class="cupt empty" disabled><span class="d"></span><span class="n">${o.ph || 'Por decidir'}</span></button>`;
   const col = NBA_COL[t] || ['#595959', '#ACACAC'];
   return `<button class="cupt ${o.on ? 'on' : ''} ${o.st || ''}" ${o.click ? `onclick="${o.click}"` : 'disabled'}><span class="d" style="--tc:${col[0]};--tr:${col[1]}">${t}</span><span class="n">${NBA_NAME[t] || t}</span>${o.st === 'ok' ? '<b class="mk">✓</b>' : o.st === 'ko' ? '<b class="mk">✗</b>' : ''}</button>`; }
@@ -3177,7 +3191,7 @@ async function renderHome(){
     sb.from('nba_transactions').select('*').order('happened_at', { ascending:false }).range(0, 79),
     sb.from('predictions').select('award').eq('league_id', lid).eq('user_id', me),
     sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null).order('created_at', { ascending:false }).range(0, 49),
-    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadChronicle(), (S.weekView = null, loadScores())
+    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadChronicle(), loadCup(), (S.weekView = null, loadScores())
   ]);
   const posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
   const draftMsg = $('#wmsg')?.value || '', wallTop = document.querySelector('.wall')?.scrollTop || 0;
@@ -3202,6 +3216,7 @@ async function renderHome(){
   if(V2){ $('#tab').innerHTML = `
     ${negWarn()}${finalCard(posts)}
     ${gameTime2()}
+    ${cupHome()}
     ${chronicleCard()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
     <section class="tt2"><h2 class="t2">Trash Talk</h2>
@@ -3227,6 +3242,7 @@ async function renderHome(){
       <button class="sm ${lineupSaved?'ghost':''}" style="${lineupSaved?'':'background:var(--accent-ink);color:var(--accent)'}" onclick="S.tab='equipo';render()">${lineupSaved ? 'Revisar' : 'Alinear'}</button></div>
     </div>` : '<div class="clock wait" style="margin-top:12px">Temporada terminada.</div>'}
     ${jornadaCard()}
+    ${cupHome()}
     ${chronicleCard()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="sm" onclick="S.tab='pred';render()">Completar</button></div>` : ''}
     <h2>Trash Talk</h2>
