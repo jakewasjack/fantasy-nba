@@ -350,6 +350,7 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!important;border-radius:8px!important;line-height:28px}
 .lr-sub{margin-top:6px}.lr-sub .pos{vertical-align:middle;position:relative;top:-1px;margin-right:2px}
 .lr .small{line-height:1.45}
+.fmv{color:var(--text-primary, var(--text));font-size:15px}
 .lr-b{margin-top:14px;display:flex;flex-direction:column;gap:6px}
 .lr .form{display:block;margin:0!important}.lr .form>span:last-child{display:flex!important;gap:6px;margin-top:6px}
 .lr .form .fc{width:34px;height:30px;min-width:34px;font-size:12px;border-radius:7px;flex:none}
@@ -1222,8 +1223,8 @@ function formLine(id){ const g = S.form[id]; if(!g || !g.length) return '';
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
   const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp * 1.10 ? 'up' : v <= fp * 0.90 ? 'down' : '';
   const avg = played.length ? Math.round(played.reduce((a,b)=>a+b,0) / played.length) : null;
-  const arrow = avg == null || !fp ? '' : avg >= fp * 1.10 ? ' · <b style="color:var(--ok)">por encima</b>' : avg <= fp * 0.90 ? ' · <b style="color:var(--bad)">por debajo</b>' : ' · en su línea';
-  return `<div class="form"><span class="small muted" style="margin-right:2px;white-space:nowrap" title="Comparado con su FPPG">${avg == null ? 'no ha jugado' : 'ahora ' + avg}${arrow}</span><span style="display:inline-flex;gap:4px">${g.map(x => `<span class="fc ${cls(x.fp)}" title="${new Date(x.d+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>`; }
+  const arrow = avg == null || !fp ? '' : avg >= fp * 1.10 ? ' · <b style="color:var(--ok)">▲ por encima de su FPPG</b>' : avg <= fp * 0.90 ? ' · <b style="color:var(--bad)">▼ por debajo de su FPPG</b>' : ' · en su línea';
+  return `<div class="form"><span class="small muted" style="margin-right:2px;white-space:nowrap" title="Comparado con su FPPG">${avg == null ? 'Forma: no ha jugado' : `Forma: <b class="fmv">${avg}</b> de media`}${arrow}</span><span style="display:inline-flex;gap:4px">${g.map(x => `<span class="fc ${cls(x.fp)}" title="${new Date(x.d+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>`; }
 function adaptLineup(src, ids){
   const st = src.starters.map(Number), bn = src.bench_order.map(Number); let c = src.captain_id, vc = src.vice_captain_id;
   const free = ids.filter(id => !st.includes(id) && !bn.includes(id));
