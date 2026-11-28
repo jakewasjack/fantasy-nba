@@ -941,7 +941,7 @@ const prevLbl = P => P.open && P.open.length ? `${P.mes[0].toUpperCase() + P.mes
 // Hoy, primera jornada del mes: S1 lo que viene (Próximamente) + S2 cómo va / cómo acabó el mes anterior
 function raceStartInner(R){
   const me = S.user.id, short = u => esc((member(u).team || '—').trim().split(/\s+/)[0]), P = R.prev;
-  const T = { rookie:['🌟','Rookie','rookie'], manager:['📈','Mánager','total'], pupas:['🤕','Pupas','total'] };
+  const T = { rookie:['🌟','Rookie','rookie','Uno de tus rookies puntúa ×2 una jornada, la que elijas'], manager:['📈','Mánager','total','🏅 Mención en tu vitrina'], pupas:['🤕','Pupas','total','+1M para remontar (y la mención)'] };
   const k = T[S.raceTab] ? S.raceTab : 'rookie', key = T[k][2], asc = k === 'pupas';
   const rows = P ? P.rows.slice().sort((a, b) => asc ? a[key] - b[key] : b[key] - a[key]) : [], lead = rows[0];
   const rk = R.rows.map(r => `<span class="${r.u === me ? 'me' : ''}">${short(r.u)}: ${r.rookies.length ? r.rookies.map(p => esc(pname(p))).join(', ') : 'ninguno'}</span>`).join(' · ');
@@ -953,7 +953,8 @@ function raceStartInner(R){
     <div class="small" style="margin-top:6px;white-space:normal">${mine.boosters.length ? `Tienes sin usar: <b>${mine.boosters.map(b => (INS[b.kind] || ['🎁', b.kind]).join(' ')).join(', ')}</b>. Actívalo en Plantilla antes del cierre.` : '<b>Aún no tienes boosters:</b> este mes puedes ganar el primero.'}</div>
     ${P ? `<div class="rs2"><div class="name" style="font-size:15px">${P.open && P.open.length ? `${pMes}, en juego · falta la ${P.open.map(w => 'J' + w).join(' y la ')}` : `Así acabó ${esc(P.mes)}`}</div>
       <div class="rtabs" role="tablist" style="margin-top:8px">${Object.entries(T).map(([id, t]) => `<button role="tab" aria-selected="${id === k}" class="rtab ${id === k ? 'on' : ''}" onclick="raceTab('${id}')">${t[0]} ${t[1]}</button>`).join('')}</div>
-      <ol class="rcl" style="margin-top:8px">${rows.map((r, i) => `<li class="${r.u === me ? 'me' : ''}"><span>${i + 1}º ${short(r.u)}</span><b>${fmtP(r[key])}</b><span class="small muted">${i ? (asc ? '+' : 'a ') + fmtP(Math.abs(r[key] - lead[key])) : asc ? 'el que menos' : 'lidera'}</span></li>`).join('')}</ol></div>` : ''}
+      <div class="small" style="margin-top:8px"><b>Premio:</b> ${T[k][3]}.</div>
+      <ol class="rcl" style="margin-top:4px">${rows.map((r, i) => `<li class="${r.u === me ? 'me' : ''}"><span>${i + 1}º ${short(r.u)}</span><b>${fmtP(r[key])}</b><span class="small muted">${i ? (asc ? '+' : 'a ') + fmtP(Math.abs(r[key] - lead[key])) : asc ? 'el que menos' : 'lidera'}</span></li>`).join('')}</ol></div>` : ''}
     <div class="row" style="margin-top:10px"><button class="b2 s" onclick="goTab('mercado')">Buscar rookies</button><button class="b2 s sec" onclick="goTab('equipo')">Revisar alineación</button></div>`;
 }
 function raceInner(R){
