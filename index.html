@@ -1241,6 +1241,7 @@ function injLine(id){ const r = S.inj[id]; if(!r) return '';
 function fitNames(){ document.querySelectorAll('.lr2-nm .lr-n[data-full]').forEach(b => {
   const over = () => b.scrollWidth > b.clientWidth + 1;
   b.style.fontSize = ''; b.textContent = b.dataset.full; if(!over()) return;
+  b.textContent = b.dataset.init; if(!over()) return;
   b.textContent = b.dataset.last; for(let f = 16.5; over() && f >= 14; f -= .5) b.style.setProperty('font-size', f + 'px', 'important'); }); }
 window.addEventListener('resize', () => { if(S.tab === 'equipo') fitNames(); });
 function formBlock(id, bench){ const g = S.form[id] || [];
@@ -1308,7 +1309,7 @@ function drawTeam(){
   const shortName = (id, force) => { const n = pname(id); if(!force && n.length <= 16) return n; const p = n.split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : n; };
   const meta = id => { const pl = S.byId[id] || {}; return `${pl.team||''} · ${T.cost[id]}M${pl.fp!=null?' · '+Math.round(pl.fp)+' FPPG':''}${pl.rookie?' · <span class="pill ok">rookie</span>':''}`; };
   const lrow = (id, badge, role, acts, bench) => `<li class="lr2" style="${L.open===id?'border-bottom:0':''}">
-      <div class="lr2-l"><div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})" title="${esc(pname(id))}" data-full="${esc(pname(id))}" data-last="${esc(lastOf(id))}">${esc(pname(id))}</button>${badge}${role}</div>
+      <div class="lr2-l"><div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})" title="${esc(pname(id))}" data-full="${esc(pname(id))}" data-init="${esc(shortName(id, true))}" data-last="${esc(lastOf(id))}">${esc(pname(id))}</button>${badge}${role}</div>
         <div class="small muted lr-sub">${meta(id)}</div>${gamesLine(T,id)}
         <div class="lr-a">${acts}</div></div>
       ${formBlock(id, bench)}${tag(id) ? `<div class="lr2-st">${tag(id)}</div>` : ''}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
