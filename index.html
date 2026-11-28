@@ -290,7 +290,7 @@ html.skin2 .card{border-color:transparent}
 .cupx{flex:1;display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13px;padding:4px 8px;border-radius:8px;border:1.5px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cupx .d{flex:0 0 auto;width:12px;height:12px;border-radius:50%;background:var(--tc);box-shadow:0 0 0 1.5px var(--tr)}
 .cupx.off{color:var(--muted)}.cupx.off .d{opacity:.45}
-.rcr{padding:10px 0 2px}.rtabs{display:flex;gap:6px}.rs2{border-top:1px solid var(--line, rgba(0,0,0,.1));margin-top:12px;padding-top:12px}.rtab{flex:1;padding:7px 4px!important;border-radius:999px!important;border:1px solid var(--line, rgba(0,0,0,.15))!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:500!important;white-space:nowrap}.rtab.on{border-color:var(--accent-default, var(--accent))!important;background:var(--accentlight-orange15, rgba(242,140,40,.12))!important;font-weight:700!important}.rcl{list-style:none;margin:4px 0 0;padding:0}.rcl li{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:baseline;padding:3px 0;font-size:14px}.rcl li span:last-child{text-align:right}.rcl.rk li{grid-template-columns:90px 1fr}.rcl.rk li span:last-child{text-align:left}.rcl li.me{font-weight:700}.rcl li.rkby{display:block;font-weight:400;font-size:13px;padding:0 0 6px 18px;line-height:1.6}
+.rcr{padding:10px 0 2px}.cupz{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.cupz span{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap;border-radius:999px;background:var(--accentlight-orange15, rgba(242,140,40,.12));border:1px solid var(--accent-default, var(--accent))}.rtabs{display:flex;gap:6px}.rs2{border-top:1px solid var(--line, rgba(0,0,0,.1));margin-top:12px;padding-top:12px}.rtab{flex:1;padding:7px 4px!important;border-radius:999px!important;border:1px solid var(--line, rgba(0,0,0,.15))!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:500!important;white-space:nowrap}.rtab.on{border-color:var(--accent-default, var(--accent))!important;background:var(--accentlight-orange15, rgba(242,140,40,.12))!important;font-weight:700!important}.rcl{list-style:none;margin:4px 0 0;padding:0}.rcl li{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:baseline;padding:3px 0;font-size:14px}.rcl li span:last-child{text-align:right}.rcl.rk li{grid-template-columns:90px 1fr}.rcl.rk li span:last-child{text-align:left}.rcl li.me{font-weight:700}.rcl li.rkby{display:block;font-weight:400;font-size:13px;padding:0 0 6px 18px;line-height:1.6}
 .cupx.on{font-weight:700;border-color:var(--accent);background:var(--accentlight-orange15, rgba(242,140,40,.12))}
 .cupx.on.ok{border-color:var(--ok);background:rgba(46,158,98,.1);color:var(--ok)}.cupx.on.ko{border-color:var(--bad);background:rgba(214,69,69,.08);color:var(--bad);text-decoration:line-through}
 /* Arcade (Triples, AIR, DROP): conserva la paleta oscura original dentro del overlay */
@@ -909,11 +909,12 @@ function cupHome(){
   const left = d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min`;
   const mine = (c.picks || []).find(p => p.user_id === S.user.id);
   const urgent = !mine && ms < 864e5;
-  return `<div class="card between cuph" onclick="openView('copa')" style="cursor:pointer;${urgent ? 'border-color:var(--bad)' : ''}">
-    <div style="min-width:0"><div class="name">🏆 Copa NBA</div>
-      <div class="small ${mine ? 'muted' : ''}" style="white-space:normal">${mine ? 'Cuadro guardado · puedes cambiarlo hasta el cierre' : '<b>Aún no has rellenado tu cuadro</b>'}</div>
-      <div class="small muted" style="white-space:normal">Cierra en ${left} · ⚡ capitán ×2 extra, +2M y +5M si lo clavas</div></div>
-    <button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar' : 'Rellenar'}</button></div>`;
+  return `<div class="card cuph" onclick="openView('copa')" style="cursor:pointer;${urgent ? 'border-color:var(--bad)' : ''}">
+    <div class="between" style="gap:10px"><div class="name">🏆 Copa NBA</div>
+      <button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar' : 'Rellenar'}</button></div>
+    <div class="small ${mine ? 'muted' : ''}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;font-size:12.5px;letter-spacing:-.1px">${mine ? 'Cuadro guardado. Puedes cambiarlo hasta el cierre' : '<b>Aún no has rellenado tu cuadro</b>'}</div>
+    <div class="small muted">Cierra en ${left}</div>
+    <div class="cupz"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div></div>`;
 }
 // ---------- Momentos clave: lo que está en juego este mes (primera y última jornada del mes, el último día antes del cierre) ----------
 const raceForce = () => /[?&]race=1/.test(location.search) && isComm();
