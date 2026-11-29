@@ -950,7 +950,8 @@ function cupHome(){
     <h2 class="t2" style="margin:0 0 8px">Copa NBA</h2>
     <div class="small ${mine ? 'muted' : ''}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px;font-size:12.5px;letter-spacing:-.1px">${mine ? 'Cuadro guardado. Puedes cambiarlo hasta el cierre' : '<b>Aún no has rellenado tu cuadro</b>'}</div>
     <div class="small muted">Cierra en ${left}</div>
-    <div class="cupz"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div>
+    <div class="small" style="margin-top:10px;font-weight:600">Si ganas, te llevas todo esto:</div>
+    <div class="cupz" style="margin-top:6px"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div>
     <div class="row" style="margin-top:12px"><button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar cuadro' : 'Rellenar cuadro'}</button></div></div>`;
 }
 // ---------- Momentos clave: lo que está en juego este mes (primera y última jornada del mes, el último día antes del cierre) ----------
