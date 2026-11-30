@@ -377,7 +377,9 @@ button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!i
 .slr{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 16px 44px;margin:-24px -16px -28px;scroll-padding:0 16px;scrollbar-width:none;align-items:stretch}
 .slr::-webkit-scrollbar{display:none}
 .slc{flex:0 0 min(274px,74vw);scroll-snap-align:start;position:relative;background:var(--bg-surface,#fff);border-radius:16px;box-shadow:0 4px 32px rgba(32,32,32,.13);padding:20px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.slc.six{box-shadow:0 6px 32px rgba(248,181,56,.75)}
+.slc.st{box-shadow:0 6px 30px rgba(46,160,90,.16)}
+.slc.six{box-shadow:0 6px 30px rgba(248,181,56,.38)}
+.slc.flash{animation:slflash 1.1s ease-out}@keyframes slflash{0%{transform:scale(1.03)}100%{transform:scale(1)}}
 .slc.hole{justify-content:center}
 .slname{font-size:19px!important;font-weight:700!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0!important;background:none!important;border:0!important;max-width:calc(100% - 30px);color:var(--text-primary)!important;text-decoration:none!important}
 .slmeta{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-secondary,#838383);white-space:nowrap;min-width:0;margin-top:2px}.slmeta>*{flex:none}.slmeta span{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
@@ -392,6 +394,7 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .slx{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;padding:0!important;font-size:13px!important;border:0!important;background:rgba(211,51,51,.12)!important;color:var(--bad)!important;line-height:26px}
 .slx.q{background:rgba(242,163,58,.18)!important;color:#b8741a!important}.slx.p{background:var(--greyscale-white100,#f4f4f4)!important;color:var(--text-secondary,#838383)!important}
 .slopen{margin-top:8px}.slopen .row{flex-wrap:wrap;gap:6px}
+.reqs{flex-wrap:nowrap!important;gap:5px!important}.reqs .req{white-space:nowrap;padding:3px 8px!important;font-size:12.5px!important;gap:5px!important}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
 .mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
 .mbar b{display:block;font:700 17px/1.2 var(--font-body);font-variant-numeric:tabular-nums}.mbar span{font-size:11px;color:var(--text-secondary, #6b6b6b)}
@@ -860,7 +863,7 @@ function courtStrip(ids){
   const R = posReqs(ids);
   const chip = (ok, color, txt) => `<span class="req ${ok?'ok':'ko'}"><b style="background:${color}"></b>${txt} ${ok?'✓':'✗'}</span>`;
   return `<div class="court" aria-hidden="true">${[0,1,2,3,4].map(i=>`<div class="slot">${sorted[i]!=null?seg(sorted[i]):''}</div>`).join('')}</div>
-    <div class="reqs">${chip(R.hasG,'var(--pG)','Mín. 1 exterior')}${chip(R.hasF,'var(--pF)','Mín. 1 alero')}${chip(R.pureC<=2,'var(--pC)',`Pívots puros ${R.pureC}/2`)}</div>`;
+    <div class="reqs">${chip(R.hasG,'var(--pG)','1+ exterior')}${chip(R.hasF,'var(--pF)','1+ alero')}${chip(R.pureC<=2,'var(--pC)',`Pívots ${R.pureC}/2`)}</div>`;
 }
 // ---------- En pista: el equipo de la jornada en juego, sobre media pista ----------
 // Para todos desde el 21 nov (con ?pista=0 se ve la Plantilla anterior)
@@ -1200,6 +1203,7 @@ async function loadTD(force){
 }
 const fmtLock = w => new Date(w.locks_at).toLocaleString('es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const pname = id => id < 0 ? 'Puesto libre' : esc(S.byId[id]?.name || 'Jugador');
+const rawName = id => id < 0 ? 'Puesto libre' : (S.byId[id]?.name || 'Jugador');
 const gamesLine = (T, id) => { if(!T.week) return ''; const g = T.games[S.byId[id]?.team]; return `<div class="small" style="color:${g?'var(--text)':'var(--bad)'}">${g ? `<b>${g.n} ${g.n===1?'partido':'partidos'}</b> <span class="muted">${esc(g.rivals)}</span>` : 'Sin partidos esta jornada'}</div>`; };
 
 // ---------- Mi equipo ----------
@@ -1316,6 +1320,7 @@ function mbarHTML(){ const T = S.td;
     <div><b>${maxSign}M</b><span>Fichaje máx.</span></div>
     <i aria-hidden="true">i</i></div>`; }
 function drawTeam(){
+  const slKeep = { st: $('#sl-st')?.scrollLeft || 0, bn: $('#sl-bn')?.scrollLeft || 0 };
   const L = S.lu, T = S.td;
   const reqIn = id => T.mineLive.find(t => t.player_in === id);
   const sub = id => { const pl = S.byId[id] || {}; return `${pl.team||''} · ${T.cost[id]}M${pl.fp!=null?' · '+Number(pl.fp).toFixed(1)+' FPPG':''}${pl.rookie?' · <span class="pill ok">rookie</span>':''}`; };
@@ -1332,11 +1337,11 @@ function drawTeam(){
     return `<li style="border-bottom:1px solid var(--line);padding:0 0 10px"><div class="row" style="width:100%">${r
       ? `${r.status==='negotiating' || r.agreed ? `<button class="sm" onclick="openRoom(${id})">Sala de negociación</button>` : ''}${r.agreed ? '' : `<button class="sm ghost" onclick="mkCancel('${r.id}')">Cancelar fichaje (vuelve ${pname(r.player_out)})</button>`}`
       : `<button class="sm" onclick="startSwap(${id})">Cambiar por un agente libre</button>${T.paid[id] != null && !(T.tradeLock && T.tradeLock.has(id)) ? `<button class="sm ghost" onclick="luRelease(${id})">${S.relArm === id ? 'Confirmar despido' : 'Despedir'}</button>` : ''}`}</div></li>`; };
-  const lastOf = id => { const p = pname(id).split(' '); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
-  const shortName = (id, force) => { const n = pname(id); if(!force && n.length <= 16) return n; const p = n.split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : n; };
+  const lastOf = id => { const p = rawName(id).split(' '); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
+  const shortName = (id, force) => { const n = rawName(id); if(!force && n.length <= 16) return n; const p = n.split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : n; };
   const meta = id => { const pl = S.byId[id] || {}; return `${pl.team||''} · ${T.cost[id]}M${pl.fp!=null?' · '+Math.round(pl.fp)+' FPPG':''}${pl.rookie?' · <span class="pill ok">rookie</span>':''}`; };
   const lrow = (id, badge, role, acts, bench) => `<li class="lr2" style="${L.open===id?'border-bottom:0':''}">
-      <div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})" title="${esc(pname(id))}" data-full="${esc(pname(id))}" data-init="${esc(shortName(id, true))}" data-last="${esc(lastOf(id))}">${esc(pname(id))}</button>${badge}${role}</div>
+      <div class="lr2-nm"><button class="lnk name lr-n" onclick="luOpen(${id})" title="${esc(rawName(id))}" data-full="${esc(rawName(id))}" data-init="${esc(shortName(id, true))}" data-last="${esc(lastOf(id))}">${esc(rawName(id))}</button>${badge}${role}</div>
       <div class="lr2-l"><div class="small muted lr-sub">${meta(id)}</div>${gamesLine(T,id)}
         <div class="lr-a">${acts}</div></div>
       ${formBlock(id, bench)}${tag(id) ? `<div class="lr2-st">${tag(id)}</div>` : ''}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
@@ -1353,7 +1358,7 @@ function drawTeam(){
       : pendTxt ? `<button class="slx p" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(pendTxt)}" aria-label="${esc(pendTxt)}">⏳</button>` : '';
     const open = L.open === id ? `<div class="slopen">${strip(id).replace(/<\/?li[^>]*>/g, '')}</div>` : '';
     return `<div class="slc ${extra||''}" data-id="${id}">${corner}
-      <button class="lnk slname" onclick="luOpen(${id})" data-full="${esc(pname(id))}" data-init="${esc(slInit(id))}" data-last="${esc(slLast(id))}">${esc(pname(id))}</button>
+      <button class="lnk slname" onclick="luOpen(${id})" data-full="${esc(rawName(id))}" data-init="${esc(slInit(id))}" data-last="${esc(slLast(id))}">${esc(rawName(id))}</button>
       <div class="slmeta">${posBadge(posOf(id), true)}${role}<span>${esc(pl.team||'')}${T.cost[id] != null ? ' · ' + T.cost[id] + 'M' : ''}${fp != null ? ' · ' + Math.round(fp) + ' FPPG' : ''}</span></div>
       <div class="small slg">${gm ? `<b>${gm.n} ${gm.n === 1 ? 'partido' : 'partidos'}</b> <span class="muted">${esc(gm.rivals)}</span>` : T.week ? '<span style="color:var(--bad)">Sin partidos</span>' : ''}</div>
       <div class="slf"><div class="lbl">Últimos 5:</div><div class="lbl c">${st}Media</div>
@@ -1362,7 +1367,7 @@ function drawTeam(){
   const slBlock = () => {
     const sts = L.starters.slice().sort((a,b) => posRank(a) - posRank(b));
     const stCards = sts.map(id => slCard(id, id === L.c ? '<span class="rtag c">C ×2</span>' : id === L.vc ? '<span class="rtag">VC</span>' : '',
-      L.pending ? `<button class="tg sl" onclick="luSwap(${id})">Sale</button>` : id < 0 ? '' : `<button class="tg sl ${id===L.c?'on':''}" onclick="luCap(${id})" aria-label="Hacer capitán">C</button><button class="tg sl ${id===L.vc?'on':''}" onclick="luVice(${id})" aria-label="Hacer vicecapitán">VC</button><button class="tg sl" onclick="luBench(${id})" aria-label="Mandar al banquillo">↓</button>`)).join('');
+      L.pending ? `<button class="tg sl" onclick="luSwap(${id})">Sale</button>` : id < 0 ? '' : `<button class="tg sl ${id===L.c?'on':''}" onclick="luCap(${id})" aria-label="Hacer capitán">C</button><button class="tg sl ${id===L.vc?'on':''}" onclick="luVice(${id})" aria-label="Hacer vicecapitán">VC</button><button class="tg sl" onclick="luBench(${id})" aria-label="Mandar al banquillo">↓</button>`, 'st')).join('');
     const six = L.bench.slice(0,1).map(id => slCard(id, '<span class="rtag c">6º</span>', id < 0 ? '' : `<button class="tg sl" onclick="luStart(${id})" aria-label="Subir al quinteto" title="Subir al quinteto">↑</button>`, 'six')).join('');
     const bn = L.bench.slice(1).map((id, j) => { const i = j + 1; return slCard(id, `<span class="rtag">${i}º</span>`, id < 0 ? '' : `<button class="tg sl" onclick="luMove(${id},-1)" ${i===1?'disabled':''} aria-label="Adelantar en el orden" title="Adelantar en el orden">◀</button><button class="tg sl" onclick="luMove(${id},1)" ${i===L.bench.length-1?'disabled':''} aria-label="Retrasar en el orden" title="Retrasar en el orden">▶</button><button class="tg sl" onclick="luSixth(${id})" aria-label="Hacer sexto hombre" title="Hacer sexto hombre">6º</button><button class="tg sl" onclick="luStart(${id})" aria-label="Subir al quinteto" title="Subir al quinteto">↑</button>`); }).join('');
     return `<div class="slh"><h2>Quinteto titular</h2><span class="small muted" id="slc-st">1/${sts.length}</span></div>
@@ -1374,8 +1379,8 @@ function drawTeam(){
       <div class="slh"><h2>Sexto y banquillo</h2><span class="small muted" id="slc-bn">1/${L.bench.length}</span></div>
       <div class="small muted" style="margin:-6px 0 8px">El sexto puntúa siempre; el resto entra en este orden</div>
       <div class="slr" id="sl-bn">${six || '<div class="slc six hole"><div class="small muted">Elige un sexto hombre con el botón 6º</div></div>'}${bn}</div>`; };
-  const slLast = id => { const p = pname(id).split(' '); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
-  const slInit = id => { const p = pname(id).split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : p[0]; };
+  const slLast = id => { const p = rawName(id).split(' '); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
+  const slInit = id => { const p = rawName(id).split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : p[0]; };
   const pOk = posOk(L.starters);
   const ready = luReady();
   const status = !T.week ? '' : L.dirty ? (L.saved || L.from ? 'Cambios sin guardar' : 'Propuesta sin guardar') : L.from ? `Se mantiene la de la jornada ${L.from}` : 'Guardada';
@@ -1416,6 +1421,8 @@ function drawTeam(){
       ${ready ? '' : '<p class="small muted">Para guardar necesitas 5 puestos en el quinteto con un quinteto válido, y capitán y vicecapitán (que no pueden ser puestos libres).</p>'}` : ''}
     <p class="small muted" style="margin-top:14px">Saldo: ${T.bal}M${T.sanc ? ' · sanciones ' + T.sanc + 'M' : ''}${T.adj ? ' · acuerdos ' + (T.adj>0?'+':'') + T.adj + 'M' : ''}${T.mineLive.length ? ' · contando ' + T.mineLive.length + (T.mineLive.length===1?' fichaje pendiente':' fichajes pendientes') : ''}.</p>
     ${T.week && L.dirty ? `<div style="height:76px"></div><div class="savebar"><div class="small" style="flex:1"><b>Cambios sin guardar</b><div class="muted">${ready ? 'Si sales sin guardar, se descartan' : 'Necesitas 5 titulares válidos, capitán y vice'}</div></div><button onclick="luSave()" ${ready?'':'disabled'}>Guardar</button></div>` : ''}`;
+  ['st','bn'].forEach(r => { const el = $('#sl-' + r); if(el) el.scrollLeft = slKeep[r]; });
+  if(S.slFocus){ const c = document.querySelector(`.slc[data-id="${S.slFocus}"]`); S.slFocus = null; if(c){ const r = c.parentElement; const left = c.offsetLeft - r.offsetLeft - 16; if(left < r.scrollLeft || left + c.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollTo({ left, behavior:'smooth' }); c.classList.add('flash'); } }
   loadPista(); if(V2) dlbPaint(); fitNames();
 }
 function luReady(){ const L = S.lu; return !!(L && L.starters.length === 5 && L.c > 0 && L.vc > 0 && L.c !== L.vc && posOk(L.starters) && L.bench.length >= 1); }
@@ -1459,7 +1466,7 @@ async function luReadmit(rid){
 }
 function luCancel(){ S.lu.pending = null; drawTeam(); }
 function luSixth(id){ const b=S.lu.bench, i=b.indexOf(id); if(i<1) return; b.splice(i,1); b.unshift(id); luTouch(); }
-function luMove(id, d){ const b=S.lu.bench, i=b.indexOf(id), j=i+d; if(j<1||j>=b.length) return; [b[i],b[j]]=[b[j],b[i]]; luTouch(); }
+function luMove(id, d){ S.slFocus = id; const b=S.lu.bench, i=b.indexOf(id), j=i+d; if(j<1||j>=b.length) return; [b[i],b[j]]=[b[j],b[i]]; luTouch(); }
 async function luSave(){ const L=S.lu;
   const { data, error } = await sb.rpc('save_lineup', { p_league:S.league.id, p_starters:L.starters, p_bench:L.bench, p_captain:L.c, p_vice:L.vc });
   if(error){ fail(error); return false; }
