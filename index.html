@@ -373,6 +373,29 @@ button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!i
 .lr .form .fc{width:34px;height:30px;min-width:34px;font-size:12px;border-radius:7px;flex:none}
 .lr .form .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}
 .lr .form .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
+.slh{display:flex;justify-content:space-between;align-items:baseline}
+.slr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 16px;margin:0 -16px;scroll-padding:0 16px;scrollbar-width:none;align-items:stretch}
+.slr::-webkit-scrollbar{display:none}
+.slc{flex:0 0 min(272px,74vw);scroll-snap-align:start;position:relative;background:var(--bg-surface,#fff);border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.07);padding:14px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.slc.six{box-shadow:inset 0 0 0 2px var(--accent-default,#F8B538),0 4px 16px rgba(0,0,0,.07)}
+.slc.hole{justify-content:center}
+.slname{font-size:17px!important;font-weight:700!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0!important;background:none!important;border:0!important;max-width:calc(100% - 30px);color:var(--text-primary)!important}
+.slmeta{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary,#838383);white-space:nowrap;min-width:0}.slmeta>*{flex:none}.slmeta span{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.slg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slf{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px}
+.slf .lbl{font-size:10.5px;letter-spacing:.05em;color:var(--text-secondary,#838383);text-transform:uppercase}.slf .lbl .ok{color:var(--ok)}.slf .lbl .ko{color:var(--bad)}
+.slf .chips{display:flex;gap:4px;margin-top:4px}.slf .fc{width:27px;height:26px;min-width:27px;font-size:11.5px;border-radius:7px;flex:none}
+.slf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.slf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
+.slm{text-align:right}.slm .big{font:700 34px/1 var(--font-body);font-variant-numeric:tabular-nums;color:var(--text-primary)}
+.slb{display:flex;gap:6px;margin-top:auto;padding-top:10px}
+button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!important;border-radius:10px!important}
+.slx{position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;padding:0!important;font-size:13px!important;border:0!important;background:rgba(211,51,51,.12)!important;color:var(--bad)!important;line-height:26px}
+.slx.q{background:rgba(242,163,58,.18)!important;color:#b8741a!important}.slx.p{background:var(--greyscale-white100,#f4f4f4)!important;color:var(--text-secondary,#838383)!important}
+.slopen{margin-top:8px}.slopen .row{flex-wrap:wrap;gap:6px}
+.slmrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:0 16px}.slmrow::-webkit-scrollbar{display:none}
+.slmini{flex:none;padding:6px 10px!important;border-radius:999px!important;font-size:13px!important;background:var(--bg-surface,#fff)!important;border:1px solid var(--border-default,#ddd)!important;white-space:nowrap}
+.slmini i{font-style:normal;font-size:10px;font-weight:700;color:var(--accent-on,#594014);background:var(--accent-default,#F8B538);border-radius:4px;padding:0 3px}
+.slmini.on{border-color:var(--accent-default,#F8B538)!important;background:var(--accentlight-orange15,#FFF8EB)!important}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
 .mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
 .mbar b{display:block;font:700 17px/1.2 var(--font-body);font-variant-numeric:tabular-nums}.mbar span{font-size:11px;color:var(--text-secondary, #6b6b6b)}
@@ -1239,7 +1262,14 @@ function injLine(id){ const r = S.inj[id]; if(!r) return '';
   return `<div class="small" style="color:${injOut(r)?'var(--bad)':'#f2a33a'};font-weight:600">${esc(injText(r))}</div>`; }
 // Bloque de forma a la derecha de la fila de jugador (Plantilla v2)
 // Si el nombre no cabe junto a sus etiquetas, pasa a la inicial del nombre de pila
-function fitNames(){ document.querySelectorAll('.lr2-nm .lr-n[data-full]').forEach(b => {
+// Slider: ir a una tarjeta y contador «n/N» al deslizar
+function slGo(row, i){ const r = $('#sl-' + row); const c = r && r.children[i]; if(c) r.scrollTo({ left: c.offsetLeft - r.offsetLeft - 16, behavior: 'smooth' }); }
+function slInitScroll(){ ['st','bn'].forEach(row => { const r = $('#sl-' + row); if(!r || r.dataset.on) return; r.dataset.on = 1;
+  const upd = () => { const cs = [...r.children]; if(!cs.length) return; const x = r.scrollLeft + 20; let k = 0; cs.forEach((c, j) => { if(c.offsetLeft - r.offsetLeft <= x) k = j; });
+    if(r.scrollLeft + r.clientWidth >= r.scrollWidth - 4) k = cs.length - 1; const n = $('#slc-' + row); if(n) n.textContent = (k + 1) + '/' + cs.length;
+    if(row === 'st') document.querySelectorAll('.slmini').forEach((m, j) => m.classList.toggle('on', j === k)); };
+  r.addEventListener('scroll', () => { cancelAnimationFrame(r._raf); r._raf = requestAnimationFrame(upd); }, { passive:true }); }); }
+function fitNames(){ slInitScroll(); document.querySelectorAll('.lr2-nm .lr-n[data-full], .slname[data-full]').forEach(b => {
   const over = () => b.scrollWidth > b.clientWidth + 1;
   b.style.fontSize = ''; b.textContent = b.dataset.full; if(!over()) return;
   b.textContent = b.dataset.init; if(!over()) return;
@@ -1314,6 +1344,44 @@ function drawTeam(){
       <div class="lr2-l"><div class="small muted lr-sub">${meta(id)}</div>${gamesLine(T,id)}
         <div class="lr-a">${acts}</div></div>
       ${formBlock(id, bench)}${tag(id) ? `<div class="lr2-st">${tag(id)}</div>` : ''}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
+  // ---- Prototipo slider (?slider=1): tarjetas en filas horizontales ----
+  const slOn = /[?&]slider=1/.test(location.search);
+  const slCard = (id, role, acts, extra) => {
+    if(id < 0){ const rel = (T.relByHole || {})[id]; return `<div class="slc hole ${extra||''}"><div class="slname" style="color:var(--bad)">Puesto libre</div><div class="small muted">${rel ? 'Despides a ' + pname(rel.player_out) + ' · ' : ''}Cuenta 0 y, si sigue libre al cierre, −1M</div><div class="slb"><button class="tg sl" onclick="startSwap(${id})">Fichar</button>${rel ? `<button class="tg sl" onclick="luReadmit('${rel.id}')">Readmitir</button>` : ''}${acts}</div></div>`; }
+    const pl = S.byId[id] || {}, g = (S.form[id] || []).slice(-5), fp = pl.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
+    const avg = played.length ? Math.round(played.reduce((a,b)=>a+b,0) / played.length) : null;
+    const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp*1.1 ? 'up' : v <= fp*.9 ? 'down' : '';
+    const st = avg == null || !fp ? '' : avg >= fp*1.1 ? '<b class="ok">▲</b> ' : avg <= fp*.9 ? '<b class="ko">▼</b> ' : '';
+    const r = S.inj[id], pendTxt = (tag(id) || '').replace(/<[^>]+>/g, '').trim(), gm = T.week ? T.games[pl.team] : null;
+    const corner = r ? `<button class="slx ${injOut(r) ? '' : 'q'}" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(r))}" aria-label="${esc(injText(r))}">✚</button>`
+      : pendTxt ? `<button class="slx p" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(pendTxt)}" aria-label="${esc(pendTxt)}">⏳</button>` : '';
+    const open = L.open === id ? `<div class="slopen">${strip(id).replace(/<\/?li[^>]*>/g, '')}</div>` : '';
+    return `<div class="slc ${extra||''}" data-id="${id}">${corner}
+      <button class="lnk slname" onclick="luOpen(${id})" data-full="${esc(pname(id))}" data-init="${esc(slInit(id))}" data-last="${esc(slLast(id))}">${esc(pname(id))}</button>
+      <div class="slmeta">${posBadge(posOf(id), true)}${role}<span>${esc(pl.team||'')}${T.cost[id] != null ? ' · ' + T.cost[id] + 'M' : ''}${fp != null ? ' · ' + Math.round(fp) + ' FPPG' : ''}</span></div>
+      <div class="small slg">${gm ? `<b>${gm.n} ${gm.n === 1 ? 'partido' : 'partidos'}</b> <span class="muted">${esc(gm.rivals)}</span>` : T.week ? '<span style="color:var(--bad)">Sin partidos</span>' : ''}</div>
+      <div class="slf"><div><div class="lbl">Últimos 5</div><div class="chips">${g.map(x => `<span class="fc ${cls(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('') || '<span class="small muted">—</span>'}</div></div>
+        <div class="slm"><div class="lbl">${st}Media</div><div class="big">${avg == null ? '–' : avg}</div></div></div>
+      <div class="slb">${acts}</div>${open}</div>`; };
+  const slBlock = () => {
+    const sts = L.starters.slice().sort((a,b) => posRank(a) - posRank(b));
+    const mini = sts.map((id, i) => { if(id < 0) return `<button class="slmini" onclick="slGo('st',${i})">Libre</button>`; const g = (S.form[id] || []).filter(x => x.fp != null).map(x => x.fp); const a = g.length ? Math.round(g.reduce((x,y)=>x+y,0)/g.length) : '–'; return `<button class="slmini ${i===0?'on':''}" onclick="slGo('st',${i})">${esc(slLast(id))}${id===L.c?' <i>C</i>':id===L.vc?' <i>VC</i>':''} <b>${a}</b></button>`; }).join('');
+    const stCards = sts.map(id => slCard(id, id === L.c ? '<span class="rtag c">C ×2</span>' : id === L.vc ? '<span class="rtag">VC</span>' : '',
+      L.pending ? `<button class="tg sl" onclick="luSwap(${id})">Sale</button>` : id < 0 ? '' : `<button class="tg sl ${id===L.c?'on':''}" onclick="luCap(${id})" aria-label="Hacer capitán">C</button><button class="tg sl ${id===L.vc?'on':''}" onclick="luVice(${id})" aria-label="Hacer vicecapitán">VC</button><button class="tg sl" onclick="luBench(${id})" aria-label="Mandar al banquillo">↓</button>`)).join('');
+    const six = L.bench.slice(0,1).map(id => slCard(id, '<span class="rtag c">6º</span>', id < 0 ? '' : `<button class="tg sl" onclick="luStart(${id})" aria-label="Subir al quinteto" title="Subir al quinteto">↑</button>`, 'six')).join('');
+    const bn = L.bench.slice(1).map((id, j) => { const i = j + 1; return slCard(id, `<span class="rtag">${i}º</span>`, id < 0 ? '' : `<button class="tg sl" onclick="luMove(${id},-1)" ${i===1?'disabled':''} aria-label="Adelantar en el orden" title="Adelantar en el orden">◀</button><button class="tg sl" onclick="luMove(${id},1)" ${i===L.bench.length-1?'disabled':''} aria-label="Retrasar en el orden" title="Retrasar en el orden">▶</button><button class="tg sl" onclick="luSixth(${id})" aria-label="Hacer sexto hombre" title="Hacer sexto hombre">6º</button><button class="tg sl" onclick="luStart(${id})" aria-label="Subir al quinteto" title="Subir al quinteto">↑</button>`); }).join('');
+    return `<div class="slh"><h2>Quinteto titular</h2><span class="small muted" id="slc-st">1/${sts.length}</span></div>
+      <div class="small muted" style="margin:-6px 0 8px">${T.week ? tot + ' partidos entre los cinco' : ''}</div>
+      ${courtStrip(L.starters)}
+      ${L.pending ? `<p class="small"><b>¿A quién sustituye ${pname(L.pending)}?</b> <a href="#" onclick="luCancel();return false">Cancelar</a></p>` : ''}
+      <div class="slmrow">${mini}</div>
+      <div class="slr" id="sl-st">${stCards}${L.starters.length < 5 ? `<div class="slc hole"><div class="small muted">Te ${5-L.starters.length===1?'falta 1 titular':'faltan '+(5-L.starters.length)+' titulares'}: súbelo desde el banquillo.</div></div>` : ''}</div>
+      ${L.starters.length === 5 && !pOk ? `<p class="small" style="color:var(--bad)"><b>Quinteto no válido.</b> Necesitas al menos un exterior (G) y un alero (F), y como mucho dos pívots puros (C).</p>` : ''}
+      <div class="slh"><h2>Sexto y banquillo</h2><span class="small muted" id="slc-bn">1/${L.bench.length}</span></div>
+      <div class="small muted" style="margin:-6px 0 8px">El sexto puntúa siempre; el banquillo entra en este orden.</div>
+      <div class="slr" id="sl-bn">${six || '<div class="slc six hole"><div class="small muted">Elige un sexto hombre con el botón 6º</div></div>'}${bn}</div>`; };
+  const slLast = id => { const p = pname(id).split(' '); return p.length > 1 ? p.slice(1).join(' ') : p[0]; };
+  const slInit = id => { const p = pname(id).split(' '); return p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : p[0]; };
   const pOk = posOk(L.starters);
   const ready = luReady();
   const status = !T.week ? '' : L.dirty ? (L.saved || L.from ? 'Cambios sin guardar' : 'Propuesta sin guardar') : L.from ? `Se mantiene la de la jornada ${L.from}` : 'Guardada';
@@ -1326,6 +1394,7 @@ function drawTeam(){
       ${pistaOn() ? '' : teamMoney()}
     </div>
     ${boostersCard()}
+    ${slOn ? slBlock() : `
     <h2>Quinteto titular <span class="small muted">· ${T.week ? tot + ' partidos entre los cinco' : ''}</span></h2>
     ${courtStrip(L.starters)}
     ${L.pending ? `<p class="small"><b>¿A quién sustituye ${pname(L.pending)}?</b> <a href="#" onclick="luCancel();return false">Cancelar</a></p>` : ''}
@@ -1345,6 +1414,7 @@ function drawTeam(){
         return lrow(id, posBadge(posOf(id), true), `<span class="rtag" title="Orden de entrada">${i}º</span>`,
           `<button class="tg xs" onclick="luMove(${id},-1)" ${i===1?'disabled':''} aria-label="Subir prioridad" title="Subir prioridad">▲</button><button class="tg xs" onclick="luMove(${id},1)" ${i===L.bench.length-1?'disabled':''} aria-label="Bajar prioridad" title="Bajar prioridad">▼</button><button class="tg xs" onclick="luSixth(${id})" aria-label="Hacer sexto hombre" title="Hacer sexto hombre">6º</button><button class="tg xs" onclick="luStart(${id})" aria-label="Hacer titular" title="Subir al quinteto">↑</button>`, true) + strip(id); }).join('') || '<li class="muted">Banquillo vacío</li>'}
     </ul>
+    `}
     <p class="small muted">Los suplentes suman el 20% de su media. Si un titular no juega en toda la semana, entra al 100% el primer suplente que comparta su posición (los de dos colores valen para ambas). Si no hay ninguno, ese hueco no puntúa. Por el sexto hombre entra el primero disponible, sea de la posición que sea. Va por tu orden, pero si un híbrido hace falta para cubrir un hueco que nadie más puede cubrir, pasa por delante.</p>
     ${pistaOn() && !V2 ? `<h2>Gestión</h2><div class="card">${teamMoney()}</div>` : ''}
     <p class="small muted">Toca el nombre de un jugador para cambiarlo por un agente libre o despedirlo. Un puesto libre cuenta 0 donde esté (el banquillo no lo cubre) y cuesta 1M por cada cierre de jornada que siga libre.</p>
