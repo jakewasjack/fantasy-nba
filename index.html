@@ -391,8 +391,7 @@ button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!i
 .slf .big{font:700 32px/26px var(--font-body);font-variant-numeric:tabular-nums;color:var(--text-primary);text-align:center}
 .slb{display:flex;gap:6px;margin-top:auto;padding-top:12px}
 button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!important;border-radius:10px!important}
-.slx{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;padding:0!important;font-size:13px!important;border:0!important;background:rgba(211,51,51,.12)!important;color:var(--bad)!important;line-height:26px}
-.slx.q{background:rgba(242,163,58,.18)!important;color:#b8741a!important}.slx.p{background:var(--greyscale-white100,#f4f4f4)!important;color:var(--text-secondary,#838383)!important}
+.slx{position:absolute;top:14px;right:14px;width:30px;height:30px;padding:4px!important;border:0!important;background:none!important;display:flex;align-items:center;justify-content:center}.slx svg{width:20px;height:20px;display:block}
 .slopen{margin-top:8px}.slopen .row{flex-wrap:wrap;gap:6px}
 .reqs{flex-wrap:nowrap!important;gap:5px!important}.reqs .req{white-space:nowrap;padding:3px 8px!important;font-size:12.5px!important;gap:5px!important}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
@@ -1355,8 +1354,8 @@ function drawTeam(){
     const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp*1.1 ? 'up' : v <= fp*.9 ? 'down' : '';
     const st = avg == null || !fp ? '' : avg >= fp*1.1 ? '<b class="ok">▲</b> ' : avg <= fp*.9 ? '<b class="ko">▼</b> ' : '';
     const r = S.inj[id], pendTxt = (tag(id) || '').replace(/<[^>]+>/g, '').trim(), gm = T.week ? T.games[pl.team] : null;
-    const corner = r ? `<button class="slx ${injOut(r) ? '' : 'q'}" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(r))}" aria-label="${esc(injText(r))}">✚</button>`
-      : pendTxt ? `<button class="slx p" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(pendTxt)}" aria-label="${esc(pendTxt)}">⏳</button>` : '';
+    const corner = r ? `<button class="slx" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(r))}" aria-label="${esc(injText(r))}">${injIcon(id)}</button>`
+      : pendTxt ? `<button class="slx" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(pendTxt)}" aria-label="${esc(pendTxt)}"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x=".5" y=".5" width="15" height="15" rx="3.5" fill="#fff" stroke="#ACACAC"/><path d="M5 3.5h6M5 12.5h6M5.6 3.5c0 2.2 2.4 2.9 2.4 4.5S5.6 10.3 5.6 12.5M10.4 3.5c0 2.2-2.4 2.9-2.4 4.5s2.4 2.3 2.4 4.5" fill="none" stroke="#838383" stroke-width="1.2" stroke-linecap="round"/></svg></button>` : '';
     const open = L.open === id ? `<div class="slopen">${strip(id).replace(/<\/?li[^>]*>/g, '')}</div>` : '';
     return `<div class="slc ${extra||''}" data-id="${id}">${corner}
       <button class="lnk slname" onclick="luOpen(${id})" data-full="${esc(rawName(id))}" data-init="${esc(slInit(id))}" data-last="${esc(slLast(id))}">${esc(rawName(id))}</button>
