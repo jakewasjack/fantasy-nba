@@ -1347,7 +1347,7 @@ function drawTeam(){
         <div class="lr-a">${acts}</div></div>
       ${formBlock(id, bench)}${tag(id) ? `<div class="lr2-st">${tag(id)}</div>` : ''}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
   // ---- Prototipo slider (?slider=1): tarjetas en filas horizontales ----
-  const slOn = /[?&]slider=1/.test(location.search);
+  const slOn = !/[?&]slider=0/.test(location.search) && (/[?&]slider=1/.test(location.search) || !!(S.league.ui && S.league.ui.slider));
   const slCard = (id, role, acts, extra) => {
     if(id < 0){ const rel = (T.relByHole || {})[id]; return `<div class="slc hole ${extra||''}"><div class="slname" style="color:var(--bad)">Puesto libre</div><div class="small muted">${rel ? 'Despides a ' + pname(rel.player_out) + ' · ' : ''}Cuenta 0 y, si sigue libre al cierre, −1M</div><div class="slb"><button class="tg sl" onclick="startSwap(${id})">Fichar</button>${rel ? `<button class="tg sl" onclick="luReadmit('${rel.id}')">Readmitir</button>` : ''}${acts}</div></div>`; }
     const pl = S.byId[id] || {}, g = (S.form[id] || []).slice(-5), fp = pl.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
