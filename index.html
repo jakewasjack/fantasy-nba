@@ -373,7 +373,8 @@ button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!i
 .lr .form .fc{width:34px;height:30px;min-width:34px;font-size:12px;border-radius:7px;flex:none}
 .lr .form .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}
 .lr .form .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
-.slh{display:flex;justify-content:space-between;align-items:baseline}
+.slh{display:flex;justify-content:space-between;align-items:baseline}.slh h2,html.skin2 .slh h2{font-size:18px!important;line-height:1.3!important;margin:18px 0 6px!important}
+.slsec{margin:28px 0 4px;scroll-margin-top:120px}.slsec .pista-h .t{font-size:24px}
 .slr{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 16px 44px;margin:-24px -16px -28px;scroll-padding:0 16px;scrollbar-width:none;align-items:stretch}
 .slr::-webkit-scrollbar{display:none}
 .slc{flex:0 0 min(274px,74vw);scroll-snap-align:start;position:relative;background:var(--bg-surface,#fff);border-radius:16px;box-shadow:0 4px 32px rgba(32,32,32,.13);padding:20px;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -1387,11 +1388,16 @@ function drawTeam(){
   const tot = L.starters.reduce((a,id)=>a+(T.games[S.byId[id]?.team]?.n||0),0);
   $('#tab').innerHTML = `${negWarn()}
     ${pistaOn() ? `<div id="pista">${S.pista && S.pista.league === S.league.id ? '' : '<div class="pista-card"><span class="small muted">Cargando la pista…</span></div>'}</div>` : ''}
+    ${slOn ? `<div id="luEd" class="slsec">
+      <div class="between" style="align-items:center;gap:8px"><div class="pista-h" style="margin:0"><div class="t">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div><span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap">${status}</span></div>
+      <div class="small muted" style="margin-top:4px">${T.week ? 'Hasta ' + fmtLock(T.week) + '. Nadie la ve antes del cierre. Partidos de la J' + T.week.week_no + ' y forma de los últimos 5.' : ''}</div>
+    </div>` : `
     <div class="card" id="luEd" style="margin-top:12px;scroll-margin-top:120px">
       <div class="between" style="align-items:flex-end;gap:8px"><div class="pista-h" style="margin:0"><div class="t">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div><span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap">${status}</span></div>
       <div class="small muted">${T.week ? 'La que juega la próxima jornada. Puedes cambiarla hasta ' + fmtLock(T.week) + ' (1 h antes del primer partido); hasta entonces nadie la ve. Los partidos son los de la J' + T.week.week_no + ' y la forma, sus últimos 5.' : ''}</div>
       ${pistaOn() ? '' : teamMoney()}
     </div>
+    `}
     ${boostersCard()}
     ${slOn ? slBlock() : `
     <h2>Quinteto titular <span class="small muted">· ${T.week ? tot + ' partidos entre los cinco' : ''}</span></h2>
