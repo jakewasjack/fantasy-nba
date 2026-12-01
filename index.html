@@ -393,7 +393,12 @@ button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!i
 .slb{display:flex;gap:6px;margin-top:auto;padding-top:12px}
 button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!important;border-radius:10px!important}
 .slx{position:absolute;top:20px;right:20px;width:22px;height:22px;padding:0!important;border:0!important;background:none!important;display:flex;align-items:center;justify-content:center}.slx svg{width:22px;height:22px;display:block}
-.slopen{margin-top:8px}.slopen .row{flex-wrap:wrap;gap:6px}
+.slov{position:absolute;inset:0;border-radius:16px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:2}
+.slov-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%!important;padding:0!important;font-size:15px!important;background:var(--bg-surface,#fff)!important;border:1px solid var(--border-default,#ddd)!important}
+.slov-b{width:100%}.slov-n{font-weight:700;font-size:16px;text-align:center;margin-bottom:12px}.slov-b .row{display:flex;flex-direction:column;gap:10px;width:100%}.slov-b button{width:100%;min-height:44px}
+.slc.hole{align-items:center;justify-content:center;gap:8px;background:transparent;box-shadow:none;border:2px dashed var(--border-default,#d0d0d0)}.slc.hole .slmeta{align-self:flex-start}
+.slh-plus{width:52px;height:52px;border-radius:50%!important;padding:0!important;font-size:28px!important;line-height:1!important;background:var(--accentlight-orange15,#FFF8EB)!important;border:1px solid var(--accent-default,#F8B538)!important;color:var(--accent-on,#594014)!important}
+.slh-t{font-weight:700;font-size:17px}
 .reqs{flex-wrap:nowrap!important;gap:5px!important}.reqs .req{white-space:nowrap;padding:3px 8px!important;font-size:12.5px!important;gap:5px!important}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
 .mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
@@ -1349,7 +1354,11 @@ function drawTeam(){
   // ---- Prototipo slider (?slider=1): tarjetas en filas horizontales ----
   const slOn = !/[?&]slider=0/.test(location.search) && (/[?&]slider=1/.test(location.search) || !!(S.league.ui && S.league.ui.slider));
   const slCard = (id, role, acts, extra) => {
-    if(id < 0){ const rel = (T.relByHole || {})[id]; return `<div class="slc hole ${extra||''}"><div class="slname" style="color:var(--bad)">Puesto libre</div><div class="small muted">${rel ? 'Despides a ' + pname(rel.player_out) + ' · ' : ''}Cuenta 0 y, si sigue libre al cierre, −1M</div><div class="slb"><button class="tg sl" onclick="startSwap(${id})">Fichar</button>${rel ? `<button class="tg sl" onclick="luReadmit('${rel.id}')">Readmitir</button>` : ''}${acts}</div></div>`; }
+    if(id < 0){ const rel = (T.relByHole || {})[id]; return `<div class="slc hole ${extra||''}">${role ? `<div class="slmeta">${role}</div>` : ''}
+      <button class="slh-plus" onclick="startSwap(${id})" aria-label="Fichar para este puesto">+</button>
+      <div class="slh-t">Puesto libre</div>
+      <div class="small muted" style="text-align:center">${rel ? 'Has despedido a ' + pname(rel.player_out) + '. ' : ''}Cuenta 0 puntos y, si sigue libre al cierre, −1M.</div>
+      <div class="slb" style="justify-content:center"><button class="b2 s" onclick="startSwap(${id})">Fichar</button>${rel ? `<button class="b2 s sec" onclick="luReadmit('${rel.id}')">Readmitir a ${esc(rawName(rel.player_out).split(' ').slice(-1)[0])}</button>` : ''}</div></div>`; }
     const pl = S.byId[id] || {}, g = (S.form[id] || []).slice(-5), fp = pl.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
     const avg = played.length ? Math.round(played.reduce((a,b)=>a+b,0) / played.length) : null;
     const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp*1.1 ? 'up' : v <= fp*.9 ? 'down' : '';
@@ -1357,7 +1366,7 @@ function drawTeam(){
     const r = S.inj[id], pendTxt = (tag(id) || '').replace(/<[^>]+>/g, '').trim(), gm = T.week ? T.games[pl.team] : null;
     const corner = r ? `<button class="slx" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(r))}" aria-label="${esc(injText(r))}">${injIcon(id)}</button>`
       : pendTxt ? `<button class="slx" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(pendTxt)}" aria-label="${esc(pendTxt)}"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x=".5" y=".5" width="15" height="15" rx="3.5" fill="#fff" stroke="#ACACAC"/><path d="M5 3.5h6M5 12.5h6M5.6 3.5c0 2.2 2.4 2.9 2.4 4.5S5.6 10.3 5.6 12.5M10.4 3.5c0 2.2-2.4 2.9-2.4 4.5s2.4 2.3 2.4 4.5" fill="none" stroke="#838383" stroke-width="1.2" stroke-linecap="round"/></svg></button>` : '';
-    const open = L.open === id ? `<div class="slopen">${strip(id).replace(/<\/?li[^>]*>/g, '')}</div>` : '';
+    const open = L.open === id ? `<div class="slov" onclick="event.stopPropagation()"><button class="slov-x" onclick="luOpen(${id})" aria-label="Cerrar">✕</button><div class="slov-b"><div class="slov-n">${esc(rawName(id))}</div>${strip(id).replace(/<\/?li[^>]*>/g, '')}</div></div>` : '';
     return `<div class="slc ${extra||''}" data-id="${id}">${corner}
       <button class="lnk slname" onclick="luOpen(${id})" data-full="${esc(rawName(id))}" data-init="${esc(slInit(id))}" data-last="${esc(slLast(id))}">${esc(rawName(id))}</button>
       <div class="slmeta">${posBadge(posOf(id), true)}${role}<span>${esc(pl.team||'')}${T.cost[id] != null ? ' · ' + T.cost[id] + 'M' : ''}${fp != null ? ' · ' + Math.round(fp) + ' FPPG' : ''}</span></div>
@@ -1504,7 +1513,7 @@ async function luSave(){ const L=S.lu;
   if(S.tab === 'equipo') drawTeam(); toast('Alineación guardada para la jornada ' + data);
   return true;
 }
-function startSwap(id){ S.mk = { ...(S.mk||{}), out:id, inn:null, armed:null }; S.room = null; S.tab = 'mercado'; render(); window.scrollTo(0,0); }
+function startSwap(id){ S.mk = { ...(S.mk||{}), out:id, inn:null, armed:null, from: S.tab === 'equipo' ? 'equipo' : null }; if(S.lu) S.lu.open = null; S.room = null; S.tab = 'mercado'; render(); window.scrollTo(0,0); }
 
 // ---------- Mercado ----------
 function mkState(){ return S.mk || (S.mk = { q:'', team:'', pos:'', sort:'media', affordable:true, rookies:false, out:null, inn:null, armed:null }); }
@@ -1605,7 +1614,7 @@ function drawMarket(){
   $('#maf').onchange = e => { M.affordable = e.target.checked; drawMarket(); };
   $('#mrk').onchange = e => { M.rookies = e.target.checked; drawMarket(); };
 }
-function mkReset(){ const M = mkState(); M.out = null; M.inn = null; M.armed = null; drawMarket(); window.scrollTo(0,0); }
+function mkReset(){ const M = mkState(); const back = M.from === 'equipo' && M.out != null; M.out = null; M.inn = null; M.armed = null; M.from = null; if(back){ S.tab = 'equipo'; render(); setTimeout(() => { const e = $('#luEd'); if(e) e.scrollIntoView({ block:'start' }); }, 60); return; } drawMarket(); window.scrollTo(0,0); }
 function mkPick(id){ const M = mkState();
   if(!M.out){ M.inn = id; M.armed = null; drawMarket(); return window.scrollTo(0,0); }
   if(M.armed !== id){ M.armed = id; drawMarket(); return toast(`Pulsa "Confirmar": entra ${S.byId[id].name}, ${M.out < 0 ? 'para un puesto libre' : 'sale ' + S.byId[M.out]?.name}`); }
