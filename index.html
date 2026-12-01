@@ -411,6 +411,18 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkf .chips{display:flex;gap:3px}.mkf .fc{width:24px;height:22px;min-width:24px;font-size:11px;border-radius:6px}
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .mkr .b2.s{flex:none}
+.gms{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 6px;padding:2px 16px 8px;scrollbar-width:none}.gms::-webkit-scrollbar{display:none}
+.gmc{flex:none;scroll-snap-align:start;width:150px;height:173px;box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg-surface,#fff);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.gmk{font-size:14px;line-height:20px;color:var(--text-primary)}.gmk i{font-style:normal;font-size:12px;margin-right:2px}
+.gmt{font:700 24px/29px var(--font-body);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text-primary)}
+.gml{font-size:12px;line-height:16px;color:var(--text-secondary,#838383);white-space:nowrap}
+.gmv{font:700 20px/24px var(--font-body);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.gmc .b2.s{margin-top:auto;width:100%}
+.pgsh{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;animation:pgf .15s ease-out}
+.pgb{background:var(--bg-surface,#fff);width:100%;max-width:520px;max-height:82vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 20px 28px;box-sizing:border-box;animation:pgu .2s ease-out}
+.pgb h3{font-size:15px;margin:16px 0 6px}.pgb ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}.pgb .b2.s{margin-top:8px}
+.pgx{background:none!important;border:0!important;padding:4px!important;font-size:18px;color:var(--text-secondary,#838383)!important}
+@keyframes pgf{from{opacity:0}}@keyframes pgu{from{transform:translateY(30px)}}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
 .mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
 .mbar b{display:block;font:700 17px/1.2 var(--font-body);font-variant-numeric:tabular-nums}.mbar span{font-size:11px;color:var(--text-secondary, #6b6b6b)}
@@ -991,6 +1003,56 @@ function cupHome(){
     <div class="small" style="margin-top:10px;font-weight:600">Si ganas, te llevas todo esto:</div>
     <div class="cupz" style="margin-top:6px"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div>
     <div class="row" style="margin-top:12px"><button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar cuadro' : 'Rellenar cuadro'}</button></div></div>`;
+}
+// ---------- Playground: juegos en slider (tarjeta de medidas fijas) ----------
+function gamesSlider(){
+  if(!ARC.recs) return '';
+  const short = { triples:"3'N BRICK", air:'AIR' };
+  const cards = Object.keys(ARCG).map(g => { const r = ARC.recs[g], G = ARCG[g];
+    return `<div class="gmc"><div class="gmk"><i>${G.icon}</i>ARCADE</div><div class="gmt">${short[g] || esc(G.name)}</div>
+      <div class="gml">${r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
+      <button class="b2 s" onclick="ARC.game='${g}';openView('arcade')">Jugar</button></div>`; });
+  cards.push(`<div class="gmc"><div class="gmk"><i>🎛️</i>BEATS</div><div class="gmt">DROP</div><div class="gml">16 pads · 4 kits</div><div class="gmv">Feel Dilla</div>
+      <button class="b2 s" onclick="openDrop()">Abrir</button></div>`);
+  return `<div class="gms">${cards.join('')}</div>`;
+}
+function fitGm(){ document.querySelectorAll('.gmt,.gmv').forEach(e => { const max = e.parentElement.clientWidth - 32; e.style.maxWidth = 'none'; let f = parseFloat(getComputedStyle(e).fontSize); while(e.getBoundingClientRect().width > max && f > 12){ f -= .5; e.style.fontSize = f + 'px'; } e.style.maxWidth = ''; }); }
+// ---------- Playground: barra de resumen (medallas, millones, impugnaciones) ----------
+async function pgSumLoad(){
+  const me = S.user.id;
+  const [ins, imp, trib] = await Promise.all([
+    sb.from('insignias').select('*').eq('league_id', S.league.id).order('created_at', { ascending:false }),
+    sb.from('impugnos').select('user_id,target,created_at').eq('league_id', S.league.id).eq('active', true),
+    sb.rpc('tribunal', { p_league:S.league.id })]);
+  const all = ins.data || [], mine = all.filter(x => x.user_id === me), im = imp.data || [];
+  const ym = d => new Date(d).toLocaleDateString('sv-SE', { timeZone:'Europe/Madrid' }).slice(0,7), cur = ym(new Date());
+  S.pgSum = { ments: mine.filter(x => x.kind === 'mention'), money: mine.filter(x => x.kind === 'money'),
+    boosters: mine.filter(x => !['money','mention'].includes(x.kind) && x.status === 'available'),
+    recv: im.filter(x => x.target === me), made: im.filter(x => x.user_id === me), cur, ym, trib: trib.data || null };
+  if(S.tab === 'pred' && !S.view) dlbPaint();
+}
+function pbarHTML(){ const P = S.pgSum; if(!P) return '';
+  const mil = P.money.reduce((t, x) => t + x.amount, 0), rm = P.recv.filter(x => P.ym(x.created_at) === P.cur).length;
+  return `<div class="mbar" role="button" tabindex="0" onclick="pgSheet()">
+    <div><b>🏅 ${P.ments.length}</b><span>Medallas</span></div>
+    <div><b>${mil}M</b><span>Millones ganados</span></div>
+    <div><b>⚖️ ${P.recv.length}</b><span>Te impugnan</span></div>
+    <i aria-hidden="true">i</i></div>`; }
+function pgSheet(open = true){
+  const old = $('#pgsh'); if(old) old.remove(); if(!open) return;
+  const P = S.pgSum; if(!P) return; const me = S.user.id;
+  const mil = P.money.reduce((t, x) => t + x.amount, 0);
+  const mes = new Date().toLocaleDateString('es-ES', { month:'long', timeZone:'Europe/Madrid' });
+  const n = (a, c) => a.filter(x => P.ym(x.created_at) === P.cur).length;
+  const T = P.trib, lead = arr => { const top = (arr || [])[0]; return top ? (arr.filter(x => x.n === top.n).map(x => esc(member(x.u).team)).join(' y ') + ` (${top.n})`) : 'nadie todavía'; };
+  const el = document.createElement('div'); el.id = 'pgsh'; el.className = 'pgsh'; el.onclick = e => { if(e.target === el) pgSheet(false); };
+  el.innerHTML = `<div class="pgb" role="dialog" aria-label="Tu resumen en Playground"><div class="between"><h2 class="t2" style="margin:0">Tu vitrina</h2><button class="pgx" onclick="pgSheet(false)" aria-label="Cerrar">✕</button></div>
+    <h3>🏅 Medallas · ${P.ments.length}</h3>${P.ments.length ? `<ul>${P.ments.map(x => `<li>${esc(x.label)}</li>`).join('')}</ul>` : '<p class="small muted">Aún ninguna. Se ganan con los challenges del mes.</p>'}
+    ${P.boosters.length ? `<h3>🎁 Boosters sin usar</h3><ul>${P.boosters.map(x => `<li>${(INS[x.kind] || ['🎁', x.kind]).join(' ')} <span class="muted">· ${esc(x.label)}</span></li>`).join('')}</ul><button class="b2 s" onclick="pgSheet(false);goTab('equipo')">Usar en Plantilla</button>` : ''}
+    <h3>💰 Millones ganados · ${mil}M</h3>${P.money.length ? `<ul>${P.money.slice().reverse().map(x => `<li>+${x.amount}M <span class="muted">· ${esc(x.label)}</span></li>`).join('')}</ul><p class="small muted">Van directos a tu saldo.</p>` : '<p class="small muted">Todavía nada. El Quinteto Drafteados paga cada lunes.</p>'}
+    <h3>⚖️ Impugnaciones</h3><ul><li>Te han impugnado <b>${P.recv.length}</b> ${P.recv.length === 1 ? 'vez' : 'veces'} esta temporada, ${n(P.recv)} en ${mes}</li><li>Has impugnado <b>${P.made.length}</b> ${P.made.length === 1 ? 'vez' : 'veces'}, ${n(P.made)} en ${mes}</li></ul>
+    ${T ? `<p class="small muted">Tribunal de ${mes}: impugnado del mes, ${lead(T.impugnados)} · fiscal del mes, ${lead(T.fiscales)}. Es honorífico.</p>` : ''}</div>`;
+  document.body.appendChild(el);
 }
 // ---------- Momentos clave: lo que está en juego este mes (primera y última jornada del mes, el último día antes del cierre) ----------
 const raceForce = () => /[?&]race=1/.test(location.search) && isComm();
@@ -3418,6 +3480,7 @@ try{ document.fonts && document.fonts.ready.then(() => fitHeader()); }catch(e){}
 // Estados del componente DeadlineBanner: calm (falta más de un día), ready (último día), missing (sin alineación)
 function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T && T.week;
   if(S.tab === 'equipo' && !S.view && pistaOn()){ clearInterval(S.dlbT); el.innerHTML = T && T.roster ? mbarHTML() : ''; return; }
+  if(S.tab === 'pred' && !S.view && S.league.draft_status === 'cerrado'){ clearInterval(S.dlbT); el.innerHTML = pbarHTML(); return; }
   if(!w || S.league.draft_status !== 'cerrado'){ el.innerHTML = ''; return; }
   const ms = new Date(w.locks_at) - Date.now(), saved = !!T.lineup || !!T.prevLineup;
   const neg = T.bal < 0, st = !saved || neg ? 'missing' : ms < 864e5 ? 'ready' : 'calm';
@@ -3563,14 +3626,14 @@ function attachTypeahead(input, pool){
 const SHOW_PEDRADAS = false;
 async function renderPred(){
   $('#tab').innerHTML = '<p class="muted">Cargando…</p>';
-  const [{ data, error }, , trib, wal] = await Promise.all([sb.from('predictions').select('*').eq('league_id', S.league.id), S.league.draft_status === 'cerrado' ? arcLoad() : null, S.league.draft_status === 'cerrado' ? tribunalCard() : '', S.league.draft_status === 'cerrado' ? walletCard() : '']);
+  const [{ data, error }, , trib, wal] = await Promise.all([sb.from('predictions').select('*').eq('league_id', S.league.id), S.league.draft_status === 'cerrado' ? arcLoad() : null, S.league.draft_status === 'cerrado' && SHOW_PEDRADAS ? tribunalCard() : '', S.league.draft_status === 'cerrado' && SHOW_PEDRADAS ? walletCard() : '']);
   if(error) return fail(error); if(S.tab !== 'pred' || S.view) return;
   const closeAt = S.league.predictions_close_at ? new Date(S.league.predictions_close_at) : null;
   const closed = closeAt && new Date() >= closeAt;
   const mine = Object.fromEntries(data.filter(d=>d.user_id===S.user.id).map(d=>[d.award,d]));
   const opts = (rookie) => S.players.filter(p=>!rookie||p.rookie).map(p=>`<option value="${esc(p.name)} · ${p.team}">`).join('');
   // Las pedradas originales quedan ocultas (copia en predictions_backup_2026) hasta lanzar las nuevas
-  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div id="cupSlot"></div><div id="raceSlot"></div>${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}`; cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); return; }
+  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<h2>Playground</h2>${gamesSlider()}${challengesCard()}<div id="cupSlot"></div><div id="raceSlot"></div>`; fitGm(); cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); pgSumLoad(); return; }
   $('#tab').innerHTML = `
     ${S.league.draft_status === 'cerrado' ? `${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}<h2>Pedradas de temporada</h2>` : ''}
     <p class="muted small">${closed ? 'Pedradas cerradas.' : 'Se cierran el ' + (closeAt ? closeAt.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '—') + '. Ya no suman puntos de liga: darán ventaja para el draft de la temporada que viene (se ampliarán con más categorías). Podéis repetir jugador.'}</p>
