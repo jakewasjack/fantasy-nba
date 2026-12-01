@@ -1401,7 +1401,7 @@ function drawTeam(){
     ${slOn ? `<div id="luEd" class="slsec">
       <div class="pista-h" style="margin:0"><div class="t" style="white-space:nowrap">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div>
       ${status ? `<span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap;display:inline-block;margin-top:8px">${status}</span>` : ''}
-      <div class="small muted" style="margin-top:6px">${T.week ? 'Hasta ' + fmtLock(T.week) + '. Nadie la ve antes del cierre. Partidos de la J' + T.week.week_no + ' y forma de los últimos 5.' : ''}</div>
+      <div class="small muted" style="margin-top:6px">${T.week ? 'Hasta ' + fmtLock(T.week) + '. Nadie la ve antes del cierre. Partidos de la J' + T.week.week_no + ' y forma de los últimos 5. Para cambiar o despedir a un jugador, toca su nombre.' : ''}</div>
     </div>` : `
     <div class="card" id="luEd" style="margin-top:12px;scroll-margin-top:120px">
       <div class="between" style="align-items:flex-end;gap:8px"><div class="pista-h" style="margin:0"><div class="t">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div><span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap">${status}</span></div>
