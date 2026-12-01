@@ -405,11 +405,11 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkr-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .mkr-n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mkr-m{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--text-secondary,#838383);white-space:nowrap;min-width:0}.mkr-m>*{flex:none}.mkr-m>span:last-child{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
-.mkp{font-weight:700;color:var(--text-primary);background:var(--greyscale-white100,#f4f4f4);border-radius:8px;padding:4px 8px}
-.mkf{display:flex;align-items:center;gap:10px;margin-top:2px}.mkf .v{font-size:14px;min-width:42px;padding:0 0 0 0}.mkf .v.up{color:var(--ok)}.mkf .v.down{color:var(--bad)}.mkf .v.eq{color:var(--text-secondary,#838383)}
+.mkp{font-weight:700;color:var(--text-primary);background:var(--greyscale-white100,#f4f4f4);border-radius:8px;padding:4px 0;width:46px;text-align:center;box-sizing:border-box}
+.mkf{display:flex;align-items:center;gap:7px;margin-top:2px}.mkf .v{font-size:14px;font-weight:600;width:46px;display:inline-flex;align-items:center;justify-content:center;gap:3px}.mkf .v i{font-style:normal;font-size:9px;line-height:1}.mkf .v.up{color:var(--ok)}.mkf .v.down{color:var(--bad)}.mkf .v.eq{color:var(--text-secondary,#838383)}
+.mkr-h{display:flex;align-items:center;gap:8px;min-width:0}.mki{flex:none;width:20px;height:20px;padding:0!important;border:0!important;background:none!important;display:flex;align-items:center;justify-content:center}.mki svg{width:20px;height:20px;display:block;margin:0}
 .mkf .chips{display:flex;gap:3px}.mkf .fc{width:24px;height:22px;min-width:24px;font-size:11px;border-radius:6px}
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
-.mkr-inj{font-size:12px;font-weight:600;color:var(--bad);background:rgba(211,51,51,.08);border-radius:8px;padding:6px 10px;align-self:flex-start}.mkr-inj.q{color:#b8741a;background:rgba(242,163,58,.12)}
 .mkr .b2.s{flex:none}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
 .mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
@@ -1610,10 +1610,9 @@ function drawMarket(){
         const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
         const ir = S.inj[p.id];
         return `<li class="mkr">
-        <div class="mkr-l"><div class="mkr-n">${esc(p.name)}</div>
+        <div class="mkr-l"><div class="mkr-h"><div class="mkr-n">${esc(p.name)}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}</div>
           <div class="mkr-m"><span class="mkp">${p.price}M</span>${posBadge(p.pos,1)}<span>${p.team}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>
-          ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'} ${fs[1]}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
-          ${ir ? `<div class="mkr-inj ${injOut(ir) ? '' : 'q'}">✚ ${esc(injText(ir))}</div>` : ''}
+          ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'}${fs[1] ? `<i>${fs[1]}</i>` : ''}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
           ${others.length ? `<div class="small" style="color:var(--accent)">En disputa entre ${others.map(t=>esc(member(t.user_id).team)).join(' y ')} · <a href="#" onclick="openRoom(${p.id});return false" style="color:inherit">ver la mesa</a></div>` : ''}
           ${rsv ? `<div class="small" style="color:${blocked?'var(--bad)':'var(--ok)'}">${blocked ? 'Reservado esta jornada para ' + esc(member(rsv).team) : 'Reservado para ti esta jornada'}</div>` : ''}
           ${!blocked && p.price > maxPrice ? `<div class="small" style="color:var(--bad)">Te deja en negativo: tendrás que cuadrar antes del cierre</div>` : ''}</div>
