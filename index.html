@@ -1801,11 +1801,12 @@ async function walletCard(){
     ${ments.length ? `<p class="small" style="margin:8px 0 0">🏅 ${ments.map(x => `<b>${esc(member(x.user_id).team)}</b>: ${esc(x.label)}`).join(' · ')}</p>` : ''}</div>`;
 }
 function challengesCard(){
+  const mesC = new Date().toLocaleDateString('es-ES', { month:'long', timeZone:'Europe/Madrid' }).replace(/^./, c => c.toUpperCase());
   const rows = [
     ['🏀','Quinteto Drafteados','Cada lunes','+1M por cada jugador del quinteto que tuvieras alineado','Activo'],
-    ['🆕','Rookie del mes','Fin de mes','🌟 Uno de tus rookies puntúa ×2 una jornada','Noviembre'],
-    ['📈','Mánager del mes','Fin de mes','🏅 Mención','Noviembre'],
-    ['🤕','Pupas del mes','Fin de mes','🏅 Mención + 1M para remontar','Noviembre'],
+    ['🆕','Rookie del mes','Fin de mes','🌟 Uno de tus rookies puntúa ×2 una jornada',mesC],
+    ['📈','Mánager del mes','Fin de mes','🏅 Mención',mesC],
+    ['🤕','Pupas del mes','Fin de mes','🏅 Mención + 1M para remontar',mesC],
     ['🏆','Copa NBA','Bracket antes de cuartos','⚡ Segundo capitán + 2M · cuadro perfecto +5M','Activo'],
     ['⭐','All-Star Weekend','Febrero','🛡️ Banquillo al 50 % una jornada + hasta 3M','Febrero'],
     ['🔮','Pedradas de temporada','Junio','Ventaja para el draft de la temporada siguiente','Junio'],
