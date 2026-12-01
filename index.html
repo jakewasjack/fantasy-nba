@@ -401,6 +401,16 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .slh-plus{width:52px;height:52px;border-radius:50%!important;padding:0!important;font-size:28px!important;line-height:1!important;background:var(--accentlight-orange15,#FFF8EB)!important;border:1px solid var(--accent-default,#F8B538)!important;color:var(--accent-on,#594014)!important}
 .slh-t{font-weight:700;font-size:17px}
 .reqs{flex-wrap:nowrap!important;gap:5px!important}.reqs .req{white-space:nowrap;padding:3px 8px!important;font-size:12.5px!important;gap:5px!important}
+.mkr{display:flex!important;align-items:center!important;gap:12px;padding:16px 0!important}
+.mkr-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mkr-n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkr-m{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--text-secondary,#838383);white-space:nowrap;min-width:0}.mkr-m>*{flex:none}.mkr-m>span:last-child{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.mkp{font-weight:700;color:var(--text-primary);background:var(--greyscale-white100,#f4f4f4);border-radius:8px;padding:4px 8px}
+.mkf{display:flex;align-items:center;gap:10px;margin-top:2px}.mkf .v{font-size:14px;min-width:42px;padding:0 0 0 0}.mkf .v.up{color:var(--ok)}.mkf .v.down{color:var(--bad)}.mkf .v.eq{color:var(--text-secondary,#838383)}
+.mkf .chips{display:flex;gap:3px}.mkf .fc{width:24px;height:22px;min-width:24px;font-size:11px;border-radius:6px}
+.mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
+.mkr-inj{font-size:12px;font-weight:600;color:var(--bad);background:rgba(211,51,51,.08);border-radius:8px;padding:6px 10px;align-self:flex-start}.mkr-inj.q{color:#b8741a;background:rgba(242,163,58,.12)}
+.mkr .b2.s{flex:none}
 .mbar{position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:8px 34px 8px 12px;background:var(--greyscale-white100, #F4F4F4);border-bottom:1px solid rgba(0,0,0,.08);color:var(--text-primary);cursor:pointer}
 .mbar>div{text-align:center;line-height:1.15}.mbar>div+div{border-left:1px solid rgba(0,0,0,.12)}
 .mbar b{display:block;font:700 17px/1.2 var(--font-body);font-variant-numeric:tabular-nums}.mbar span{font-size:11px;color:var(--text-secondary, #6b6b6b)}
@@ -1578,7 +1588,6 @@ function drawMarket(){
         <button class="sm ${ok?'':'ghost'}" onclick="mkConfirm(${id},${M.inn})">${M.armed===id?'Confirmar':'Sale'}</button></li>`}).join('')}</ul>
       <button class="ghost" style="width:100%" onclick="mkReset()">Cancelar</button>` : `
     ${M.out ? `<div class="clock">${M.out < 0 ? 'Buscas jugador para un puesto libre' : `Buscas sustituto para ${pname(M.out)} · recuperas ${T.paid[M.out]}M`} · sin quedar en negativo, hasta ${maxPrice}M <a href="#" onclick="mkReset();return false" style="color:inherit;margin-left:6px">Cancelar</a></div>` : ''}
-    ${(S.rum || []).length ? `<h2>Rumores de mercado</h2><ul class="list card" style="padding:0 14px">${rumorsHTML()}</ul>` : ''}
     ${tradesMine()}
     <div class="seg" role="tablist" style="margin-top:18px"><button class="${M.mode!=='rivales'?'on':''}" onclick="mkState().mode='libres';drawMarket()">Agentes libres</button><button class="${M.mode==='rivales'?'on':''}" onclick="mkState().mode='rivales';drawMarket()">Otras plantillas</button></div>
     ${M.mode === 'rivales' ? rivalsHTML() : `
@@ -1596,15 +1605,19 @@ function drawMarket(){
     <p class="small muted" style="margin:0 0 4px">${all.length} libres${all.length>80?' · se muestran 80':''}</p>
     <ul class="list card" style="padding:0 14px">
       ${list.map(p=>{ const others = (reqBy[p.id]||[]).filter(t=>t.user_id!==me); const rsv = resBy[p.id]; const blocked = rsv && rsv !== me; const g = T.games[p.team];
-        return `<li>
-        <span class="price">${p.price}M</span>
-        <div class="grow"><div class="name">${esc(p.name)}${injIcon(p.id)}</div>
-          <div class="small muted">${posBadge(p.pos,1)} ${p.team}${p.fp!=null?' · '+Number(p.fp).toFixed(1)+' FPPG':''}${p.rookie?' · <span class="pill ok">rookie</span>':''} · ${g?g.n+' part.':'sin partidos'}</div>
-          ${injLine(p.id)}${formLine(p.id)}
+        const fg = (S.form[p.id] || []).slice(-5), pl = fg.filter(x => x.fp != null).map(x => x.fp), avg = pl.length ? Math.round(pl.reduce((a,b)=>a+b,0)/pl.length) : null;
+        const fc = v => v == null ? 'dnp' : p.fp == null ? '' : v >= p.fp*1.1 ? 'up' : v <= p.fp*.9 ? 'down' : '';
+        const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
+        const ir = S.inj[p.id];
+        return `<li class="mkr">
+        <div class="mkr-l"><div class="mkr-n">${esc(p.name)}</div>
+          <div class="mkr-m"><span class="mkp">${p.price}M</span>${posBadge(p.pos,1)}<span>${p.team}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>
+          ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'} ${fs[1]}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
+          ${ir ? `<div class="mkr-inj ${injOut(ir) ? '' : 'q'}">✚ ${esc(injText(ir))}</div>` : ''}
           ${others.length ? `<div class="small" style="color:var(--accent)">En disputa entre ${others.map(t=>esc(member(t.user_id).team)).join(' y ')} · <a href="#" onclick="openRoom(${p.id});return false" style="color:inherit">ver la mesa</a></div>` : ''}
           ${rsv ? `<div class="small" style="color:${blocked?'var(--bad)':'var(--ok)'}">${blocked ? 'Reservado esta jornada para ' + esc(member(rsv).team) : 'Reservado para ti esta jornada'}</div>` : ''}
           ${!blocked && p.price > maxPrice ? `<div class="small" style="color:var(--bad)">Te deja en negativo: tendrás que cuadrar antes del cierre</div>` : ''}</div>
-        <button class="sm" ${blocked ? 'disabled' : ''} onclick="mkPick(${p.id})">${M.out && M.armed===p.id ? 'Confirmar' : 'Fichar'}</button>
+        <button class="b2 s" ${blocked ? 'disabled' : ''} onclick="mkPick(${p.id})">${M.out && M.armed===p.id ? 'Confirmar' : 'Fichar'}</button>
       </li>`}).join('') || '<li class="muted">Nadie con ese filtro</li>'}
     </ul>`}`}`;
   if(chooser || M.mode === 'rivales') return;
