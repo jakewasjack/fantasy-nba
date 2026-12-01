@@ -2016,13 +2016,14 @@ function tradesMine(){
     return `<li><div class="grow"><div class="name" style="white-space:normal">Con ${esc(member(other).team)}</div><div class="small muted">${tradeTerms(x)}</div></div>
       <span class="pill ${x.status==='accepted'?'ok':x.status==='open'&&x.to_user===me?'accent':''}">${st}</span><button class="sm ${x.status==='open'&&x.to_user===me?'':'ghost'}" onclick="openTrade('${x.thread}')">Ver</button></li>`; }).join('')}</ul>`;
 }
-function mkRow(p, price, notes, btn){ const T = S.td, g = T.games[p.team];
+const WARN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6c.4 0 .8.2 1 .6l6 10.6c.4.8-.1 1.7-1 1.7H2c-.9 0-1.4-.9-1-1.7l6-10.6c.2-.4.6-.6 1-.6z" fill="#fff" stroke="#f2a33a" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 5.6v4" stroke="#f2a33a" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="12" r=".95" fill="#f2a33a"/></svg>';
+function mkRow(p, price, notes, btn, warn){ const T = S.td, g = T.games[p.team];
   const fg = (S.form[p.id] || []).slice(-5), pl = fg.filter(x => x.fp != null).map(x => x.fp), avg = pl.length ? Math.round(pl.reduce((a,b)=>a+b,0)/pl.length) : null;
   const fc = v => v == null ? 'dnp' : p.fp == null ? '' : v >= p.fp*1.1 ? 'up' : v <= p.fp*.9 ? 'down' : '';
   const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
   const ir = S.inj[p.id];
   return `<li class="mkr">
-    <div class="mkr-l"><div class="mkr-h"><div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}</div>
+    <div class="mkr-l"><div class="mkr-h"><div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}${warn ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(warn)}" aria-label="${esc(warn)}">${WARN_SVG}</button>` : ''}</div>
       <div class="mkr-m"><span class="mkp">${price}M</span>${posBadge(p.pos,1)}<span>${p.team||''}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>
       ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'}${fs[1] ? `<i>${fs[1]}</i>` : ''}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
       ${notes}</div>
@@ -2034,8 +2035,8 @@ function rivalsHTML(){
   return `<p class="small muted" style="margin:10px 0 4px">Traspasos 1 por 1. Cada jugador viaja con su precio, y la diferencia se puede equilibrar con hasta 3M. Si hay acuerdo, el cambio entra en la jornada ${T.week.week_no}: la que está en juego sigue puntuando para su dueño actual.</p>
     ${S.members.filter(m => m.id !== me).map(m => { const ids = Object.keys(T.owner).map(Number).filter(id => T.owner[id] === m.id).sort((a,b) => (T.allPaid[b]||0) - (T.allPaid[a]||0));
       return `<h2 style="display:flex;align-items:center;gap:8px">${avatar(m.id, 26)} ${esc(m.team)}</h2><ul class="list card" style="padding:0 14px">${ids.map(id => { const p = S.byId[id] || {};
-        return mkRow({ ...p, id }, T.allPaid[id], busy(id) ? '<div class="small" style="color:var(--accent)">Traspaso cerrado esta jornada</div>' : '',
-          `<button class="b2 s" ${busy(id)?'disabled':''} onclick="newTrade('${m.id}',${id})">Ofertar</button>`); }).join('')}</ul>`; }).join('')}`;
+        return mkRow({ ...p, id }, T.allPaid[id], '',
+          `<button class="b2 s" ${busy(id)?'disabled':''} onclick="newTrade('${m.id}',${id})">Ofertar</button>`, busy(id) ? 'Traspaso cerrado esta jornada: no se puede ofertar por él hasta la siguiente' : ''); }).join('')}</ul>`; }).join('')}`;
 }
 function openTrade(thread){ S.trade = { thread }; S.tf = null; S.room = null; S.tab = 'mercado'; S.view = null; render(); window.scrollTo(0,0); }
 function newTrade(to, get){ S.trade = { thread:null, to }; S.tf = { give:null, get, money:0 }; S.tab = 'mercado'; render(); window.scrollTo(0,0); }
