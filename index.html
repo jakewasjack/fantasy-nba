@@ -292,7 +292,7 @@ html.skin2 .card{border-color:transparent}
 .cupx.off{color:var(--muted)}.cupx.off .d{opacity:.45}
 .rcr{padding:10px 0 2px}.cupz{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.cupz span{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap;border-radius:999px;background:var(--accentlight-orange15, rgba(242,140,40,.12));border:1px solid var(--accent-default, var(--accent))}.rtabs{display:flex;gap:6px}.rs2{border-top:1px solid var(--line, rgba(0,0,0,.1));margin-top:12px;padding-top:12px}.rtab{flex:1;padding:7px 4px!important;border-radius:999px!important;border:1px solid var(--line, rgba(0,0,0,.15))!important;background:transparent!important;color:inherit!important;font-size:13px!important;font-weight:500!important;white-space:nowrap}.rtab.on{border-color:var(--accent-default, var(--accent))!important;background:var(--accentlight-orange15, rgba(242,140,40,.12))!important;font-weight:700!important}.rcl{list-style:none;margin:4px 0 0;padding:0}.rcl li{display:grid;grid-template-columns:1fr auto 84px;gap:8px;align-items:baseline;padding:3px 0;font-size:14px}.rcl li span:last-child{text-align:right}.rcl.rk li{grid-template-columns:90px 1fr}.rcl.rk li span:last-child{text-align:left}.rcl li.me{font-weight:700}.rcl li.rkby{display:block;font-weight:400;font-size:13px;padding:0 0 6px 18px;line-height:1.6}
 .cupx.on{font-weight:700;border-color:var(--accent);background:var(--accentlight-orange15, rgba(242,140,40,.12))}
-.cupx.on.ok{border-color:var(--ok);background:rgba(46,158,98,.1);color:var(--ok)}.cupx.on.ko{border-color:var(--bad);background:rgba(214,69,69,.08);color:var(--bad);text-decoration:line-through}
+.cupx.on.ok{border-color:var(--ok);background:rgba(46,158,98,.1);color:var(--ok)}.cupx.on.ko{border-color:var(--bad);background:rgba(214,69,69,.08);color:var(--bad)}.cupx.on.ko .nm{text-decoration:line-through}
 /* Arcade (Triples, AIR, DROP): conserva la paleta oscura original dentro del overlay */
 html.skin2 .arcm{
   --bg:#0f1115; --surface:#181b22; --surface2:#20242d; --line:#2b303b;
@@ -1185,17 +1185,21 @@ function cupPick(round, i, t){ const D = S.cupDraft;
 function cupDrawLocked(c, back){
   const R = c.results || {}, me = S.user.id;
   const rows = (c.picks || []).slice().sort((a, b) => b.score - a.score || (a.tb_diff ?? 999) - (b.tb_diff ?? 999));
-  const st = (round, i, t) => { const w = round === 'final' ? R.final : (R[round] || [])[i]; return !w ? '' : w === t ? 'ok' : 'ko'; };
+  // Eliminados: perdedores reales de cuartos y semis. Un pick de una ronda aún por jugar cuyo equipo ya cayó es fallo seguro
+  const out = new Set();
+  (R.qf || []).forEach((w, i) => { if(w && c.qf[i]) out.add(w === c.qf[i].a ? c.qf[i].b : c.qf[i].a); });
+  (R.sf || []).forEach((w, i) => { const a = (R.qf || [])[i * 2], b = (R.qf || [])[i * 2 + 1]; if(w && a && b) out.add(w === a ? b : a); });
+  const st = (round, i, t) => { const w = round === 'final' ? R.final : (R[round] || [])[i]; return w ? (w === t ? 'ok' : 'ko') : out.has(t) ? 'ko' : ''; };
   const L = t => `<div class="small muted" style="margin:10px 0 4px;letter-spacing:1px;text-transform:uppercase;font-size:10px">${t}</div>`;
   // Un cruce en una línea: los dos equipos, el elegido destacado y su resultado
   const chip = (t, chosen, s) => { const col = NBA_COL[t] || ['#595959', '#ACACAC'];
-    return `<span class="cupx ${chosen ? 'on' : 'off'} ${chosen ? s : ''}"><span class="d" style="--tc:${col[0]};--tr:${col[1]}"></span>${NBA_NAME[t] || t}${chosen && s === 'ok' ? ' ✓' : chosen && s === 'ko' ? ' ✗' : ''}</span>`; };
+    return `<span class="cupx ${chosen ? 'on' : 'off'} ${chosen ? s : ''}"><span class="d" style="--tc:${col[0]};--tr:${col[1]}"></span><span class="nm">${NBA_NAME[t] || t}</span>${chosen && s === 'ok' ? ' ✓' : chosen && s === 'ko' ? ' ✗' : ''}</span>`; };
   const row = (lbl, a, b, pick, s) => `<div class="cupr"><span class="cl">${lbl}</span>${chip(a, pick === a, s)}<span class="vs">vs</span>${chip(b, pick === b, s)}</div>`;
   const bracketOf = p => { const P = p.picks;
     return `${L('Cuartos · 1 punto')}${[0,1,2,3].map(i => row(c.qf[i].conf + ' ' + (i % 2 + 1), c.qf[i].a, c.qf[i].b, P.qf[i], st('qf', i, P.qf[i]))).join('')}
     ${L('Semifinales · 2 puntos')}${[0,1].map(i => row(i ? 'Oeste' : 'Este', P.qf[i * 2], P.qf[i * 2 + 1], P.sf[i], st('sf', i, P.sf[i]))).join('')}
     ${L('Final · 3 puntos')}${row('Final', P.sf[0], P.sf[1], P.final, st('final', 0, P.final))}
-    <div class="small" style="margin-top:8px">🏆 Campeón: <b>${NBA_NAME[P.final] || P.final}</b></div>
+    <div class="small" style="margin-top:8px">🏆 Campeón: <b ${out.has(P.final) ? 'style="color:var(--bad);text-decoration:line-through"' : ''}>${NBA_NAME[P.final] || P.final}</b></div>
     <div class="small muted" style="margin-top:6px">Desempate: ${p.tiebreak} puntos en la final${p.tb_diff != null ? ' · a ' + p.tb_diff + ' del real' : ''}</div>`; };
   const G = R.games || [], RL = { qf:'Cuartos', sf:'Semifinal', final:'Final' };
   $('#tab').innerHTML = back + `<h1 style="margin-bottom:2px">Copa NBA · Bracket</h1>
