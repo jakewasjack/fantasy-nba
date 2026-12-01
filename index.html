@@ -1605,19 +1605,10 @@ function drawMarket(){
     <p class="small muted" style="margin:0 0 4px">${all.length} libres${all.length>80?' · se muestran 80':''}</p>
     <ul class="list card" style="padding:0 14px">
       ${list.map(p=>{ const others = (reqBy[p.id]||[]).filter(t=>t.user_id!==me); const rsv = resBy[p.id]; const blocked = rsv && rsv !== me; const g = T.games[p.team];
-        const fg = (S.form[p.id] || []).slice(-5), pl = fg.filter(x => x.fp != null).map(x => x.fp), avg = pl.length ? Math.round(pl.reduce((a,b)=>a+b,0)/pl.length) : null;
-        const fc = v => v == null ? 'dnp' : p.fp == null ? '' : v >= p.fp*1.1 ? 'up' : v <= p.fp*.9 ? 'down' : '';
-        const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
-        const ir = S.inj[p.id];
-        return `<li class="mkr">
-        <div class="mkr-l"><div class="mkr-h"><div class="mkr-n">${esc(p.name)}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}</div>
-          <div class="mkr-m"><span class="mkp">${p.price}M</span>${posBadge(p.pos,1)}<span>${p.team}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>
-          ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'}${fs[1] ? `<i>${fs[1]}</i>` : ''}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
-          ${others.length ? `<div class="small" style="color:var(--accent)">En disputa entre ${others.map(t=>esc(member(t.user_id).team)).join(' y ')} · <a href="#" onclick="openRoom(${p.id});return false" style="color:inherit">ver la mesa</a></div>` : ''}
+        return mkRow(p, p.price, `${others.length ? `<div class="small" style="color:var(--accent)">En disputa entre ${others.map(t=>esc(member(t.user_id).team)).join(' y ')} · <a href="#" onclick="openRoom(${p.id});return false" style="color:inherit">ver la mesa</a></div>` : ''}
           ${rsv ? `<div class="small" style="color:${blocked?'var(--bad)':'var(--ok)'}">${blocked ? 'Reservado esta jornada para ' + esc(member(rsv).team) : 'Reservado para ti esta jornada'}</div>` : ''}
-          ${!blocked && p.price > maxPrice ? `<div class="small" style="color:var(--bad)">Te deja en negativo: tendrás que cuadrar antes del cierre</div>` : ''}</div>
-        <button class="b2 s" ${blocked ? 'disabled' : ''} onclick="mkPick(${p.id})">${M.out && M.armed===p.id ? 'Confirmar' : 'Fichar'}</button>
-      </li>`}).join('') || '<li class="muted">Nadie con ese filtro</li>'}
+          ${!blocked && p.price > maxPrice ? `<div class="small" style="color:var(--bad)">Te deja en negativo: tendrás que cuadrar antes del cierre</div>` : ''}`,
+          `<button class="b2 s" ${blocked ? 'disabled' : ''} onclick="mkPick(${p.id})">${M.out && M.armed===p.id ? 'Confirmar' : 'Fichar'}</button>`)}).join('') || '<li class="muted">Nadie con ese filtro</li>'}
     </ul>`}`}`;
   if(chooser || M.mode === 'rivales') return;
   $('#mq').oninput = e => { M.q = e.target.value; const pos = e.target.selectionStart; drawMarket(); const i=$('#mq'); i.focus(); i.setSelectionRange(pos,pos); };
@@ -2025,16 +2016,26 @@ function tradesMine(){
     return `<li><div class="grow"><div class="name" style="white-space:normal">Con ${esc(member(other).team)}</div><div class="small muted">${tradeTerms(x)}</div></div>
       <span class="pill ${x.status==='accepted'?'ok':x.status==='open'&&x.to_user===me?'accent':''}">${st}</span><button class="sm ${x.status==='open'&&x.to_user===me?'':'ghost'}" onclick="openTrade('${x.thread}')">Ver</button></li>`; }).join('')}</ul>`;
 }
+function mkRow(p, price, notes, btn){ const T = S.td, g = T.games[p.team];
+  const fg = (S.form[p.id] || []).slice(-5), pl = fg.filter(x => x.fp != null).map(x => x.fp), avg = pl.length ? Math.round(pl.reduce((a,b)=>a+b,0)/pl.length) : null;
+  const fc = v => v == null ? 'dnp' : p.fp == null ? '' : v >= p.fp*1.1 ? 'up' : v <= p.fp*.9 ? 'down' : '';
+  const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
+  const ir = S.inj[p.id];
+  return `<li class="mkr">
+    <div class="mkr-l"><div class="mkr-h"><div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}</div>
+      <div class="mkr-m"><span class="mkp">${price}M</span>${posBadge(p.pos,1)}<span>${p.team||''}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>
+      ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'}${fs[1] ? `<i>${fs[1]}</i>` : ''}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
+      ${notes}</div>
+    ${btn}
+  </li>`; }
 function rivalsHTML(){
   const T = S.td, me = S.user.id;
   const busy = id => T.tradeLock.has(id);
   return `<p class="small muted" style="margin:10px 0 4px">Traspasos 1 por 1. Cada jugador viaja con su precio, y la diferencia se puede equilibrar con hasta 3M. Si hay acuerdo, el cambio entra en la jornada ${T.week.week_no}: la que está en juego sigue puntuando para su dueño actual.</p>
     ${S.members.filter(m => m.id !== me).map(m => { const ids = Object.keys(T.owner).map(Number).filter(id => T.owner[id] === m.id).sort((a,b) => (T.allPaid[b]||0) - (T.allPaid[a]||0));
       return `<h2 style="display:flex;align-items:center;gap:8px">${avatar(m.id, 26)} ${esc(m.team)}</h2><ul class="list card" style="padding:0 14px">${ids.map(id => { const p = S.byId[id] || {};
-        return `<li><span class="price">${T.allPaid[id]}M</span><div class="grow"><div class="name">${pname(id)}${injIcon(id)}</div>
-          <div class="small muted">${posBadge(p.pos,1)} ${p.team||''}${p.fp!=null?' · '+Number(p.fp).toFixed(1)+' FPPG':''}${p.rookie?' · <span class="pill ok">rookie</span>':''}</div>${injLine(id)}${formLine(id)}
-          ${busy(id) ? '<div class="small" style="color:var(--accent)">Traspaso cerrado esta jornada</div>' : ''}</div>
-          <button class="sm" ${busy(id)?'disabled':''} onclick="newTrade('${m.id}',${id})">Ofertar</button></li>`; }).join('')}</ul>`; }).join('')}`;
+        return mkRow({ ...p, id }, T.allPaid[id], busy(id) ? '<div class="small" style="color:var(--accent)">Traspaso cerrado esta jornada</div>' : '',
+          `<button class="b2 s" ${busy(id)?'disabled':''} onclick="newTrade('${m.id}',${id})">Ofertar</button>`); }).join('')}</ul>`; }).join('')}`;
 }
 function openTrade(thread){ S.trade = { thread }; S.tf = null; S.room = null; S.tab = 'mercado'; S.view = null; render(); window.scrollTo(0,0); }
 function newTrade(to, get){ S.trade = { thread:null, to }; S.tf = { give:null, get, money:0 }; S.tab = 'mercado'; render(); window.scrollTo(0,0); }
