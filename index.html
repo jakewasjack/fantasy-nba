@@ -412,7 +412,7 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .mkr .b2.s{flex:none}
 .gms{--gx:16px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--gx)) 6px;padding:2px var(--gx) 8px;scroll-padding-inline:var(--gx);scrollbar-width:none}html.skin2 .gms{--gx:var(--space-20,20px)}
-.mchev{position:absolute;right:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--text-secondary,#6b6b6b)}.gms::-webkit-scrollbar{display:none}
+.mbar.pgbar{padding-right:12px}.gms::-webkit-scrollbar{display:none}
 .gmc{flex:none;scroll-snap-align:start;width:150px;height:173px;box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg-surface,#fff);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
 .gmk{font-size:14px;line-height:20px;color:var(--text-primary)}.gmk i{font-style:normal;font-size:12px;margin-right:2px}
 .gmt{font:700 24px/29px var(--font-body);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--text-primary)}
@@ -1034,11 +1034,11 @@ async function pgSumLoad(){
 }
 function pbarHTML(){ const P = S.pgSum; if(!P) return '';
   const mil = P.money.reduce((t, x) => t + x.amount, 0), rm = P.recv.filter(x => P.ym(x.created_at) === P.cur).length;
-  return `<div class="mbar" role="button" tabindex="0" aria-label="Ver tu vitrina" onclick="pgSheet()">
+  return `<div class="mbar pgbar" role="button" tabindex="0" aria-label="Ver tu vitrina" onclick="pgSheet()">
     <div><b>🏅 ${P.ments.length}</b><span>Medallas</span></div>
     <div><b>${mil}M</b><span>Millones ganados</span></div>
     <div><b>⚖️ ${P.recv.length}</b><span>Te impugnan</span></div>
-    <svg class="mchev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`; }
+</div>`; }
 function pgSheet(open = true){
   const old = $('#pgsh'); if(old) old.remove(); if(!open) return;
   const P = S.pgSum; if(!P) return; const me = S.user.id;
