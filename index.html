@@ -1377,7 +1377,8 @@ function fitNames(){ slInitScroll(); document.querySelectorAll('.lr2-nm .lr-n[da
   b.style.fontSize = ''; b.textContent = b.dataset.full; if(!over()) return;
   b.textContent = b.dataset.init; if(!over()) return;
   b.textContent = b.dataset.last; for(let f = 16.5; over() && f >= 14; f -= .5) b.style.setProperty('font-size', f + 'px', 'important'); }); }
-window.addEventListener('resize', () => { if(S.tab === 'equipo') fitNames(); });
+let _namesW = innerWidth;
+window.addEventListener('resize', () => { if(innerWidth === _namesW) return; _namesW = innerWidth; if(S.tab === 'equipo') fitNames(); });
 function formBlock(id, bench){ const g = S.form[id] || [];
   const fp = S.byId[id]?.fp, played = g.filter(x => x.fp != null).map(x => x.fp);
   const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp * 1.10 ? 'up' : v <= fp * 0.90 ? 'down' : '';
@@ -3499,11 +3500,17 @@ function header2(tabs){ S.tabs2 = tabs; const me = member(S.user.id);
       <button onclick="openView('notis')" aria-label="Notificaciones"><img src="assets/icon-bell.svg" alt=""><span id="bellN" class="bellN ${S.unread?'':'hidden'}">${S.unread > 9 ? '9+' : (S.unread || '')}</span></button>
       <button onclick="menu2(true)" aria-label="Abrir menú" aria-haspopup="dialog"><img src="assets/icon-burger.svg" alt=""></button></div></header>
     <div id="dlb"></div></div>`; }
-function fitHeader(){ const id = document.querySelector('.h2id'), t = document.querySelector('.h2team'), l = document.querySelector('.h2bar .h2league'), lg = document.querySelector('.h2logo'); if(!id || !t || !l) return;
-  let k = 1; t.style.fontSize = '24px'; l.style.fontSize = '12px'; l.style.marginTop = '3px';
-  for(let i = 0; i < 40 && t.scrollWidth > t.clientWidth + 0.5 && k > 0.55; i++){ k -= 0.02; t.style.fontSize = (24 * k) + 'px'; l.style.fontSize = (12 * k) + 'px'; l.style.marginTop = (3 * k) + 'px'; }
-  if(lg){ const h = Math.round(t.getBoundingClientRect().height + l.getBoundingClientRect().height + 3 * k); lg.style.width = lg.style.height = h + 'px'; } }
-window.addEventListener('resize', () => fitHeader());
+function fitHeader(){ const t = document.querySelector('.h2team'), l = document.querySelector('.h2bar .h2league'), lg = document.querySelector('.h2logo'); if(!t || !l) return;
+  // Siempre parte del mismo estado (logo por defecto) y converge en pocas pasadas: el resultado no depende de la llamada anterior
+  if(lg) lg.style.width = lg.style.height = '';
+  for(let pass = 0; pass < 4; pass++){
+    let k = 1; t.style.fontSize = '24px'; l.style.fontSize = '12px'; l.style.marginTop = '3px';
+    for(let i = 0; i < 40 && t.scrollWidth > t.clientWidth + 0.5 && k > 0.55; i++){ k -= 0.02; t.style.fontSize = (24 * k) + 'px'; l.style.fontSize = (12 * k) + 'px'; l.style.marginTop = (3 * k) + 'px'; }
+    if(!lg) return;
+    const h = Math.round(t.getBoundingClientRect().height + l.getBoundingClientRect().height + 3 * k) + 'px';
+    if(lg.style.width === h) return; lg.style.width = lg.style.height = h; } }
+let _hdrW = innerWidth; // solo el ancho: en iOS el scroll cambia el alto (barra de Safari) y disparaba resize
+window.addEventListener('resize', () => { if(innerWidth === _hdrW) return; _hdrW = innerWidth; fitHeader(); });
 try{ document.fonts && document.fonts.ready.then(() => fitHeader()); }catch(e){}
 // Estados del componente DeadlineBanner: calm (falta más de un día), ready (último día), missing (sin alineación)
 function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T && T.week;
