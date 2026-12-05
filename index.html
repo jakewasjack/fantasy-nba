@@ -411,6 +411,11 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkf .chips{display:flex;gap:3px}.mkf .fc{width:24px;height:22px;min-width:24px;font-size:11px;border-radius:6px}
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .mkr .b2.s{flex:none}
+.wopick{text-align:center;padding:14px;width:100%;font-family:ui-monospace,Menlo,monospace}.wol{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9aa2b1;margin:4px 0 8px}
+.wosw,.wonum{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:14px}
+.wosw button{width:32px;height:32px;padding:0!important;border-radius:6px!important;border:2px solid #0b0d12!important;box-shadow:0 0 0 2px transparent}.wosw button.on{box-shadow:0 0 0 2px #eef0f4}
+.wonum button{min-width:34px;height:34px;padding:0 4px!important;border-radius:6px!important;background:#1b1f2a!important;color:#eef0f4!important;border:1px solid #2b303b!important;font:700 14px ui-monospace,Menlo,monospace!important}.wonum button.on{background:#f28c28!important;color:#0b0d12!important;border-color:#f28c28!important}
+.wogo{min-width:150px;font:800 16px ui-monospace,Menlo,monospace!important;letter-spacing:.1em}
 .gms{--gx:16px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--gx)) 6px;padding:2px var(--gx) 8px;scroll-padding-inline:var(--gx);scrollbar-width:none}html.skin2 .gms{--gx:var(--space-20,20px)}
 .mbar.pgbar{padding-right:12px}.gms::-webkit-scrollbar{display:none}
 .gmc{flex:none;scroll-snap-align:start;width:150px;height:173px;box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg-surface,#fff);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
@@ -1026,8 +1031,8 @@ function cupHome(){
 // ---------- Playground: juegos en slider (tarjeta de medidas fijas) ----------
 function gamesSlider(){
   if(!ARC.recs) return '';
-  const short = { triples:"3'N BRICK", air:'AIR' };
-  const cards = Object.keys(ARCG).map(g => { const r = ARC.recs[g], G = ARCG[g];
+  const short = { triples:"3'N BRICK", air:'AIR', wideopen:'WIDE OPEN' };
+  const cards = arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g];
     return `<div class="gmc"><div class="gmk"><i>${G.icon}</i>ARCADE</div><div class="gmt">${short[g] || esc(G.name)}</div>
       <div class="gml">${r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
       <button class="b2 s" onclick="ARC.game='${g}';openView('arcade')">Jugar</button></div>`; });
@@ -2294,9 +2299,11 @@ const ARC = { game:'triples' };
 // Juegos del arcade: nombre, instrucciones y formato de la puntuación
 const ARCG = {
   triples: { name:"3 'N BRICK", icon:'🕹️', how:'Toca cuando la marca esté en la zona verde, antes de que se acabe la posesión. Tres piedras y a la calle. Cada canasta acelera el tiro y el reloj.', fmt: v => Number(v).toLocaleString('es-ES') },
-  air: { name:'AIR', icon:'✈️', how:'Toca para fijar la velocidad, toca para despegar y toca para elegir el ángulo. Ya en el aire, cuando empieces a caer, tienes dos toques de impulso (▲▲) para estirar el vuelo. El mate solo entra si llegas con las manos justo por encima del aro: corto, al hierro; alto, al tablero. Cuanto más lejos despegues, mejor: la línea de tiros libres (4,6 m) es la zona Jordan. Tres intentos, cuenta el mejor.', fmt: v => (Number(v) / 100).toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' m' }
+  air: { name:'AIR', icon:'✈️', how:'Toca para fijar la velocidad, toca para despegar y toca para elegir el ángulo. Ya en el aire, cuando empieces a caer, tienes dos toques de impulso (▲▲) para estirar el vuelo. El mate solo entra si llegas con las manos justo por encima del aro: corto, al hierro; alto, al tablero. Cuanto más lejos despegues, mejor: la línea de tiros libres (4,6 m) es la zona Jordan. Tres intentos, cuenta el mejor.', fmt: v => (Number(v) / 100).toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' m' },
+  wideopen: { name:'WIDE OPEN', icon:'🙌', how:'Aquí mandas tú: cómete todos los balones, cada uno es un tiro tuyo. Tus compañeros te persiguen pidiendo la bola; si te pillan, no te queda otra que pasarla, y con tres pases te vas a la ducha. El balón grande es ISO (de <i>isolation</i>): el equipo te despeja la pista y durante unos segundos ni les miras. Partido a 4 cuartos y, si sobrevives, prórrogas sin fin. Al final, tu USG% (<i>usage rate</i>): un jugador normal ronda el 20 %, las leyendas chuponas el 40 %. Aquí aspiramos a más. Desliza el dedo para moverte.', fmt: v => Number(v).toLocaleString('es-ES') }
 };
 const arcFmt = (v, g) => ARCG[g || ARC.game].fmt(v);
+const arcGames = () => Object.keys(ARCG).filter(g => g !== 'wideopen' || woOn());
 async function arcLoad(){
   const { data:all } = await sb.from('arcade_scores').select('id,user_id,score,initials,created_at,game').eq('league_id', S.league.id).order('score', { ascending:false }).range(0, 499);
   ARC.recs = {}; (all || []).forEach(r => { if(!ARC.recs[r.game]) ARC.recs[r.game] = r; });
@@ -2320,7 +2327,7 @@ async function arcLoad(){
 const tag3 = r => r.initials || (member(r.user_id).team || '???').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'').slice(0,3).toUpperCase();
 function arcadeCard(){
   if(!ARC.recs) return '';
-  return Object.keys(ARCG).map(g => { const r = ARC.recs[g], G = ARCG[g];
+  return arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g];
     return `<div class="card between" style="border-style:dashed"><div><div class="name">${G.icon} ${G.name} · arcade${g === 'air' && !r ? ' <span class="pill accent">Nuevo</span>' : ''}</div>
     <div class="small muted">${r ? `Récord de la liga: <b style="color:var(--text)">${arcFmt(r.score, g)}</b> · ${esc(tag3(r))}` : 'Nadie ha jugado todavía. El primer récord es tuyo.'}</div></div>
     <button class="sm" onclick="ARC.game='${g}';openView('arcade')">Jugar</button></div>`; }).join('')
@@ -2364,7 +2371,7 @@ function arcOpen(){
   document.addEventListener('keydown', arcEsc);
   arcRestart();
 }
-const arcRestart = () => ARC.game === 'air' ? airStart() : arcStart();
+const arcRestart = () => ARC.game === 'air' ? airStart() : ARC.game === 'wideopen' ? woStart() : arcStart();
 function arcEsc(e){ if(e.key === 'Escape' && !(e.target && e.target.tagName === 'INPUT')) arcClose(); }
 function arcClose(silent){
   const m = $('#arcModal'); if(!m) return;
@@ -2374,7 +2381,7 @@ function arcClose(silent){
 function arcMuted(){ try{ return !!localStorage.getItem('arcMute'); }catch(e){ return false; } }
 function arcBeep(f, d, type){ if(arcMuted()) return; try{ const A = ARC.ac || (ARC.ac = new (window.AudioContext || window.webkitAudioContext)()); const o = A.createOscillator(), g = A.createGain();
   o.type = type || 'square'; o.frequency.value = f; g.gain.value = .06; o.connect(g); g.connect(A.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, A.currentTime + d); o.stop(A.currentTime + d); }catch(e){} }
-function arcStop(){ if(ARC.raf) cancelAnimationFrame(ARC.raf); ARC.raf = null; document.removeEventListener('keydown', arcKey); document.removeEventListener('keydown', airKey); document.removeEventListener('keyup', airKeyUp); }
+function arcStop(){ if(ARC.raf) cancelAnimationFrame(ARC.raf); ARC.raf = null; document.removeEventListener('keydown', arcKey); document.removeEventListener('keydown', airKey); document.removeEventListener('keydown', woKey); document.removeEventListener('keyup', airKeyUp); }
 function arcKey(e){ if(e.code === 'Space' || e.code === 'Enter'){ if(ARC.g && !ARC.g.over){ e.preventDefault(); arcShoot(); } } }
 function arcStart(){
   arcStop();
@@ -2473,6 +2480,189 @@ function arcDraw(){ const c = ARC.cx, g = ARC.g, W = 320, H = 220; if(!c) return
   if(g.msg){ c.font = 'bold 18px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.fillStyle = g.msg.ok ? '#2fbf9b' : '#e5534b'; c.fillText(g.msg.txt, W/2, 112 - (1 - g.msg.t) * 14); c.textAlign = 'left'; }
   c.restore();
 }
+// ---------- Arcade: «WIDE OPEN» (laberinto: te las pelas todas y tus compañeros te piden el balón) ----------
+const WO_MAP = [
+"#################",
+"#o......#......o#",
+"#.##.##.#.##.##.#",
+"#...............#",
+"#.##.#.###.#.##.#",
+"#....#...#...#..#",
+"####.###.#.###.##",
+"#......#-#......#",
+"#.####.# #.####.#",
+"#.#....###....#.#",
+"#.#.##.....##.#.#",
+"#......#.#......#",
+"#.##.#.#.#.#.##.#",
+"#o.#.#...P.#.#.o#",
+"##.#.###.###.#.##",
+"#...............#",
+"#.######.######.#",
+"#...............#",
+"#################"];
+const WO = { T:16, TOP:34, COLS:17, ROWS:19, W:272, H:342, HOME:{ x:8, y:8 }, GATE:{ x:8, y:7 },
+  COLORS:[['#e5534b','#fffaf0'],['#6b3fa0','#f5b82e'],['#f5b82e','#6b3fa0'],['#1f5fbf','#fffaf0'],['#1d7a4e','#fffaf0'],['#eef0f4','#14110c']],
+  NUMS:['0','3','13','15','23','24','77'],
+  SHOUT:['¡ESTOY SOLO!','¡PÁSALA!','¡PERO PÁSALA!','¡AQUÍ, AQUÍ!','¡QUE ESTOY SOLO!','¡SUÉLTALA YA!','¡ÁBRELA!','¡ESQUINA LIBRE!','¡MIRA ARRIBA!','¡BOLA!','¡QUE NO ESTÁS SOLO!'],
+  SIGH:['NO ME QUEDA OTRA…','SI NO QUEDA MÁS REMEDIO…','TOMA, ANDA…','BUENO, VALE…','YA LA TIRO YO LUEGO…'],
+  PRAISE:['¡POR FIN!','¡MILAGRO!','¡HOMBRE, GRACIAS!','¡EXISTO!'],
+  IGNORE:['NI LE MIRAS','NI CASO','AL BANQUILLO'] };
+const WO_DIRS = [[0,-1],[-1,0],[0,1],[1,0]];
+const woOn = () => /[?&]wo=1/.test(location.search) || !!(S.league && S.league.ui && S.league.ui.wideopen);
+function woMe(){ try{ const m = JSON.parse(localStorage.getItem('woMe') || 'null'); if(m && WO.COLORS[m.c] && WO.NUMS.includes(m.n)) return m; }catch(e){} return { c:0, n:'77' }; }
+function woSaveMe(m){ try{ localStorage.setItem('woMe', JSON.stringify(m)); }catch(e){} }
+const woQ = q => q <= 4 ? 'Q' + q : (q === 5 ? 'OT' : 'OT' + (q - 4));
+const woQLong = q => q <= 4 ? 'el cuarto ' + q : (q === 5 ? 'la prórroga' : 'la prórroga ' + (q - 4));
+const woWall = (x, y) => { const ch = (WO_MAP[y] || '')[x]; return ch === undefined || ch === '#'; };
+const woOpen = (x, y, e) => !woWall(x, y) && (WO_MAP[y][x] !== '-' || (e && e.leaving));
+function woKey(e){ const t = e.target && e.target.tagName; if(t === 'INPUT') return;
+  const d = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] }[e.key]; if(d && ARC.g && ARC.g.P){ e.preventDefault(); ARC.g.P.want = d; } }
+// Elegir color y dorsal antes de jugar
+function woStart(){
+  arcStop(); const cv = $('#arc'); if(!cv) return;
+  cv.width = WO.W; cv.height = WO.H; cv.style.maxWidth = `calc(72dvh * ${WO.W / WO.H})`; cv.style.margin = '0 auto'; ARC.cx = cv.getContext('2d'); ARC.g = null;
+  const me = woMe(), ov = $('#arcOver');
+  const paint = () => {
+    ov.innerHTML = `<div class="wopick"><div class="wol">COLOR</div><div class="wosw">${WO.COLORS.map(([bg], i) => `<button aria-label="Color ${i + 1}" class="${i === me.c ? 'on' : ''}" style="background:${bg}" data-c="${i}"></button>`).join('')}</div>
+      <div class="wol">DORSAL</div><div class="wonum">${WO.NUMS.map(n => `<button class="${n === me.n ? 'on' : ''}" data-n="${n}">${n}</button>`).join('')}</div>
+      <button class="wogo" id="woGo">JUGAR</button></div>`;
+    ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { me.c = +b.dataset.c; paint(); woPreview(me); });
+    ov.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { me.n = b.dataset.n; paint(); woPreview(me); });
+    $('#woGo').onclick = () => { woSaveMe(me); woPlay(me); };
+  };
+  ov.style.display = 'flex'; paint(); woPreview(me);
+}
+function woPreview(me){ const g = woNew(me); g.state = 'pick'; ARC.g = g; woDraw(); ARC.g = null; }
+function woNew(me){
+  const balls = new Map(); WO_MAP.forEach((r, y) => [...r].forEach((ch, x) => { if(ch === '.' || ch === 'o') balls.set(x + ',' + y, ch === 'o'); }));
+  const g = { score:0, over:false, me, quarter:1, passes:0, iso:0, balls, msg:null, state:'play', hold:0, t:0, shake:0 };
+  woPlace(g); return g;
+}
+function woPlace(g){
+  const lvl = Math.min(g.quarter, 4);
+  g.P = { x:9, y:13, px:9, py:13, d:[0,0], want:[0,0], sp:5.2 + lvl * .3, face:0 };
+  g.M = [0,1,2].map(i => ({ i, x:WO.HOME.x, y:WO.HOME.y, px:WO.HOME.x, py:WO.HOME.y, d:[0,-1], sp:3.9 + lvl * .35, wait:1.2 + i * 2.6, leaving:true, say:0, line:'' }));
+  g.iso = 0; g.msg = null; g.pass = null;
+}
+function woPlay(me){
+  arcStop(); const cv = $('#arc'); if(!cv) return;
+  ARC.cx = cv.getContext('2d'); ARC.g = woNew(me); $('#arcOver').style.display = 'none';
+  document.addEventListener('keydown', woKey);
+  const m = $('#arcModal'); let t0 = null;   // deslizar en cualquier parte de la capa
+  m.onpointerdown = e => { if(e.target.closest('button,input,a')) return; t0 = { x:e.clientX, y:e.clientY }; };
+  m.onpointermove = e => { if(!t0 || !ARC.g || !ARC.g.P) return; const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if(Math.hypot(dx, dy) < 16) return;
+    ARC.g.P.want = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]; t0 = { x:e.clientX, y:e.clientY }; };
+  m.onpointerup = m.onpointercancel = () => { t0 = null; };
+  let last = performance.now();
+  const loop = now => { if(!$('#arcModal') || !$('#arc')){ arcStop(); return; } const dt = Math.min(50, now - last) / 1000; last = now; woStep(dt); woDraw(); ARC.raf = requestAnimationFrame(loop); };
+  ARC.raf = requestAnimationFrame(loop);
+}
+const woAt = e => Math.abs(e.px - e.x) < 1e-3 && Math.abs(e.py - e.y) < 1e-3;
+function woMove(e, dt, choose){
+  let left = e.sp * dt;
+  while(left > 0){
+    if(woAt(e)){ choose(e); if(!e.d[0] && !e.d[1]) return; const nx = e.x + e.d[0], ny = e.y + e.d[1]; if(!woOpen(nx, ny, e)){ e.d = [0,0]; return; } e.x = nx; e.y = ny; }
+    const dx = e.x - e.px, dy = e.y - e.py, dist = Math.abs(dx) + Math.abs(dy), mv = Math.min(dist, left);
+    e.px += Math.sign(dx) * mv; e.py += Math.sign(dy) * mv; left -= mv; if(dist <= mv){ e.px = e.x; e.py = e.y; }
+  }
+}
+function woSay(g, t, at, life){ g.msg = { t, at:at || g.P, life:life || 1.4 }; }
+function woStep(dt){ const g = ARC.g; if(!g || g.over) return; g.t += dt;
+  if(g.msg){ g.msg.life -= dt; if(g.msg.life <= 0) g.msg = null; }
+  if(g.shake > 0) g.shake -= dt;
+  if(g.state === 'pass' || g.state === 'q'){ g.hold -= dt; if(g.pass) g.pass.t = Math.min(1, g.pass.t + dt * 1.4);
+    g.M.forEach(m => { if(m.say > 0) m.say -= dt; });
+    if(g.hold <= 0){ if(g.state === 'pass' && g.passes >= 3){ g.over = true; setTimeout(arcGameOver, 300); return; }
+      if(g.state === 'q'){ g.balls = woNew(g.me).balls; } woPlace(g); g.state = 'play'; }
+    return; }
+  if(g.iso > 0) g.iso = Math.max(0, g.iso - dt);
+  const P = g.P;
+  woMove(P, dt, e => {
+    const w = e.want; if((w[0] || w[1]) && woOpen(e.x + w[0], e.y + w[1])) e.d = w.slice();
+    if(e.d[0] || e.d[1]) e.face = Math.atan2(e.d[1], e.d[0]);
+    const k = e.x + ',' + e.y;
+    if(g.balls.has(k)){ const big = g.balls.get(k); g.balls.delete(k); g.score++;
+      if(big){ g.iso = 6.5; woSay(g, 'ISO. NI LES MIRAS.'); arcBeep(330, .12); setTimeout(() => arcBeep(660, .1), 90); } else arcBeep(740 + (g.score % 2) * 90, .025);
+      if(!g.balls.size){ g.quarter++; g.state = 'q'; g.hold = 1.8; woSay(g, g.quarter === 5 ? 'FINAL… ¡PRÓRROGA!' : 'FIN DEL ' + (g.quarter - 1) + 'º CUARTO', null, 1.8); arcBeep(880, .1); setTimeout(() => arcBeep(1180, .14), 120); } }
+  });
+  if(g.state !== 'play') return;
+  for(const m of g.M){
+    if(m.wait > 0){ m.wait -= dt; continue; }
+    const sp = m.sp, scared = g.iso > 0 && !m.leaving; if(scared) m.sp = sp * .55;
+    woMove(m, dt, e => {
+      if(e.leaving && e.y < WO.GATE.y) e.leaving = false;
+      const opts = WO_DIRS.filter(d => woOpen(e.x + d[0], e.y + d[1], e) && !(d[0] === -e.d[0] && d[1] === -e.d[1]));
+      const cand = opts.length ? opts : WO_DIRS.filter(d => woOpen(e.x + d[0], e.y + d[1], e));
+      let t; if(e.leaving) t = { x:WO.GATE.x, y:WO.GATE.y - 2 };
+      else if(e.i === 0) t = P; else if(e.i === 1) t = { x:P.x + P.d[0] * 4, y:P.y + P.d[1] * 4 };
+      else t = Math.hypot(e.x - P.x, e.y - P.y) > 6 ? P : { x:1, y:WO.ROWS - 2 };
+      const sc = g.iso > 0 && !e.leaving; let best = cand[0], bv = sc ? -1 : 1e9;
+      for(const d of cand){ const v = Math.hypot(e.x + d[0] - t.x, e.y + d[1] - t.y) + (sc ? Math.random() * 3 : 0); if(sc ? v > bv : v < bv){ bv = v; best = d; } }
+      e.d = best;
+    });
+    m.sp = sp;
+    if(m.say > 0) m.say -= dt; else if(!scared && Math.random() < dt * .12){ m.say = 1.4; m.line = pick1(WO.SHOUT); }
+    if(Math.hypot(m.px - P.px, m.py - P.py) < .65){
+      if(scared){ Object.assign(m, { x:WO.HOME.x, y:WO.HOME.y, px:WO.HOME.x, py:WO.HOME.y, d:[0,-1], leaving:true, wait:2.5, say:0 }); woSay(g, pick1(WO.IGNORE)); arcBeep(1040, .08); }
+      else if(!m.leaving || m.y < WO.GATE.y){   // te pillan: no te queda otra que pasarla
+        g.passes++; g.state = 'pass'; g.hold = 1.9; g.shake = .4; m.say = 1.9; m.line = pick1(WO.PRAISE);
+        g.pass = { from:{ x:P.px, y:P.py }, to:{ x:m.px, y:m.py }, t:0 }; woSay(g, pick1(WO.SIGH), P, 1.9);
+        arcBeep(110, .35, 'sawtooth'); return;
+      }
+    }
+  }
+}
+function woDraw(){ const c = ARC.cx, g = ARC.g; if(!c || !g) return; const { T, TOP, W, H, COLS, ROWS } = WO;
+  const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  c.save(); if(g.shake > 0) c.translate((Math.random() - .5) * 4, (Math.random() - .5) * 3);
+  R(-6, -6, W + 12, H + 12, '#0b0d12');
+  // parqué y líneas de pista
+  for(let x = 0; x < W; x += 16){ R(x, TOP, 8, ROWS * T, '#7a4a22'); R(x + 8, TOP, 8, ROWS * T, '#8a5629'); }
+  c.strokeStyle = '#f2e6d0'; c.lineWidth = 2; c.globalAlpha = .55;
+  c.beginPath(); c.moveTo(0, TOP + ROWS * T / 2); c.lineTo(W, TOP + ROWS * T / 2); c.stroke();
+  c.beginPath(); c.arc(W / 2, TOP + ROWS * T / 2, T * 2, 0, 7); c.stroke(); c.globalAlpha = 1;
+  // muros: bloques oscuros con canto de luz, como la grada
+  for(let y = 0; y < ROWS; y++) for(let x = 0; x < COLS; x++){ const ch = WO_MAP[y][x], X = x * T, Y = TOP + y * T;
+    if(ch === '#'){ R(X, Y, T, T, '#1b1f2a'); R(X + 2, Y + 2, T - 4, T - 4, '#222838'); R(X + 2, Y + 2, T - 4, 2, '#2b303b'); }
+    if(ch === '-'){ R(X, Y + 7, T, 2, '#f2e6d0'); } }
+  // balones
+  const ball = (x, y, s) => { R(x - s / 2, y - s / 2, s, s, '#f28c28'); if(s >= 6){ R(x - s / 2, y - .5, s, 1, '#1a1206'); R(x - .5, y - s / 2, 1, s, '#1a1206'); } };
+  for(const [k, big] of g.balls){ const [x, y] = k.split(',').map(Number); const blink = big && g.state === 'play' && Math.floor(g.t * 4) % 2;
+    if(!blink) ball(x * T + T / 2, TOP + y * T + T / 2, big ? 9 : 3); }
+  // compañeros (camiseta gris y «!»)
+  for(const m of g.M){ const x = m.px * T + T / 2, y = TOP + m.py * T + T / 2, sc = g.iso > 0 && !m.leaving;
+    const col = sc ? (g.iso < 1.5 && Math.floor(g.t * 8) % 2 ? '#eef0f4' : '#3a4a6b') : ['#9aa2b1', '#7d8596', '#b3b9c5'][m.i];
+    c.globalAlpha = m.wait > 0 ? .45 : 1;
+    R(x - 5, y - 6, 10, 12, col); R(x - 7, y - 6, 2, 6, col); R(x + 5, y - 6, 2, 6, col); R(x - 3, y - 8, 6, 2, '#0b0d12');
+    c.fillStyle = sc ? '#9aa2b1' : '#0b0d12'; c.font = 'bold 9px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sc ? '…' : '!', x, y + 1);
+    c.globalAlpha = 1; }
+  // tú: camiseta con tu color y dorsal, siempre con el balón
+  const P = g.P, [bg, fg] = WO.COLORS[g.me.c], px = P.px * T + T / 2 + (g.state === 'pass' ? Math.sin(g.t * 40) * 1.5 : 0), py = TOP + P.py * T + T / 2;
+  R(px - 7, py - 7, 14, 15, bg); R(px - 9, py - 7, 2, 7, bg); R(px + 7, py - 7, 2, 7, bg); R(px - 3, py - 9, 6, 2, '#0b0d12');
+  if(g.iso > 0){ c.strokeStyle = '#f28c28'; c.lineWidth = 1; c.strokeRect(Math.round(px - 9.5), Math.round(py - 9.5), 19, 19); }
+  c.fillStyle = fg; c.font = `bold ${g.me.n.length > 1 ? 8 : 9}px ui-monospace,Menlo,monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.me.n, px, py + 1);
+  if(g.state !== 'pass') ball(px + Math.cos(P.face || 0) * 9, py + Math.sin(P.face || 0) * 9, 5);
+  if(g.pass){ const p = g.pass, k = p.t; ball(p.from.x * T + T / 2 + (p.to.x - p.from.x) * T * k, TOP + p.from.y * T + T / 2 + (p.to.y - p.from.y) * T * k - Math.sin(k * Math.PI) * 22, 7); }
+  // bocadillos
+  const bubble = (t, x, y, dark) => { c.font = 'bold 8px ui-monospace,Menlo,monospace'; const w = Math.ceil(c.measureText(t).width) + 8, h = 13;
+    const bx = Math.max(2, Math.min(W - w - 2, Math.round(x - w / 2))), by = Math.max(TOP + 2, Math.round(y - h));
+    R(bx - 1, by - 1, w + 2, h + 2, dark ? '#eef0f4' : '#0b0d12'); R(bx, by, w, h, dark ? '#0b0d12' : '#eef0f4');
+    c.fillStyle = dark ? '#eef0f4' : '#0b0d12'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, bx + w / 2, by + h / 2 + .5); };
+  for(const m of g.M) if(m.say > 0 && (g.state === 'pass' || (g.state === 'play' && !(g.iso > 0 && !m.leaving)))) bubble(m.line, m.px * T + T / 2, TOP + m.py * T - 4, false);
+  if(g.msg) bubble(g.msg.t, g.msg.at.px * T + T / 2, TOP + g.msg.at.py * T - 4, true);
+  // marcador
+  R(0, 0, W, TOP - 2, '#0b0d12');
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = '#eef0f4'; c.font = 'bold 14px ui-monospace,Menlo,monospace'; c.fillText(String(g.score).padStart(4, '0'), 6, 4);
+  c.font = '9px ui-monospace,Menlo,monospace'; c.fillStyle = '#9aa2b1';
+  c.fillText('REC ' + String(ARC.record?.score || 0).padStart(4, '0') + (ARC.record ? ' ' + tag3(ARC.record) : ''), 6, 21);
+  R(W / 2 - 22, 4, 44, 24, '#1a0a0a'); c.textAlign = 'center'; c.font = 'bold 16px ui-monospace,Menlo,monospace'; c.fillStyle = '#3a1010'; c.fillText('888', W / 2, 8);
+  c.fillStyle = '#ff3b2f'; c.fillText(woQ(g.quarter), W / 2, 8);
+  if(g.iso > 0){ c.fillStyle = '#f28c28'; c.font = 'bold 9px ui-monospace,Menlo,monospace'; c.fillText('ISO ' + g.iso.toFixed(1), W / 2 + 54, 6); }
+  for(let i = 0; i < 3; i++){ const used = i >= 3 - g.passes; R(W - 14 - i * 13, 8, 9, 9, used ? '#2b303b' : '#f28c28'); if(!used){ R(W - 14 - i * 13, 12, 9, 1, '#1a1206'); R(W - 10 - i * 13, 8, 1, 9, '#1a1206'); } }
+  c.fillStyle = '#9aa2b1'; c.font = '8px ui-monospace,Menlo,monospace'; c.textAlign = 'right'; c.fillText('PASES', W - 6, 21);
+  c.restore();
+}
 async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) return;
   const prevMine = ARC.mine, prevRec = ARC.record?.score || 0;
   ov.style.display = 'flex';
@@ -2485,7 +2675,7 @@ async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) retur
   ov.innerHTML = `<div style="text-align:center;padding:12px;width:100%">
     <div style="font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--muted)">GAME OVER</div>
     <div style="font:800 40px ui-monospace,Menlo,monospace;margin:4px 0">${ARC.game === 'air' && !g.score ? 'SIN MATE' : arcFmt(g.score)}</div>
-    <div class="small" style="margin-bottom:10px">${line}</div>
+    ${ARC.game === 'wideopen' ? `<div class="small" style="margin:-2px 0 8px;font-family:ui-monospace,Menlo,monospace">${g.score} ${g.score === 1 ? 'TIRO' : 'TIROS'} · ${g.passes} AST · USG% ${Math.round(g.score / Math.max(1, g.score + g.passes) * 100)}</div><div class="small muted" style="margin-bottom:6px">El ${esc(g.me.n)} llegó hasta ${woQLong(g.quarter)}. Una decepción para sus compañeros.</div>` : ''}<div class="small" style="margin-bottom:10px">${line}</div>
     ${data.league_record ? `<form id="arcIni" style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:10px">
       <input id="arcI" maxlength="3" autocomplete="off" autocapitalize="characters" placeholder="AAA" style="width:96px;text-align:center;font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;margin:0">
       <button>Firmar</button></form>` : ''}
