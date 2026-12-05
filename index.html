@@ -411,6 +411,24 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkf .chips{display:flex;gap:3px}.mkf .fc{width:24px;height:22px;min-width:24px;font-size:11px;border-radius:6px}
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .mkr .b2.s{flex:none}
+.qh{max-width:560px;margin:0 auto}.qhi{font-size:15px;line-height:1.5;color:var(--text);margin:0 0 14px}.qhw{width:100%;height:48px;font-size:16px;font-weight:600}
+.qht{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:12px 0 10px;white-space:nowrap}.qht b{color:var(--text);font-variant-numeric:tabular-nums}
+.qhq{background:var(--bg-surface,#fff);border-radius:16px;padding:14px 16px 16px;box-shadow:0 1px 0 rgba(0,0,0,.04)}.qhq p{margin:6px 0 0;font-size:20px;line-height:1.35;font-weight:600;color:var(--text)}
+.qhc{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.qha{width:26px;height:26px;border-radius:50%;background:var(--text-primary,#303030);color:#fff;font:700 10px/26px var(--font-body,system-ui);text-align:center}
+.qho{display:grid;gap:8px;margin-top:12px}
+html .qho button{display:flex!important;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px!important;border-radius:14px!important;border:1px solid var(--border-default,#ccc)!important;background:var(--bg-surface,#fff)!important;color:var(--text)!important;font:500 16px/1.35 var(--font-body,system-ui)!important;text-align:left;white-space:normal}
+.qho button i{font-style:normal;font-weight:700;width:18px;flex:none;color:var(--muted)}.qho button em{margin-left:auto;font-style:normal;font-weight:700;font-size:13px}
+html .qho button.sel{background:var(--accent-subtle,#fff4e1)!important;border-color:var(--accent-default,#f8b538)!important}
+html .qho button.ok{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}html .qho button.ok i,html .qho button.ko i{color:#fff}
+html .qho button.ko{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}.qho button.gone{visibility:hidden}
+.qhs{min-height:22px;margin:12px 0 10px;font-weight:600;font-size:15px}
+.qhl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}html .qhl .b2{height:auto!important;min-height:48px;white-space:normal!important;font-size:12.5px!important;line-height:1.25!important;padding:6px!important}.qhl .b2:disabled{text-decoration:line-through}
+.qhpts{font:400 44px/1.1 var(--font-title,Impact);margin:10px 0 8px}
+.qhsh{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+.qhp{background:var(--bg-canvas,#f4f4f4);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px 0;max-height:92dvh;overflow:auto}
+.qhp ol{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:2px}.qhp li{display:flex;justify-content:space-between;padding:4px 12px;border-radius:10px;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.3}
+.qhp li.sf{font-weight:700}.qhp li.cur{background:var(--accent-default,#f8b538)}.qhp li.dn{color:var(--muted)}
+.qhp .qhw{position:sticky;bottom:0;margin:4px 0 calc(14px + env(safe-area-inset-bottom));box-shadow:0 -12px 12px var(--bg-canvas,#f4f4f4)}
 .wopick{text-align:center;padding:14px;width:100%;font-family:ui-monospace,Menlo,monospace}.wol{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#9aa2b1;margin:4px 0 8px}
 .wosw,.wonum{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:14px}
 .wosw button{width:32px;height:32px;padding:0!important;border-radius:6px!important;border:2px solid #0b0d12!important;box-shadow:0 0 0 2px transparent}.wosw button.on{box-shadow:0 0 0 2px #eef0f4}
@@ -1031,11 +1049,11 @@ function cupHome(){
 // ---------- Playground: juegos en slider (tarjeta de medidas fijas) ----------
 function gamesSlider(){
   if(!ARC.recs) return '';
-  const short = { triples:"3'N BRICK", air:'AIR', wideopen:'WIDE OPEN' };
+  const short = { triples:"3'N BRICK", air:'AIR', wideopen:'WIDE OPEN', quehacemos:'¿QUÉ HACEMOS?' };
   const cards = arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g];
-    return `<div class="gmc"><div class="gmk"><i>${G.icon}</i>ARCADE</div><div class="gmt">${short[g] || esc(G.name)}</div>
+    return `<div class="gmc"><div class="gmk"><i>${G.icon}</i>${G.kind === 'quiz' ? 'QUIZ' : 'ARCADE'}</div><div class="gmt">${short[g] || esc(G.name)}</div>
       <div class="gml">${r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
-      <button class="b2 s" onclick="ARC.game='${g}';openView('arcade')">Jugar</button></div>`; });
+      <button class="b2 s" onclick="${G.kind === 'quiz' ? "openView('qh')" : `ARC.game='${g}';openView('arcade')`}">Jugar</button></div>`; });
   cards.push(`<div class="gmc"><div class="gmk"><i>🎛️</i>BEATS</div><div class="gmt">DROP</div><div class="gml">16 pads · 4 kits</div><div class="gmv">Feel Dilla</div>
       <button class="b2 s" onclick="openDrop()">Abrir</button></div>`);
   return `<div class="gms">${cards.join('')}</div>`;
@@ -2293,17 +2311,18 @@ async function openLink(k){
   if(k !== 'chronicle') return goTab(k);
   S.chronOpen = true; await goTab('hoy');
 }
-function closeView(){ const back = S.view === 'arcade' ? 'pred' : null; arcClose(true); arcStop(); S.view = null; if(back) S.tab = back; render(); }
+function closeView(){ const back = S.view === 'arcade' || S.view === 'qh' ? 'pred' : null; arcClose(true); arcStop(); S.view = null; if(back) S.tab = back; render(); }
 // ---------- Arcade: «Piedras desde el triple» ----------
 const ARC = { game:'triples' };
 // Juegos del arcade: nombre, instrucciones y formato de la puntuación
 const ARCG = {
   triples: { name:"3 'N BRICK", icon:'🕹️', how:'Toca cuando la marca esté en la zona verde, antes de que se acabe la posesión. Tres piedras y a la calle. Cada canasta acelera el tiro y el reloj.', fmt: v => Number(v).toLocaleString('es-ES') },
   air: { name:'AIR', icon:'✈️', how:'Toca para fijar la velocidad, toca para despegar y toca para elegir el ángulo. Ya en el aire, cuando empieces a caer, tienes dos toques de impulso (▲▲) para estirar el vuelo. El mate solo entra si llegas con las manos justo por encima del aro: corto, al hierro; alto, al tablero. Cuanto más lejos despegues, mejor: la línea de tiros libres (4,6 m) es la zona Jordan. Tres intentos, cuenta el mejor.', fmt: v => (Number(v) / 100).toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' m' },
-  wideopen: { name:'WIDE OPEN', icon:'🙌', how:'Aquí mandas tú: cómete todos los balones, cada uno es un tiro tuyo. Tus compañeros te persiguen pidiendo la bola; si te pillan, no te queda otra que pasarla, y con tres pases te vas a la ducha. El balón grande es ISO (de <i>isolation</i>): el equipo te despeja la pista y durante unos segundos ni les miras. Partido a 4 cuartos y, si sobrevives, prórrogas sin fin. Al final, tu USG% (<i>usage rate</i>): un jugador normal ronda el 20 %, las leyendas chuponas el 40 %. Aquí aspiramos a más. Desliza el dedo para moverte.', fmt: v => Number(v).toLocaleString('es-ES') }
+  wideopen: { name:'WIDE OPEN', icon:'🙌', how:'Aquí mandas tú: cómete todos los balones, cada uno es un tiro tuyo. Tus compañeros te persiguen pidiendo la bola; si te pillan, no te queda otra que pasarla, y con tres pases te vas a la ducha. El balón grande es ISO (de <i>isolation</i>): el equipo te despeja la pista y durante unos segundos ni les miras. Partido a 4 cuartos y, si sobrevives, prórrogas sin fin. Al final, tu USG% (<i>usage rate</i>): un jugador normal ronda el 20 %, las leyendas chuponas el 40 %. Aquí aspiramos a más. Desliza el dedo para moverte.', fmt: v => Number(v).toLocaleString('es-ES') },
+  quehacemos: { name:'¿QUÉ HACEMOS?', icon:'📋', kind:'quiz', how:'Coach Smiley pregunta. Tú sabes la respuesta.', fmt: v => qhPts(v) }
 };
 const arcFmt = (v, g) => ARCG[g || ARC.game].fmt(v);
-const arcGames = () => Object.keys(ARCG).filter(g => g !== 'wideopen' || woOn());
+const arcGames = () => Object.keys(ARCG).filter(g => (g !== 'wideopen' || woOn()) && (g !== 'quehacemos' || qhOn()));
 async function arcLoad(){
   const { data:all } = await sb.from('arcade_scores').select('id,user_id,score,initials,created_at,game').eq('league_id', S.league.id).order('score', { ascending:false }).range(0, 499);
   ARC.recs = {}; (all || []).forEach(r => { if(!ARC.recs[r.game]) ARC.recs[r.game] = r; });
@@ -2330,7 +2349,7 @@ function arcadeCard(){
   return arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g];
     return `<div class="card between" style="border-style:dashed"><div><div class="name">${G.icon} ${G.name} · arcade${g === 'air' && !r ? ' <span class="pill accent">Nuevo</span>' : ''}</div>
     <div class="small muted">${r ? `Récord de la liga: <b style="color:var(--text)">${arcFmt(r.score, g)}</b> · ${esc(tag3(r))}` : 'Nadie ha jugado todavía. El primer récord es tuyo.'}</div></div>
-    <button class="sm" onclick="ARC.game='${g}';openView('arcade')">Jugar</button></div>`; }).join('')
+    <button class="sm" onclick="${G.kind === 'quiz' ? "openView('qh')" : `ARC.game='${g}';openView('arcade')`}">Jugar</button></div>`; }).join('')
     + `<div class="card between" style="border-style:dashed"><div><div class="name">🎛️ DROP · máquina de beats <span class="pill accent">Nuevo</span></div>
       <div class="small muted">16 pads, 4 kits y un feel a lo Dilla. Graba un bucle y suéltalo en el Trash Talk.</div></div>
       <button class="sm" onclick="openDrop()">Abrir</button></div>`;
@@ -2668,6 +2687,188 @@ function woDraw(){ const c = ARC.cx, g = ARC.g; if(!c || !g) return; const { T, 
   for(let i = 0; i < 3; i++){ const used = i >= 3 - g.passes; R(W - 14 - i * 13, 8, 9, 9, used ? '#2b303b' : '#f28c28'); if(!used){ R(W - 14 - i * 13, 12, 9, 1, '#1a1206'); R(W - 10 - i * 13, 8, 1, 9, '#1a1206'); } }
   c.fillStyle = '#9aa2b1'; c.font = '8px ui-monospace,Menlo,monospace'; c.textAlign = 'right'; c.fillText('PASES', W - 6, 21);
   c.restore();
+}
+// ---------- Quiz: «¿QUÉ HACEMOS?» (homenaje a Coach Smiley: la respuesta es siempre pasársela a Bill… casi) ----------
+const QH_B = 'Pasársela a Bill';
+const QH_LAD = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000], QH_SAFE = [5, 10];
+const qhPts = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' pts';
+const QH_PACK = {
+  tactica: [
+    { q:'Nos defienden en zona 2-3 y tenemos un tirador solo en la esquina. ¿Qué hacemos?', a:['Pase a la esquina y triple', 'Atacar el centro de la zona', QH_B, 'Pedir tiempo muerto'], c:2 },
+    { q:'Nos hacen presión a toda pista después de canasta. ¿Qué hacemos?', a:['Saque largo al hombre alto', 'Subirla con dos bases', QH_B, 'Esperar a los cinco segundos'], c:2 },
+    { q:'Bloqueo y continuación: cambian y su base acaba defendiendo a nuestro pívot. ¿Qué hacemos?', a:['Postear el emparejamiento', 'Repetir el bloqueo', QH_B, 'Balón al pívot y abrir la pista'], c:2 },
+    { q:'Ganamos de dos y quedan 24 segundos. ¿Qué hacemos?', a:['Agotar la posesión', 'Buscar la falta', QH_B, 'Tiro rápido para sentenciar'], c:2 },
+    { q:'Su mejor jugador está cargado con cuatro faltas. ¿Qué hacemos?', a:['Atacarle hasta que haga la quinta', 'Seguir con nuestro plan', QH_B, 'Reclamar al árbitro'], c:2 },
+    { q:'Contraataque de tres contra uno. ¿Qué hacemos?', a:['Pase al que llega solo', 'Bandeja sin mirar', QH_B, 'Frenar y montar ataque'], c:2 },
+    { q:'Saque de banda, tres segundos, perdemos de uno. ¿Qué hacemos?', a:['Jugada ensayada para Darlton', 'Pase largo al pívot', QH_B, 'Tirar directamente desde el saque'], c:2 },
+    { q:'Nos defienden con una caja y uno: cuatro en zona y uno pegado a Bill. ¿Qué hacemos?', a:['Aprovechar el cuatro contra cuatro', 'Mover rápido el balón por fuera', QH_B, 'Que Bill haga de señuelo'], c:2 },
+    { q:'Cogemos el rebote ofensivo debajo del aro, solos. ¿Qué hacemos?', a:['Palmear', 'Tiro a tablero', QH_B, 'Sacarla fuera y volver a empezar'], c:2 },
+    { q:'Cambian a una defensa individual muy agresiva. ¿Qué hacemos?', a:['Puertas atrás', 'Bloqueos indirectos', QH_B, 'Pasársela a Darlton'], c:2 },
+    { q:'Bill está cansado y pide el cambio. ¿Qué hacemos?', a:['Hacer el cambio', 'Pedir tiempo para que descanse', QH_B, 'Sacar a Darlton en su lugar'], c:2 },
+    { q:'Jugamos contra un equipo de gigantes. ¿Qué hacemos?', a:['Jugar rápido y por fuera', 'Defensa en zona', QH_B, 'Cargar el rebote'], c:2 },
+    { q:'Atacamos contra una zona 1-3-1. ¿Qué hacemos?', a:['Atacar las esquinas', 'Poner a un hombre en la línea de fondo', QH_B, 'Circular el balón'], c:2 },
+    { q:'Ganamos de 30 y quedan cinco segundos. ¿Qué hacemos?', a:['Dejar correr el reloj', 'Sacar a los suplentes', QH_B, 'Dar la mano al rival'], c:2 },
+    { q:'Es un partido amistoso sin marcador. ¿Qué hacemos?', a:['Probar jugadas nuevas', 'Que jueguen todos', QH_B, 'Divertirnos'], c:2 },
+
+    { q:'El rival está a una falta del bonus. ¿Qué hacemos?', a:['Defender sin hacer faltas', 'Provocar la falta', QH_B, 'Bajar el ritmo'], c:2 },
+    { q:'Su pívot tira los libres fatal. ¿Qué hacemos?', a:['Hacerle faltas a propósito', 'Atacarle en el poste', QH_B, 'Mandarle a la línea'], c:2 },
+    { q:'Nos juegan con cinco pequeños. ¿Qué hacemos?', a:['Meter el balón al poste', 'Cargar el rebote', QH_B, 'Poner a nuestros altos'], c:2 },
+    { q:'Tiempo muerto y último tiro. Tienes la pizarra. ¿Qué hacemos?', a:['Dibujar una jugada nueva', 'Repetir la de siempre', QH_B, 'Borrar la pizarra'], c:2 },
+    { q:'Nos hacen dos contra uno en el poste bajo. ¿Qué hacemos?', a:['Sacar el balón al que queda libre', 'Girarse y tirar', QH_B, 'Botar hacia fuera'], c:2 },
+    { q:'Quedan diez segundos de cuarto y la posesión es nuestra. ¿Qué hacemos?', a:['Jugar para el último tiro', 'Atacar rápido para tener dos', QH_B, 'Dejar correr el reloj'], c:2 },
+    { q:'Nuestro base lleva cinco triples seguidos. ¿Qué hacemos?', a:['Seguir buscando al base', 'Bloqueos para el base', QH_B, 'Que el base lo decida'], c:2 },
+    { q:'Defienden nuestro bloqueo empujándonos a la banda. ¿Qué hacemos?', a:['Rechazar el bloqueo', 'Abrir al pívot', QH_B, 'Cambiar de lado'], c:2 },
+    { q:'Robamos y salimos dos contra uno. ¿Qué hacemos?', a:['Atacar al defensor y doblar', 'Ir directos al aro', QH_B, 'Esperar a los demás'], c:2 },
+    { q:'Saque de fondo bajo nuestro aro, cinco segundos. ¿Qué hacemos?', a:['Pantalla para el tirador', 'Pase al pívot que corta', QH_B, 'Saque a la esquina'], c:2 },
+    { q:'Nos hacen presión 1-2-1-1 en todo el campo. ¿Qué hacemos?', a:['Pase al centro de la presión', 'Pases largos por encima', QH_B, 'Botar por la banda'], c:2 },
+    { q:'Empate, última posesión y el balón es nuestro. ¿Qué hacemos?', a:['Tiro sobre la bocina', 'Penetrar y buscar la falta', QH_B, 'Jugada para el tirador'], c:2 },
+    { q:'Su pívot titular se ha ido eliminado por faltas. ¿Qué hacemos?', a:['Atacar la pintura', 'Postear a su suplente', QH_B, 'Cargar el rebote ofensivo'], c:2 },
+    { q:'Nos cierran la zona con muchas ayudas. ¿Qué hacemos?', a:['Tirar de fuera', 'Penetrar y doblar', QH_B, 'Mover el balón rápido'], c:2 },
+    { q:'Se nos ha lesionado un jugador. ¿Qué hacemos?', a:['Meter a un suplente', 'Bajar el ritmo', QH_B, 'Cambiar a zona'], c:2 } ],
+  absurdo: [
+    { q:'Se ha ido la luz en el pabellón. ¿Qué hacemos?', a:['Esperar a que vuelva', 'Encender las linternas del móvil', QH_B, 'Pasársela a Bill cuando vuelva la luz'], c:2 },
+    { q:'Hay un perro en la pista y se ha llevado el balón. ¿Qué hacemos?', a:['Recuperar el balón', 'Llamar al dueño', QH_B, 'Pasársela al perro'], c:2 },
+    { q:'Bill está en el banquillo comiéndose un bocadillo. ¿Qué hacemos?', a:['Esperar a que termine', 'Pasarle el bocadillo a Bill', QH_B, 'Sacar a Darlton'], c:2 },
+    { q:'Darlton lleva 40 puntos y está on fire. ¿Qué hacemos?', a:['Seguir con Darlton', 'Pasársela a Darlton para que se la pase a Bill', QH_B, 'Pedir tiempo y felicitar a Darlton'], c:2 },
+    { q:'Bill ha salido de la pista a saludar a su público. ¿Qué hacemos?', a:['Jugar cuatro contra cinco', 'Pasársela al público de Bill', QH_B, 'Esperar a Bill en el centro del campo'], c:2 },
+    { q:'Bill te dice que no se la pases. ¿Qué hacemos?', a:['Hacerle caso', 'Pasársela a Darlton', QH_B, 'Preguntarle por qué'], c:2 },
+    { q:'El árbitro es el Tío Drill y ya nos ha pitado tres técnicas. ¿Qué hacemos?', a:['Protestar con educación', 'Llamar a la Tía Peach', QH_B, 'Pasársela al Tío Drill'], c:2 },
+    { q:'Hildy ha saltado a la pista porque quiere salir en la tele. ¿Qué hacemos?', a:['Sacarla de la pista', 'Dejar que haga una entrevista', QH_B, 'Pasársela a Hildy, que sale en la tele'], c:2 },
+    { q:'La Tía Peach dice que la cena está lista. ¿Qué hacemos?', a:['Ir a cenar', 'Terminar la jugada y luego cenar', QH_B, 'Pasarle la cena a Bill'], c:2 },
+    { q:'Prima Dash está en las gradas haciendo de animadora. ¿Qué hacemos?', a:['Saludarla', 'Ensayar un baile con ella', QH_B, 'Pasársela a Bill después del baile'], c:2 },
+    { q:'Darlton está solo debajo del aro, sin defensa, con la mano levantada. ¿Qué hacemos?', a:['Pasársela a Darlton, que está solo', 'Gritarle «¡tira!»', QH_B, 'Pasársela a Darlton por una vez'], c:2 },
+    { q:'Bill está en el baño. ¿Qué hacemos?', a:['Esperar fuera del baño', 'Seguir sin él', QH_B, 'Pasársela a Bill cuando salga'], c:2 },
+    { q:'Se ha caído el aro. ¿Qué hacemos?', a:['Parar el partido', 'Tirar al otro aro', QH_B, 'Llamar al conserje'], c:2 },
+    { q:'Bill está en la grada firmando autógrafos. ¿Qué hacemos?', a:['Pedirle un autógrafo', 'Hacer cola', QH_B, 'Pasársela a Bill entre autógrafo y autógrafo'], c:2 },
+    { q:'El Tío Drill pitó el final hace diez minutos. ¿Qué hacemos?', a:['Irnos a la ducha', 'Saludar al rival', QH_B, 'Reclamar la prórroga'], c:2 },
+
+    { q:'Bill se ha atado las zapatillas la una a la otra. ¿Qué hacemos?', a:['Desatárselas', 'Pedir tiempo', QH_B, 'Pasársela a Bill cuando se las desate'], c:2 },
+    { q:'Hay una boda en el pabellón. ¿Qué hacemos?', a:['Felicitar a los novios', 'Pasarle el ramo a Bill', QH_B, 'Jugar en el otro campo'], c:2 },
+    { q:'El balón está pinchado. ¿Qué hacemos?', a:['Inflarlo', 'Pedir otro balón', QH_B, 'Pasársela a Bill cuando esté inflado'], c:2 },
+    { q:'La Tía Peach ha entrado en la pista con un táper. ¿Qué hacemos?', a:['Probar lo del táper', 'Sacarla con cariño', QH_B, 'Pasarle el táper a Bill'], c:2 },
+    { q:'Darlton ha traído a su madre a ver el partido. ¿Qué hacemos?', a:['Saludar a la madre de Darlton', 'Pasársela a Darlton, que está su madre', QH_B, 'Pasársela a la madre de Darlton'], c:2 },
+    { q:'Coach Smiley se ha quedado dormido en el banquillo. ¿Qué hacemos?', a:['Despertarle', 'Aprovechar para pasársela a Darlton', QH_B, 'Hacer lo que queramos'], c:2, okLine:'(Medio dormido) …correcto… a Bill…' },
+    { q:'Prima Dash nos ha robado el balón. ¿Qué hacemos?', a:['Pedírselo a Prima Dash', 'Perseguirla', QH_B, 'Que Prima Dash se la pase a Bill'], c:2 },
+    { q:'Bill está dando una entrevista en mitad del partido. ¿Qué hacemos?', a:['Esperar a que acabe', 'Salir en la entrevista', QH_B, 'Pasársela al periodista'], c:2 },
+    { q:'Ha entrado una bandada de palomas en el pabellón. ¿Qué hacemos?', a:['Abrir las ventanas', 'Correr', QH_B, 'Pasársela a la paloma más grande'], c:2 },
+    { q:'Se ha roto el marcador y nadie sabe quién gana. ¿Qué hacemos?', a:['Contar los puntos a mano', 'Preguntar al Tío Drill', QH_B, 'Pedir la hoja de anotación'], c:2 },
+    { q:'Hildy está cantando el himno. Por quinta vez. ¿Qué hacemos?', a:['Aplaudir', 'Cantar con ella', QH_B, 'Pasarle el micrófono a Bill'], c:2 } ],
+  logica: [
+    { q:'Si Bill está solo, se la pasamos a Bill. Si Bill no está solo, ¿qué hacemos?', a:['Pasársela a otro', 'Esperar a que Bill esté solo', QH_B, 'Pasársela a Bill solo si está solo'], c:2 },
+    { q:'¿Cuál de estas NO es la respuesta correcta?', a:[QH_B, 'Pasársela a Darlton', 'Pasársela a Bill, sin duda', 'Pasársela a Bill, como siempre'], c:1, okLine:'Bien… pero que no se repita.' },
+    { q:'Darlton dice que Bill ha dicho que se la pasemos a Darlton. ¿Qué hacemos?', a:['Pasársela a Darlton, que lo ha dicho Bill', 'Preguntarle a Bill', QH_B, 'Pasársela a Darlton para que se la pase a Bill'], c:2 },
+    { q:'¿Qué es lo único que NO hacemos nunca?', a:[QH_B, 'No pasársela a Bill', 'Ganar sin Bill', 'Perder con Bill'], c:1, okLine:'Exacto. Nunca. Jamás.' },
+    { q:'Hay dos Bills en la pista. ¿Qué hacemos?', a:['Pasársela al Bill bueno', 'Pasársela a los dos', QH_B, 'Pedir el DNI a los dos'], c:2 },
+    { q:'Ordena estas palabras: «a», «Bill», «pasársela». ¿Qué hacemos?', a:['Bill pasársela a', 'A Bill pasársela', QH_B, 'Pasársela a… ¿Bill?'], c:2 },
+    { q:'Si no pasársela a Bill es un error, no pasársela a nadie que no sea Bill es…', a:['Un error', 'Un doble error', QH_B, 'Depende de Darlton'], c:2 },
+    { q:'Te pregunto qué hacemos. Tú ya sabes qué hacemos. ¿Qué haces?', a:['Fingir que no lo sabes', 'Decir «lo de siempre»', QH_B, 'Pasársela a Bill… creo'], c:2 },
+    { q:'¿Cuántas veces hay que pasársela a Bill?', a:['Una', 'Las que haga falta', QH_B, 'Ninguna'], c:2, okLine:'Correcto. No te he pedido un número.' },
+    { q:'Verdadero o falso: hay que pasársela a Bill.', a:['Verdadero', 'Falso', QH_B, 'Depende'], c:2, okLine:'Bien. Aquí no se opina: se la pasa a Bill.', koLine:{ 0:'¡No te he pedido opinión! ¡20 vueltas!' } },
+    { q:'Problema: Bill + Darlton = ?', a:['Dos jugadores', 'Bill', QH_B, 'Darlton + Bill'], c:2 },
+    { q:'¿Qué hacemos si la respuesta correcta no es pasársela a Bill?', a:['Elegir otra', 'Pensar un poco', QH_B, 'Preguntar al público'], c:2, okLine:'Pregunta trampa: la respuesta correcta siempre es pasársela a Bill.' },
+    { q:'El balón ya lo tiene Bill. ¿Qué hacemos?', a:['Nada, ya lo tiene', 'Pedírsela', QH_B, 'Que la pase él'], c:2, okLine:'Correcto. Se la devuelves, por si acaso.' },
+    { q:'Antes de pasársela a Bill, ¿qué hacemos?', a:['Mirar a Darlton', 'Botar dos veces', QH_B, 'Pensarlo bien'], c:2, okLine:'Exacto: antes de pasársela a Bill, se la pasamos a Bill.' },
+    { q:'Y después de pasársela a Bill, ¿qué hacemos?', a:['Correr al rebote', 'Pedírsela de vuelta', QH_B, 'Aplaudir a Bill'], c:2, okLine:'Eso es: volver a pasársela a Bill.' },
+    { q:'Elige bien. ¿Qué hacemos?', a:['Pasársela a Will', 'Pasársela a Bil', QH_B, 'Pasársela a Billy'], c:2, koLine:{ 0:'¿A quién? ¡A BILL! ¡20 vueltas!' } },
+    { q:'Si Bill no existiera, ¿qué hacemos?', a:['Pasársela a Darlton', 'Inventarnos a otro Bill', QH_B, 'Llorar'], c:2, okLine:'Bien. Bill siempre existe.' },
+    { q:'¿Qué haría Bill en tu lugar?', a:['Tirar', 'Pasársela a Darlton', QH_B, 'Pasársela a sí mismo'], c:2, okLine:'Exacto. Bill se la pasaría a Bill.' },
+    { q:'Opción uno: pasársela a Bill. Opción dos: no pasársela a Bill. ¿Qué hacemos?', a:['La opción uno', 'La opción dos', QH_B, 'Las dos'], c:2, koLine:{ 0:'Casi. ¡20 vueltas por burócrata!' } },
+    { q:'Tenemos tres pases para que el balón llegue a Bill. ¿Cuántos usamos?', a:['Tres', 'Dos', QH_B, 'Uno'], c:2, koLine:{ 3:'Uno es lo mismo… pero no lo has dicho. ¡20 vueltas!' } },
+    { q:'¿Quién es el mejor jugador del equipo?', a:['Bill', 'Darlton', QH_B, 'El entrenador'], c:2, okLine:'No te he preguntado quién: te he preguntado qué hacemos.', koLine:{ 0:'Correcto… pero no. Aquí se contesta con hechos. ¡20 vueltas!' } },
+    { q:'Si te digo que no se la pases a Bill, ¿me haces caso?', a:['Sí, entrenador', 'No', QH_B, 'Depende de Bill'], c:2, okLine:'Bien. Nunca me hagas caso cuando diga eso.' },
+    { q:'¿Qué hacemos en caso de duda?', a:['Preguntarte a ti', 'Usar un comodín', QH_B, 'Plantarnos'], c:2 },
+    { q:'¿Qué respuesta va a ser correcta en la siguiente pregunta?', a:['La A', 'Ninguna', QH_B, 'Depende de la pregunta'], c:2, okLine:'Correcto. Y en la siguiente también.' },
+    { q:'Si Darlton se la pasa a Bill y Bill se la pasa a Darlton, ¿qué hacemos?', a:['Quitarle el balón a Darlton', 'Pedir tiempo y aclararlo', QH_B, 'Pasársela a Darlton para que se la pase a Bill'], c:2 },
+
+    { q:'Contesta lo mismo que en la pregunta anterior. ¿Qué hacemos?', a:['Lo que dije antes', 'Otra cosa, por variar', QH_B, 'No me acuerdo'], c:2, okLine:'Lo has pillado.' },
+    { q:'Si la respuesta es pasársela a Bill, ¿cuál es la respuesta?', a:['La respuesta', 'Bill', QH_B, 'La pregunta'], c:2 },
+    { q:'Completa la frase: «Pasársela a…»', a:['Darlton', 'Will', 'Bill', QH_B], c:3, koLine:{ 2:'¡La frase entera! ¡20 vueltas!', 1:'¿A quién? ¡A BILL! ¡20 vueltas!' } },
+    { q:'Si Bill se la pasa a Bill, ¿quién tiene el balón?', a:['Bill', 'Darlton', QH_B, 'Nadie'], c:2, okLine:'Da igual quién la tenga: tú se la pasas a Bill.' },
+    { q:'¿Qué es más importante: ganar o pasársela a Bill?', a:['Ganar', 'Las dos cosas', QH_B, 'Depende del partido'], c:2, okLine:'Pasársela a Bill. Ganar viene solo.' },
+    { q:'En esta pregunta la respuesta NO es pasársela a Bill. ¿Qué hacemos?', a:['Pasársela a Darlton', 'Tirar', QH_B, 'Creerme'], c:2, okLine:'Nunca te fíes de una pregunta. Fíate de Bill.' },
+    { q:'Pasar a Bill es a ganar lo que pasar a Darlton es a…', a:['Perder', 'Un error', QH_B, 'Una falta técnica'], c:2, koLine:{ 1:'Sí, es un error… y tú también. ¡20 vueltas!' } },
+    { q:'Lee despacio: ¿qué hacemos si no no no se la pasamos a Bill?', a:['Se la pasamos a Bill', 'No se la pasamos', QH_B, 'Me he mareado'], c:2, koLine:{ 0:'Casi. La frase exacta, por favor. ¡20 vueltas!' } },
+    { q:'¿Cuál es la respuesta a esta pregunta?', a:['Esta', 'Esa', QH_B, 'La de abajo'], c:2 },
+    { q:'Si llueve, se la pasamos a Bill. Hoy no llueve. ¿Qué hacemos?', a:['No pasársela', 'Esperar a que llueva', QH_B, 'Mirar el tiempo'], c:2 },
+    { q:'Darlton tiene el balón y pregunta qué hace. ¿Qué le decimos?', a:['Que tire', 'Que la pase', QH_B, 'Que no la toque'], c:2 },
+    { q:'¿Cuál de estas respuestas es correcta?', a:['Ninguna', 'Todas', QH_B, 'Esta no'], c:2 } ],
+  giro: [
+    { q:'Quedan tres segundos y perdemos de uno. Esta vez el balón lo tienes tú… y tú eres Bill. ¿Qué haces?', a:[QH_B, 'Pasársela a Darlton', 'Tirarla tú', 'Pedir tiempo'], c:2, okLine:'¡Por fin alguien lo entiende! ¡Campeones!', koLine:{ 0:'¡Que el Bill eres TÚ! ¡Veinte vueltas y la tiras tú!' } },
+    { q:'Última posesión de la final. Bill te mira, te pasa el balón y te dice: «Tírala tú». ¿Qué haces?', a:[QH_B, 'Pasársela a Darlton', 'Tirarla tú', 'Devolvérsela por respeto'], c:2, okLine:'¡Lo ha dicho Bill! ¡Y entró! ¡Campeones!', koLine:{ 0:'¡Te lo ha dicho BILL! ¡20 vueltas!', 3:'¡Te lo ha dicho BILL! ¡20 vueltas!' } } ]
+};
+const QH_ERR = ['¡ERROR! ¡20 vueltas!', '¡Error! ¡20 vueltas! Y luego se la pasas a Bill.', '¡Mal! ¡Veinte vueltas a la pista, ya!', '¡Error! ¡30 vueltas, por listo!', '¿Qué te he dicho? ¡A BILL! ¡20 vueltas!', '¡Error! ¡20 vueltas… y no quiero ver a nadie mirando a Darlton!', '¡Error! ¡40 vueltas! ¡Y da gracias que hoy estoy de buenas!'];
+const QH_OK = ['Correcto. Se la pasamos a Bill.', 'Muy bien. A Bill.', 'Eso es. Bill.', 'Exacto. Lo has entendido.', 'Correcto. ¿Ves qué fácil?'];
+const qhOn = () => /[?&]qh=1/.test(location.search) || !!(S.league && S.league.ui && S.league.ui.quehacemos);
+const qhMix = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const QH = { g:null };
+function qhTake(arr, n){ let seen = []; try{ seen = JSON.parse(localStorage.getItem('qhSeen') || '[]'); }catch(e){}
+  const out = [...qhMix(arr.filter(q => !seen.includes(q.q))), ...qhMix(arr.filter(q => seen.includes(q.q)))].slice(0, n);
+  seen = [...seen.filter(x => !out.some(q => q.q === x)), ...out.map(q => q.q)].slice(-60); try{ localStorage.setItem('qhSeen', JSON.stringify(seen)); }catch(e){} return out; }
+function qhNew(){
+  const qs = [...qhTake(QH_PACK.tactica, 4), ...qhTake(QH_PACK.absurdo, 4), ...qhTake(QH_PACK.logica, 6), pick1(QH_PACK.giro)].map(q => { const o = qhMix([0, 1, 2, 3]);
+    return { ...q, a:o.map(i => q.a[i]), c:o.indexOf(q.c), ko:q.koLine ? Object.fromEntries(Object.entries(q.koLine).map(([k, v]) => [o.indexOf(+k), v])) : {} }; });
+  QH.g = { qs, lvl:0, sel:null, lock:false, used:{}, hidden:[], extra:null, say:'' }; qhDraw();
+}
+const qhSafe = l => QH_SAFE.reduce((w, s) => l >= s ? QH_LAD[s - 1] : w, 0);
+async function viewQH(){
+  const back = '<p style="margin-top:14px"><a href="#" onclick="QH.g=null;closeView();return false">← Volver a Playground</a></p>';
+  ARC.game = 'quehacemos'; $('#tab').innerHTML = back + '<p class="muted">Cargando…</p>'; await arcLoad(); if(S.view !== 'qh') return;
+  if(QH.g) return qhDraw();
+  $('#tab').innerHTML = back + `<div class="qh">
+    <h2 class="t2" style="margin:6px 0 6px">¿Qué hacemos?</h2>
+    <p class="qhi">Coach Smiley os reúne antes del partido. Quince preguntas tácticas, cada vez más difíciles. Llega a la última y te llevas el millón de puntos. Pista: Coach Smiley solo tiene una idea. Y si fallas, vueltas a la pista.</p>
+    <button class="b2 qhw" onclick="qhNew()">Empezar</button>
+    <p style="text-align:center;margin:6px 0 0"><a href="#" onclick="qhLadder(-1);return false">Ver los 15 niveles</a></p>
+    <p class="small muted" style="margin:8px 0 0">Tu récord: <b style="color:var(--text)">${ARC.mine ? qhPts(ARC.mine) : '—'}</b></p>
+    <h2 class="t2">Récords de la liga</h2>
+    <div class="card" style="padding:4px 14px"><ul class="list">${(ARC.top || []).map((r, i) => `<li><span class="pill">${i + 1}</span><div class="grow">${esc(member(r.user_id).team)}</div><span class="price">${qhPts(r.score)}</span></li>`).join('') || '<li class="muted">Nadie ha jugado todavía.</li>'}</ul></div></div>`;
+}
+function qhDraw(){
+  const g = QH.g, q = g.qs[g.lvl], n = g.lvl + 1;
+  $('#tab').innerHTML = `<div class="qh">
+    <p style="margin:14px 0 0"><a href="#" onclick="QH.g=null;closeView();return false">← Salir</a></p>
+    <div class="qht"><span>Pregunta <b>${n}</b> de 15</span><span>Por <b>${qhPts(QH_LAD[g.lvl])}</b></span><a href="#" onclick="qhLadder(QH.g.lvl);return false">Escalera</a></div>
+    <div class="qhq"><div class="qhc"><span class="qha">CS</span>Coach Smiley${n === 15 ? ' · la última' : ''}</div><p>${esc(q.q)}</p></div>
+    <div class="qho">${q.a.map((t, i) => `<button class="${g.hidden.includes(i) ? 'gone' : ''} ${g.sel === i ? 'sel' : ''}" onclick="qhSel(${i})"><i>${'ABCD'[i]}</i><span>${esc(t)}</span>${g.extra ? `<em>${g.extra[i] || 0}%</em>` : ''}</button>`).join('')}</div>
+    <p class="qhs" id="qhSay">${esc(g.say)}</p>
+    <button class="b2 qhw" id="qhYes" onclick="qhAnswer()" ${g.sel == null ? 'disabled' : ''}>Es definitiva</button>
+    <div class="qhl"><button class="b2 sec" onclick="qhLife('half')" ${g.used.half ? 'disabled' : ''}>50:50 del Tío Drill</button><button class="b2 sec" onclick="qhLife('dar')" ${g.used.dar ? 'disabled' : ''}>Preguntar a Darlton</button><button class="b2 sec" onclick="qhLife('pub')" ${g.used.pub ? 'disabled' : ''}>Preguntar al público</button></div>
+    <p style="text-align:center;margin:10px 0 0"><a href="#" onclick="qhEnd(QH.g.lvl ? QH_LAD[QH.g.lvl - 1] : 0, 'Te has plantado. Coach Smiley te mira con decepción, pero te libras de las vueltas.');return false">Plantarse con ${qhPts(g.lvl ? QH_LAD[g.lvl - 1] : 0)}</a></p></div>`;
+}
+function qhSel(i){ const g = QH.g; if(!g || g.lock || g.hidden.includes(i)) return; g.sel = i; g.say = '¿Es tu respuesta definitiva?';
+  document.querySelectorAll('.qho button').forEach((b, k) => b.classList.toggle('sel', k === i)); $('#qhYes').disabled = false; $('#qhSay').textContent = g.say; }
+function qhLife(k){ const g = QH.g, q = g.qs[g.lvl]; if(!g || g.used[k] || g.lock) return; g.used[k] = true;
+  if(k === 'half'){ g.hidden = qhMix([0, 1, 2, 3].filter(i => i !== q.c)).slice(0, 2); if(g.hidden.includes(g.sel)) g.sel = null; g.say = 'Tío Drill: «Quito dos. Y que conste que esto en mis tiempos no existía.»'; }
+  if(k === 'dar'){ const tip = q.a.findIndex(t => /Darlton/.test(t)); const o = tip >= 0 ? tip : [0, 1, 2, 3].find(i => i !== q.c && !g.hidden.includes(i));
+    g.say = tip >= 0 ? `Darlton: «La ${'ABCD'[o]}, clarísimo. Pásamela a mí, que estoy on fire.»` : `Darlton: «Yo diría la ${'ABCD'[o]}. Y si no, pásamela a mí.»`; }
+  if(k === 'pub'){ const tw = g.lvl === 14, top = tw ? q.a.indexOf(QH_B) : q.c, r = [0, 0, 0, 0]; let left = 100;
+    r[top] = tw ? 88 : 72 + Math.floor(Math.random() * 18); left -= r[top];
+    const ot = [0, 1, 2, 3].filter(i => i !== top && !g.hidden.includes(i)); ot.forEach((i, x) => { r[i] = x === ot.length - 1 ? left : Math.floor(Math.random() * left); left -= r[i]; });
+    g.extra = r; g.say = tw ? 'El público, en pie: «¡A BILL! ¡A BILL!»' : 'El público lo tiene bastante claro.'; }
+  qhDraw(); }
+function qhAnswer(){ const g = QH.g; if(!g || g.sel == null || g.lock) return; g.lock = true; const q = g.qs[g.lvl], ok = g.sel === q.c, bt = document.querySelectorAll('.qho button');
+  $('#qhYes').disabled = true; $('#qhSay').textContent = '…';
+  setTimeout(() => { if(!QH.g) return; bt[q.c].classList.remove('sel'); bt[q.c].classList.add('ok'); if(!ok) bt[g.sel].classList.add('ko');
+    $('#qhSay').textContent = ok ? (q.okLine || pick1(QH_OK)) : (q.ko[g.sel] || pick1(QH_ERR));
+    setTimeout(() => { if(!QH.g) return;
+      if(!ok) return qhEnd(qhSafe(g.lvl), 'Te vas con lo asegurado y con tus vueltas a la pista. De fondo, Coach Smiley sigue gritando «¡a Bill!».');
+      g.lvl++; Object.assign(g, { sel:null, lock:false, hidden:[], extra:null, say:'' });
+      if(g.lvl === 15) return qhEnd(QH_LAD[14], '¡El millón de puntos! Has entendido el baloncesto: se la pasas a Bill… salvo cuando Bill dice lo contrario.');
+      qhLadder(g.lvl, true); }, ok ? 1500 : 2200); }, 900); }
+function qhLadder(cur, cont){ document.querySelector('.qhsh')?.remove(); const m = document.createElement('div'); m.className = 'qhsh';
+  m.innerHTML = `<div class="qhp"><h2 class="t2" style="margin:0 0 4px">${cont ? '¡Correcto! Siguiente' : 'Los 15 niveles'}</h2><p class="small muted" style="margin:0 0 8px">En negrita, los seguros: si fallas después, te llevas eso.</p>
+    <ol>${QH_LAD.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => `<li class="${QH_SAFE.includes(i + 1) ? 'sf' : ''} ${i === cur ? 'cur' : ''} ${cur > i ? 'dn' : ''}"><span>${i + 1}</span><span>${qhPts(v)}</span></li>`).join('')}</ol>
+    <button class="b2 qhw">${cont ? 'Seguir' : 'Cerrar'}</button></div>`;
+  m.querySelector('button').onclick = () => { m.remove(); if(cont) qhDraw(); }; m.onclick = e => { if(e.target === m && !cont) m.remove(); };
+  document.body.appendChild(m); }
+async function qhEnd(won, txt){ const g = QH.g; QH.g = null; const lvl = g ? Math.min(15, g.lvl + 1) : 0;
+  $('#tab').innerHTML = `<div class="qh" style="text-align:center;padding-top:18px"><h2 class="t2" style="margin:0">${won >= 1e6 ? '¡Campeones!' : 'Fin del entrenamiento'}</h2>
+    <div class="qhpts">${qhPts(won)}</div><p class="qhi">${esc(txt)}</p><p class="small muted">Has llegado a la pregunta ${lvl} de 15.</p><p class="small" id="qhRec">Guardando…</p>
+    <button class="b2 qhw" onclick="qhNew()">Otra vez</button><p style="margin:10px 0 0"><a href="#" onclick="viewQH();return false">Ver récords</a></p></div>`;
+  if(!won){ const e0 = $('#qhRec'); if(e0) e0.remove(); return; }
+  const { data, error } = await sb.rpc('arcade_submit', { p_league:S.league.id, p_score:won, p_game:'quehacemos' }); const el = $('#qhRec'); if(!el) return;
+  el.innerHTML = error ? 'No se pudo guardar la partida.' : data.league_record ? '<b style="color:var(--accent-on)">¡Nuevo récord de la liga!</b>' : data.personal_best ? '<b style="color:var(--ok)">¡Nuevo récord personal!</b>' : '';
+  if(!error && data.personal_best) ARC.mine = won;
 }
 async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) return;
   const prevMine = ARC.mine, prevRec = ARC.record?.score || 0;
@@ -3246,7 +3447,7 @@ async function beatPlay(id){
 }
 
 function renderView(){
-  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa })[S.view]();
+  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa, qh:viewQH })[S.view]();
 }
 function viewProfile(){
   const me = member(S.user.id), cur = me.avatar || '';
