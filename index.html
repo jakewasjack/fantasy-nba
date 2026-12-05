@@ -2618,7 +2618,7 @@ function woDraw(){ const c = ARC.cx, g = ARC.g; if(!c || !g) return; const { T, 
   c.save(); if(g.shake > 0) c.translate((Math.random() - .5) * 4, (Math.random() - .5) * 3);
   R(-6, -6, W + 12, H + 12, '#0b0d12');
   // pista oscura (madera apagada) para que el balón resalte
-  for(let x = 0; x < W; x += 16){ R(x, TOP, 8, ROWS * T, '#2e2219'); R(x + 8, TOP, 8, ROWS * T, '#33261b'); }
+  for(let x = 0; x < W; x += 16){ R(x, TOP, 8, ROWS * T, '#231911'); R(x + 8, TOP, 8, ROWS * T, '#281d14'); }
   c.strokeStyle = '#f2e6d0'; c.lineWidth = 1.5; c.globalAlpha = .28;
   c.beginPath(); c.moveTo(0, TOP + ROWS * T / 2); c.lineTo(W, TOP + ROWS * T / 2); c.stroke();
   c.beginPath(); c.arc(W / 2, TOP + ROWS * T / 2, T * 2, 0, 7); c.stroke(); c.globalAlpha = 1;
@@ -2626,7 +2626,10 @@ function woDraw(){ const c = ARC.cx, g = ARC.g; if(!c || !g) return; const { T, 
   for(let y = 0; y < ROWS; y++) for(let x = 0; x < COLS; x++){ const ch = WO_MAP[y][x], X = x * T, Y = TOP + y * T;
     if(ch === '#'){ const w = (dx, dy) => woWall(x + dx, y + dy), i = 2.5;   // muros unidos con sus vecinos
       const l = w(-1, 0) ? 0 : i, r = w(1, 0) ? 0 : i, t = w(0, -1) ? 0 : i, b = w(0, 1) ? 0 : i;
-      c.fillStyle = '#20252f'; rr(X + l, Y + t, T - l - r, T - t - b, (l && t) || (r && b) ? 3 : 0); c.fill(); }
+      c.fillStyle = '#4b5468'; rr(X + l, Y + t, T - l - r, T - t - b, (l && t) || (r && b) ? 3 : 0); c.fill();
+      c.fillStyle = '#9aa4b8';   // canto claro en los lados que dan al pasillo
+      if(t) c.fillRect(X + l, Y + t, T - l - r, 1.5); if(b) c.fillRect(X + l, Y + T - b - 1.5, T - l - r, 1.5);
+      if(l) c.fillRect(X + l, Y + t, 1.5, T - t - b); if(r) c.fillRect(X + T - r - 1.5, Y + t, 1.5, T - t - b); }
     if(ch === '-'){ R(X + 2, Y + 7, T - 4, 2, '#f2e6d0'); } }
   // balones
   const ball = (x, y, s) => { const r = s / 2; c.fillStyle = '#f28c28'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
