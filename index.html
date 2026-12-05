@@ -1016,15 +1016,25 @@ async function cupCard(){
 }
 // Acceso directo en Hoy mientras la Copa está abierta (hasta el cierre)
 // Copa en juego: resumen en Hoy desde el cierre hasta dos días después de la final
+// Posición en la Copa: mismos puntos = misma posición (el desempate por puntos de la final solo cuenta cuando se ha jugado)
+function cupRanks(c){ const R = c.results || {}, fin = !!R.final, tb = p => fin ? (p.tb_diff ?? 999) : 0;
+  const rows = (c.picks || []).slice().sort((a, b) => b.score - a.score || tb(a) - tb(b));
+  rows.forEach(p => { p.rank = 1 + rows.filter(q => q.score > p.score || (q.score === p.score && tb(q) < tb(p))).length; });
+  return rows; }
 function cupLive(c){
   const R = c.results || {}, me = S.user.id, G = R.games || [];
   if(R.awarded && Date.now() - new Date(R.awarded) > 2 * 864e5) return '';
   const nq = (R.qf || []).filter(Boolean).length, ns = (R.sf || []).filter(Boolean).length;
   const phase = R.final ? 'Terminada' : nq < 4 ? 'Cuartos en juego' : ns < 2 ? 'Semifinales en juego' : 'Final el 11 de diciembre';
-  const rows = (c.picks || []).slice().sort((a, b) => b.score - a.score || (a.tb_diff ?? 999) - (b.tb_diff ?? 999));
-  const pos = rows.findIndex(p => p.user_id === me), mine = rows[pos], lead = rows[0];
-  const last = G[G.length - 1], nm = t => NBA_NAME[t] || t;
-  const you = !mine ? 'No rellenaste cuadro: esta vez te toca mirar.' : R.final ? `Terminas ${pos + 1}º con ${mine.score} de 11.` : `Vas ${pos + 1}º con ${mine.score} ${mine.score === 1 ? 'punto' : 'puntos'}${lead && lead.user_id !== me ? ` · lidera ${esc(member(lead.user_id).team)} con ${lead.score}` : ''}.`;
+  const rows = cupRanks(c);
+  const mine = rows.find(p => p.user_id === me), last = G[G.length - 1], nm = t => NBA_NAME[t] || t;
+  const pts = n => `${n} ${n === 1 ? 'punto' : 'puntos'}`, names = l => l.map(p => esc(member(p.user_id).team)).join(' y ');
+  const tied = mine ? rows.filter(p => p !== mine && p.rank === mine.rank) : [], leads = rows.filter(p => p.rank === 1);
+  const ahead = mine && mine.rank > 1 ? ` · ${leads.length > 1 ? 'lideran' : 'lidera'} ${names(leads)} con ${leads[0].score}` : '';
+  const you = !mine ? 'No rellenaste cuadro: esta vez te toca mirar.'
+    : tied.length && tied.length === rows.length - 1 ? `${R.final ? 'Termina con empate' : 'Empate'} a ${pts(mine.score)} entre los ${rows.length}.`
+    : R.final ? `Terminas ${mine.rank}º con ${mine.score} de 11${tied.length ? ', empatado con ' + names(tied) : ''}.`
+    : `Vas ${mine.rank}º con ${pts(mine.score)}${tied.length ? ', empatado con ' + names(tied) : ''}${ahead}.`;
   return `<div class="card cuph" onclick="openView('copa')" style="cursor:pointer">
     <h2 class="t2" style="margin:0 0 8px">Copa NBA</h2>
     <div class="small muted">${phase}${last ? ` · último: ${nm(last.w)} ${last.ws}-${last.ls} ${nm(last.l)}` : ''}</div>
@@ -1207,7 +1217,7 @@ function cupPick(round, i, t){ const D = S.cupDraft;
   D.dirty = true; const y = window.scrollY; cupDraw(S.cup, '<p style="margin-top:14px"><a href="#" onclick="closeView();return false">← Volver</a></p>'); window.scrollTo(0, y); }
 function cupDrawLocked(c, back){
   const R = c.results || {}, me = S.user.id;
-  const rows = (c.picks || []).slice().sort((a, b) => b.score - a.score || (a.tb_diff ?? 999) - (b.tb_diff ?? 999));
+  const rows = cupRanks(c);
   // Eliminados: perdedores reales de cuartos y semis. Un pick de una ronda aún por jugar cuyo equipo ya cayó es fallo seguro
   const out = new Set();
   (R.qf || []).forEach((w, i) => { if(w && c.qf[i]) out.add(w === c.qf[i].a ? c.qf[i].b : c.qf[i].a); });
@@ -1228,7 +1238,7 @@ function cupDrawLocked(c, back){
   $('#tab').innerHTML = back + `<h1 style="margin-bottom:2px">Copa NBA · Bracket</h1>
     <p class="small muted" style="margin-top:0">Cerrado. Cuartos 1 punto, semis 2 y final 3 (máximo 11). En verde los aciertos, en rojo los fallos.</p>
     ${G.length ? `<div class="card small" style="padding:10px 14px">${G.map(g => `<div class="between" style="padding:3px 0"><span class="muted">${RL[g.r]}</span><span><b>${NBA_NAME[g.w] || g.w} ${g.ws}</b> - ${g.ls} ${NBA_NAME[g.l] || g.l}</span></div>`).join('')}</div>` : '<p class="small muted">Los resultados aparecen aquí en cuanto acaba cada partido.</p>'}
-    ${rows.map((p, k) => `<div class="card" ${p.user_id === me ? 'style="border-color:var(--accent)"' : ''}><div class="between"><div class="name">${k + 1}º · ${esc(member(p.user_id).team)}</div><b style="font-size:20px">${p.score} <span class="small muted">/ 11</span></b></div><div style="margin-top:8px">${bracketOf(p)}</div></div>`).join('') || '<p class="muted">Nadie envió su bracket.</p>'}`;
+    ${rows.map((p, k) => `<div class="card" ${p.user_id === me ? 'style="border-color:var(--accent)"' : ''}><div class="between"><div class="name">${p.rank}º · ${esc(member(p.user_id).team)}</div><b style="font-size:20px">${p.score} <span class="small muted">/ 11</span></b></div><div style="margin-top:8px">${bracketOf(p)}</div></div>`).join('') || '<p class="muted">Nadie envió su bracket.</p>'}`;
 }
 // Ficha del jugador en la jornada (se abre desde la pista)
 async function viewPlayer(){
