@@ -2509,7 +2509,7 @@ const WO = { T:16, TOP:34, COLS:17, ROWS:19, W:272, H:342, HOME:{ x:8, y:8 }, GA
   PRAISE:['¡POR FIN!','¡MILAGRO!','¡HOMBRE, GRACIAS!','¡EXISTO!'],
   IGNORE:['NI LE MIRAS','NI CASO','AL BANQUILLO'] };
 const WO_DIRS = [[0,-1],[-1,0],[0,1],[1,0]];
-const woOn = () => /[?&]wo=1/.test(location.search) || !!(S.league && S.league.ui && S.league.ui.wideopen);
+const woOn = () => true;   // lanzado el 5 dic 2026
 function woMe(){ try{ const m = JSON.parse(localStorage.getItem('woMe') || 'null'); if(m && WO.COLORS[m.c] && WO.NUMS.includes(m.n)) return m; }catch(e){} return { c:0, n:'77' }; }
 function woSaveMe(m){ try{ localStorage.setItem('woMe', JSON.stringify(m)); }catch(e){} }
 const woQ = q => q <= 4 ? 'Q' + q : (q === 5 ? 'OT' : 'OT' + (q - 4));
