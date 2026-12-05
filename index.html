@@ -2521,7 +2521,7 @@ function woKey(e){ const t = e.target && e.target.tagName; if(t === 'INPUT') ret
 // Elegir color y dorsal antes de jugar
 function woStart(){
   arcStop(); const cv = $('#arc'); if(!cv) return;
-  cv.width = WO.W; cv.height = WO.H; cv.style.maxWidth = `calc(72dvh * ${WO.W / WO.H})`; cv.style.margin = '0 auto'; ARC.cx = cv.getContext('2d'); ARC.g = null;
+  WO.dpr = Math.min(3, window.devicePixelRatio || 1); cv.width = WO.W * WO.dpr; cv.height = WO.H * WO.dpr; cv.style.imageRendering = 'auto'; cv.style.maxWidth = `calc(72dvh * ${WO.W / WO.H})`; cv.style.margin = '0 auto'; ARC.cx = cv.getContext('2d'); ARC.g = null;
   const me = woMe(), ov = $('#arcOver');
   const paint = () => {
     ov.innerHTML = `<div class="wopick"><div class="wol">COLOR</div><div class="wosw">${WO.COLORS.map(([bg], i) => `<button aria-label="Color ${i + 1}" class="${i === me.c ? 'on' : ''}" style="background:${bg}" data-c="${i}"></button>`).join('')}</div>
@@ -2613,44 +2613,47 @@ function woStep(dt){ const g = ARC.g; if(!g || g.over) return; g.t += dt;
     }
   }
 }
-function woDraw(){ const c = ARC.cx, g = ARC.g; if(!c || !g) return; const { T, TOP, W, H, COLS, ROWS } = WO;
+function woDraw(){ const c = ARC.cx, g = ARC.g; if(!c || !g) return; const { T, TOP, W, H, COLS, ROWS } = WO; c.setTransform(WO.dpr || 1, 0, 0, WO.dpr || 1, 0, 0);
   const R = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
   c.save(); if(g.shake > 0) c.translate((Math.random() - .5) * 4, (Math.random() - .5) * 3);
   R(-6, -6, W + 12, H + 12, '#0b0d12');
-  // parqué y líneas de pista
-  for(let x = 0; x < W; x += 16){ R(x, TOP, 8, ROWS * T, '#7a4a22'); R(x + 8, TOP, 8, ROWS * T, '#8a5629'); }
-  c.strokeStyle = '#f2e6d0'; c.lineWidth = 2; c.globalAlpha = .55;
+  // pista oscura (madera apagada) para que el balón resalte
+  for(let x = 0; x < W; x += 16){ R(x, TOP, 8, ROWS * T, '#2e2219'); R(x + 8, TOP, 8, ROWS * T, '#33261b'); }
+  c.strokeStyle = '#f2e6d0'; c.lineWidth = 1.5; c.globalAlpha = .28;
   c.beginPath(); c.moveTo(0, TOP + ROWS * T / 2); c.lineTo(W, TOP + ROWS * T / 2); c.stroke();
   c.beginPath(); c.arc(W / 2, TOP + ROWS * T / 2, T * 2, 0, 7); c.stroke(); c.globalAlpha = 1;
-  // muros: bloques oscuros con canto de luz, como la grada
+  const rr = (x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
   for(let y = 0; y < ROWS; y++) for(let x = 0; x < COLS; x++){ const ch = WO_MAP[y][x], X = x * T, Y = TOP + y * T;
-    if(ch === '#'){ R(X, Y, T, T, '#1b1f2a'); R(X + 2, Y + 2, T - 4, T - 4, '#222838'); R(X + 2, Y + 2, T - 4, 2, '#2b303b'); }
-    if(ch === '-'){ R(X, Y + 7, T, 2, '#f2e6d0'); } }
+    if(ch === '#'){ const w = (dx, dy) => woWall(x + dx, y + dy), i = 2.5;   // muros unidos con sus vecinos
+      const l = w(-1, 0) ? 0 : i, r = w(1, 0) ? 0 : i, t = w(0, -1) ? 0 : i, b = w(0, 1) ? 0 : i;
+      c.fillStyle = '#20252f'; rr(X + l, Y + t, T - l - r, T - t - b, (l && t) || (r && b) ? 3 : 0); c.fill(); }
+    if(ch === '-'){ R(X + 2, Y + 7, T - 4, 2, '#f2e6d0'); } }
   // balones
-  const ball = (x, y, s) => { R(x - s / 2, y - s / 2, s, s, '#f28c28'); if(s >= 6){ R(x - s / 2, y - .5, s, 1, '#1a1206'); R(x - .5, y - s / 2, 1, s, '#1a1206'); } };
+  const ball = (x, y, s) => { const r = s / 2; c.fillStyle = '#f28c28'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    if(s >= 6){ c.strokeStyle = '#7a3d08'; c.lineWidth = .9; c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); } };
   for(const [k, big] of g.balls){ const [x, y] = k.split(',').map(Number); const blink = big && g.state === 'play' && Math.floor(g.t * 4) % 2;
-    if(!blink) ball(x * T + T / 2, TOP + y * T + T / 2, big ? 9 : 3); }
+    if(!blink) ball(x * T + T / 2, TOP + y * T + T / 2, big ? 11 : 4.4); }
   // compañeros (camiseta gris y «!»)
   for(const m of g.M){ const x = m.px * T + T / 2, y = TOP + m.py * T + T / 2, sc = g.iso > 0 && !m.leaving;
     const col = sc ? (g.iso < 1.5 && Math.floor(g.t * 8) % 2 ? '#eef0f4' : '#3a4a6b') : ['#9aa2b1', '#7d8596', '#b3b9c5'][m.i];
     c.globalAlpha = m.wait > 0 ? .45 : 1;
-    R(x - 5, y - 6, 10, 12, col); R(x - 7, y - 6, 2, 6, col); R(x + 5, y - 6, 2, 6, col); R(x - 3, y - 8, 6, 2, '#0b0d12');
-    c.fillStyle = sc ? '#9aa2b1' : '#0b0d12'; c.font = 'bold 9px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sc ? '…' : '!', x, y + 1);
+    c.fillStyle = col; c.beginPath(); c.arc(x, y, 6.6, 0, 7); c.fill();
+    c.fillStyle = sc ? '#9aa2b1' : '#0b0d12'; c.font = '800 9px system-ui,-apple-system,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sc ? '…' : '!', x, y + 1);
     c.globalAlpha = 1; }
   // tú: camiseta con tu color y dorsal, siempre con el balón
   const P = g.P, [bg, fg] = WO.COLORS[g.me.c], px = P.px * T + T / 2 + (g.state === 'pass' ? Math.sin(g.t * 40) * 1.5 : 0), py = TOP + P.py * T + T / 2;
-  R(px - 7, py - 7, 14, 15, bg); R(px - 9, py - 7, 2, 7, bg); R(px + 7, py - 7, 2, 7, bg); R(px - 3, py - 9, 6, 2, '#0b0d12');
-  if(g.iso > 0){ c.strokeStyle = '#f28c28'; c.lineWidth = 1; c.strokeRect(Math.round(px - 9.5), Math.round(py - 9.5), 19, 19); }
-  c.fillStyle = fg; c.font = `bold ${g.me.n.length > 1 ? 8 : 9}px ui-monospace,Menlo,monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.me.n, px, py + 1);
-  if(g.state !== 'pass') ball(px + Math.cos(P.face || 0) * 9, py + Math.sin(P.face || 0) * 9, 5);
+  c.fillStyle = bg; c.beginPath(); c.arc(px, py, 7.4, 0, 7); c.fill();
+  if(g.iso > 0){ c.strokeStyle = '#f28c28'; c.lineWidth = 1.6; c.beginPath(); c.arc(px, py, 9.2, 0, 7); c.stroke(); }
+  c.fillStyle = fg; c.font = `800 ${g.me.n.length > 1 ? 7.5 : 8.5}px system-ui,-apple-system,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(g.me.n, px, py + 1);
+  if(g.state !== 'pass') ball(px + Math.cos(P.face || 0) * 8, py + Math.sin(P.face || 0) * 8, 5.4);
   if(g.pass){ const p = g.pass, k = p.t; ball(p.from.x * T + T / 2 + (p.to.x - p.from.x) * T * k, TOP + p.from.y * T + T / 2 + (p.to.y - p.from.y) * T * k - Math.sin(k * Math.PI) * 22, 7); }
   // bocadillos
   const bubble = (t, x, y, dark) => { c.font = 'bold 8px ui-monospace,Menlo,monospace'; const w = Math.ceil(c.measureText(t).width) + 8, h = 13;
     const bx = Math.max(2, Math.min(W - w - 2, Math.round(x - w / 2))), by = Math.max(TOP + 2, Math.round(y - h));
-    R(bx - 1, by - 1, w + 2, h + 2, dark ? '#eef0f4' : '#0b0d12'); R(bx, by, w, h, dark ? '#0b0d12' : '#eef0f4');
+    c.fillStyle = dark ? '#eef0f4' : '#0b0d12'; rr(bx - 1, by - 1, w + 2, h + 2, 4); c.fill(); c.fillStyle = dark ? '#0b0d12' : '#eef0f4'; rr(bx, by, w, h, 3.5); c.fill();
     c.fillStyle = dark ? '#eef0f4' : '#0b0d12'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, bx + w / 2, by + h / 2 + .5); };
   for(const m of g.M) if(m.say > 0 && (g.state === 'pass' || (g.state === 'play' && !(g.iso > 0 && !m.leaving)))) bubble(m.line, m.px * T + T / 2, TOP + m.py * T - 4, false);
-  if(g.msg) bubble(g.msg.t, g.msg.at.px * T + T / 2, TOP + g.msg.at.py * T - 4, true);
+  if(g.msg) bubble(g.msg.t, g.msg.at.px * T + T / 2, TOP + g.msg.at.py * T + (g.state === 'pass' ? T + 16 : -4), true);
   // marcador
   R(0, 0, W, TOP - 2, '#0b0d12');
   c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = '#eef0f4'; c.font = 'bold 14px ui-monospace,Menlo,monospace'; c.fillText(String(g.score).padStart(4, '0'), 6, 4);
