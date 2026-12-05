@@ -1049,7 +1049,7 @@ function cupHome(){
 // ---------- Playground: juegos en slider (tarjeta de medidas fijas) ----------
 function gamesSlider(){
   if(!ARC.recs) return '';
-  const short = { triples:"3'N BRICK", air:'AIR', wideopen:'WIDE OPEN', quehacemos:'¿QUÉ HACEMOS?' };
+  const short = { triples:"3'N BRICK", air:'AIR', wideopen:'WIDE OPEN', quehacemos:'BILL' };
   const cards = arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g];
     return `<div class="gmc"><div class="gmk"><i>${G.icon}</i>${G.kind === 'quiz' ? 'QUIZ' : 'ARCADE'}</div><div class="gmt">${short[g] || esc(G.name)}</div>
       <div class="gml">${r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
@@ -2319,7 +2319,7 @@ const ARCG = {
   triples: { name:"3 'N BRICK", icon:'🕹️', how:'Toca cuando la marca esté en la zona verde, antes de que se acabe la posesión. Tres piedras y a la calle. Cada canasta acelera el tiro y el reloj.', fmt: v => Number(v).toLocaleString('es-ES') },
   air: { name:'AIR', icon:'✈️', how:'Toca para fijar la velocidad, toca para despegar y toca para elegir el ángulo. Ya en el aire, cuando empieces a caer, tienes dos toques de impulso (▲▲) para estirar el vuelo. El mate solo entra si llegas con las manos justo por encima del aro: corto, al hierro; alto, al tablero. Cuanto más lejos despegues, mejor: la línea de tiros libres (4,6 m) es la zona Jordan. Tres intentos, cuenta el mejor.', fmt: v => (Number(v) / 100).toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' m' },
   wideopen: { name:'WIDE OPEN', icon:'🙌', how:'Aquí mandas tú: cómete todos los balones, cada uno es un tiro tuyo. Tus compañeros te persiguen pidiendo la bola; si te pillan, no te queda otra que pasarla, y con tres pases te vas a la ducha. El balón grande es ISO (de <i>isolation</i>): el equipo te despeja la pista y durante unos segundos ni les miras. Partido a 4 cuartos y, si sobrevives, prórrogas sin fin. Al final, tu USG% (<i>usage rate</i>): un jugador normal ronda el 20 %, las leyendas chuponas el 40 %. Aquí aspiramos a más. Desliza el dedo para moverte.', fmt: v => Number(v).toLocaleString('es-ES') },
-  quehacemos: { name:'¿QUÉ HACEMOS?', icon:'📋', kind:'quiz', how:'Coach Smiley pregunta. Tú sabes la respuesta.', fmt: v => qhPts(v) }
+  quehacemos: { name:'BILL', icon:'📋', kind:'quiz', how:'Coach Smiley pregunta. Tú sabes la respuesta.', fmt: v => qhPts(v) }
 };
 const arcFmt = (v, g) => ARCG[g || ARC.game].fmt(v);
 const arcGames = () => Object.keys(ARCG).filter(g => (g !== 'wideopen' || woOn()) && (g !== 'quehacemos' || qhOn()));
@@ -2798,7 +2798,7 @@ const QH_PACK = {
 };
 const QH_ERR = ['¡ERROR! ¡20 vueltas!', '¡Error! ¡20 vueltas! Y luego se la pasas a Bill.', '¡Mal! ¡Veinte vueltas a la pista, ya!', '¡Error! ¡30 vueltas, por listo!', '¿Qué te he dicho? ¡A BILL! ¡20 vueltas!', '¡Error! ¡20 vueltas… y no quiero ver a nadie mirando a Darlton!', '¡Error! ¡40 vueltas! ¡Y da gracias que hoy estoy de buenas!'];
 const QH_OK = ['Correcto. Se la pasamos a Bill.', 'Muy bien. A Bill.', 'Eso es. Bill.', 'Exacto. Lo has entendido.', 'Correcto. ¿Ves qué fácil?'];
-const qhOn = () => /[?&]qh=1/.test(location.search) || !!(S.league && S.league.ui && S.league.ui.quehacemos);
+const qhOn = () => true;   // lanzado el 5 dic 2026
 const qhMix = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const QH = { g:null };
 function qhTake(arr, n){ let seen = []; try{ seen = JSON.parse(localStorage.getItem('qhSeen') || '[]'); }catch(e){}
@@ -2815,7 +2815,7 @@ async function viewQH(){
   ARC.game = 'quehacemos'; $('#tab').innerHTML = back + '<p class="muted">Cargando…</p>'; await arcLoad(); if(S.view !== 'qh') return;
   if(QH.g) return qhDraw();
   $('#tab').innerHTML = back + `<div class="qh">
-    <h2 class="t2" style="margin:6px 0 6px">¿Qué hacemos?</h2>
+    <h2 class="t2" style="margin:6px 0 6px">Bill</h2>
     <p class="qhi">Coach Smiley os reúne antes del partido. Quince preguntas tácticas, cada vez más difíciles. Llega a la última y te llevas el millón de puntos. Pista: Coach Smiley solo tiene una idea. Y si fallas, vueltas a la pista.</p>
     <button class="b2 qhw" onclick="qhNew()">Empezar</button>
     <p style="text-align:center;margin:6px 0 0"><a href="#" onclick="qhLadder(-1);return false">Ver los 15 niveles</a></p>
