@@ -2870,6 +2870,14 @@ async function qhEnd(won, txt){ const g = QH.g; QH.g = null; const lvl = g ? Mat
   el.innerHTML = error ? 'No se pudo guardar la partida.' : data.league_record ? '<b style="color:var(--accent-on)">¡Nuevo récord de la liga!</b>' : data.personal_best ? '<b style="color:var(--ok)">¡Nuevo récord personal!</b>' : '';
   if(!error && data.personal_best) ARC.mine = won;
 }
+// Con el teclado del móvil abierto, sube la partida lo justo para que el campo de iniciales quede a la vista (la capa del Arcade no hace scroll)
+function arcKbLift(i){ const vv = window.visualViewport, box = document.querySelector('#arcModal .arcbox'); if(!vv || !box || !i) return;
+  const fit = () => { if(!document.contains(i)){ off(); return; } box.style.transform = ''; if(document.activeElement !== i) return;
+    const r = (i.closest('form') || i).getBoundingClientRect(), d = r.bottom + 12 - (vv.offsetTop + vv.height);
+    if(d > 0) box.style.transform = `translateY(${-Math.ceil(d)}px)`; };
+  const on = () => { box.style.transition = 'transform .2s ease'; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); setTimeout(fit, 120); setTimeout(fit, 400); };
+  const off = () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); box.style.transform = ''; };
+  i.addEventListener('focus', on); i.addEventListener('blur', () => setTimeout(fit, 50)); }
 async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) return;
   const prevMine = ARC.mine, prevRec = ARC.record?.score || 0;
   ov.style.display = 'flex';
@@ -2887,7 +2895,7 @@ async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) retur
       <input id="arcI" maxlength="3" autocomplete="off" autocapitalize="characters" placeholder="AAA" style="width:96px;text-align:center;font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.3em;text-transform:uppercase;margin:0">
       <button>Firmar</button></form>` : ''}
     <button id="arcAgain" style="min-width:140px">OTRA</button></div>`;
-  if(data.league_record){ const f = $('#arcIni'), i = $('#arcI'); i.focus();
+  if(data.league_record){ const f = $('#arcIni'), i = $('#arcI'); arcKbLift(i); i.focus();
     i.oninput = () => { i.value = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3); };
     f.onsubmit = async e => { e.preventDefault(); if(i.value.length !== 3) return toast('Tres iniciales, como en la recreativa');
       const r = await sb.rpc('arcade_initials', { p_id:data.id, p_initials:i.value }); if(r.error) return fail(r.error);
