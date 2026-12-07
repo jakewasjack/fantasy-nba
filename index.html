@@ -2336,6 +2336,7 @@ setInterval(() => { if(S.league && !document.hidden) loadNotis(); }, 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && S.league) loadNotis(); });
 async function openLink(k){
   if(String(k).startsWith('post:')){ S.postFocus = +k.slice(5); return goTab('hoy'); }
+  if(String(k).startsWith('view:')){ S.prensaId = null; return openView(k.slice(5)); }
   if(k !== 'chronicle') return goTab(k);
   S.chronOpen = true; await goTab('hoy');
 }
