@@ -415,7 +415,8 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .mkr .b2.s{flex:none}
 .ivm{font:italic 700 13px/1 Georgia,'Times New Roman',serif;color:var(--text)}
-.ivc{border-color:var(--accent-default,#F8B538)}
+.ivbar{display:flex;align-items:center;gap:8px;background:var(--bg-surface,#fff);border-radius:var(--radius,12px);padding:8px 10px 8px 14px;margin-bottom:12px;cursor:pointer}
+.ivbar .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;letter-spacing:-.1px}.ivbar .ivm{font-size:14px}.ivbar .b2{flex:none}
 .ivf{max-width:560px;margin:0 auto}.ivq{background:var(--bg-surface,#fff);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .ivq p{margin:2px 0 10px;font-size:17px;line-height:1.35;font-weight:600}.ivn{font-size:12px;color:var(--muted)}
 .ivq textarea{width:100%;box-sizing:border-box;border:1px solid var(--border-default,#ccc);border-radius:12px;padding:10px 12px;font:16px/1.4 var(--font-body,system-ui);resize:vertical;background:var(--bg-canvas,#f4f4f4)}
@@ -2913,13 +2914,8 @@ const ivOpen = () => (S.iv || []).find(i => new Date(i.sent_at) <= Date.now() &&
 const ivDeadline = d => new Date(d).toLocaleString('es-ES', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
 function ivCard(){
   const i = ivOpen(); if(!i) return '';
-  const n = i.questions.length;
-  return `<div class="card ivc" onclick="openView('entrevista')" style="cursor:pointer">
-    <div class="cuphd"><span class="ivm">The Chronicle</span><span class="tag2">Entrevista</span></div>
-    <h2 class="t2" style="margin:2px 0 6px">Queremos hablar contigo</h2>
-    <div class="small">Balance del ${IV_Q[i.quarter] || 'cuarto'}: ${n} preguntas, unos cuatro minutos.</div>
-    <div class="small muted" style="margin-top:4px">Responde hasta el ${ivDeadline(i.deadline)}. Si no, «declinó hacer declaraciones».</div>
-    <div class="row" style="margin-top:12px"><button class="b2 s" style="flex:none" onclick="event.stopPropagation();openView('entrevista')">Responder</button></div></div>`;
+  return `<div class="ivbar" onclick="openView('entrevista')"><span class="t"><span class="ivm">The Chronicle</span> quiere entrevistarte</span>
+    <button class="b2 s" onclick="event.stopPropagation();openView('entrevista')">Conceder</button></div>`;
 }
 // Formulario
 async function viewEntrevista(){
