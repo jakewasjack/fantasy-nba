@@ -414,6 +414,20 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkf .chips{display:flex;gap:3px}.mkf .fc{width:24px;height:22px;min-width:24px;font-size:11px;border-radius:6px}
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .mkr .b2.s{flex:none}
+.ivm{font:italic 700 13px/1 Georgia,'Times New Roman',serif;color:var(--text)}
+.ivc{border-color:var(--accent-default,#F8B538)}
+.ivf{max-width:560px;margin:0 auto}.ivq{background:var(--bg-surface,#fff);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ivq p{margin:2px 0 10px;font-size:17px;line-height:1.35;font-weight:600}.ivn{font-size:12px;color:var(--muted)}
+.ivq textarea{width:100%;box-sizing:border-box;border:1px solid var(--border-default,#ccc);border-radius:12px;padding:10px 12px;font:16px/1.4 var(--font-body,system-ui);resize:vertical;background:var(--bg-canvas,#f4f4f4)}
+.ivoff{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:8px}.ivoff input{width:18px;height:18px}
+.ivrow{display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:8px}.ivrow .grow{min-width:0;flex:1}.ivrow .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ivcover{max-width:560px;margin:0 auto}
+.ivhero{background:var(--text-primary,#303030);color:#fff;border-radius:18px;padding:18px 18px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:14px}
+.ivhero .ivm{color:#fff;opacity:.85}.ivhero>span:not(.ivm),.ivhero>img,.ivhero>svg{box-shadow:0 0 0 4px var(--accent-default,#F8B538);border-radius:50%}
+.ivteam{font:400 30px/1.05 var(--font-title,Impact);text-transform:uppercase;letter-spacing:.3px}
+.ivhero blockquote{margin:2px 0 0;font:italic 600 19px/1.3 Georgia,'Times New Roman',serif;max-width:30ch;text-wrap:balance}
+.ivqa{background:var(--bg-surface,#fff);border-radius:14px;padding:12px 16px;margin-bottom:8px}.ivqa .q{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.35}
+.ivqa .a{margin:0;font-size:17px;line-height:1.4}.ivqa .a.off{color:var(--muted);font-style:italic}
 .qh{max-width:560px;margin:0 auto}.qhi{font-size:15px;line-height:1.5;color:var(--text);margin:0 0 14px}.qhw{width:100%;height:48px;font-size:16px;font-weight:600}
 .qht{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:12px 0 10px;white-space:nowrap}.qht b{color:var(--text);font-variant-numeric:tabular-nums}
 .qhq{background:var(--bg-surface,#fff);border-radius:16px;padding:14px 16px 16px;box-shadow:0 1px 0 rgba(0,0,0,.04)}.qhq p{margin:6px 0 0;font-size:20px;line-height:1.35;font-weight:600;color:var(--text)}
@@ -2891,6 +2905,82 @@ function arcKbLift(i){ const vv = window.visualViewport, box = document.querySel
   const on = () => { box.style.transition = 'transform .2s ease'; vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); setTimeout(fit, 120); setTimeout(fit, 400); };
   const off = () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); box.style.transform = ''; };
   i.addEventListener('focus', on); i.addEventListener('blur', () => setTimeout(fit, 50)); }
+// ---------- The Chronicle: entrevistas a los mánagers cada cuarto de temporada ----------
+// Tabla interviews (preguntas por mánager; respuestas en bruto solo vía interview_mine/interview_answer; public_answers al publicar).
+const IV_Q = { 1:'primer cuarto', 2:'segundo cuarto', 3:'tercer cuarto', 4:'final de temporada' };
+async function loadIv(){ try{ const { data } = await sb.rpc('interview_mine', { p_league:S.league.id }); S.iv = data || []; }catch(e){ S.iv = []; } return S.iv; }
+const ivOpen = () => (S.iv || []).find(i => new Date(i.sent_at) <= Date.now() && !i.answered_at && !i.published_at && new Date(i.deadline) > Date.now());
+const ivDeadline = d => new Date(d).toLocaleString('es-ES', { weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit' });
+function ivCard(){
+  const i = ivOpen(); if(!i) return '';
+  const n = i.questions.length;
+  return `<div class="card ivc" onclick="openView('entrevista')" style="cursor:pointer">
+    <div class="cuphd"><span class="ivm">The Chronicle</span><span class="tag2">Entrevista</span></div>
+    <h2 class="t2" style="margin:2px 0 6px">Queremos hablar contigo</h2>
+    <div class="small">Balance del ${IV_Q[i.quarter] || 'cuarto'}: ${n} preguntas, unos cuatro minutos.</div>
+    <div class="small muted" style="margin-top:4px">Responde hasta el ${ivDeadline(i.deadline)}. Si no, «declinó hacer declaraciones».</div>
+    <div class="row" style="margin-top:12px"><button class="b2 s" style="flex:none" onclick="event.stopPropagation();openView('entrevista')">Responder</button></div></div>`;
+}
+// Formulario
+async function viewEntrevista(){
+  const back = '<p style="margin-top:14px"><a href="#" onclick="closeView();return false">← Volver</a></p>';
+  $('#tab').innerHTML = back + '<p class="muted">Cargando…</p>'; await loadIv(); if(S.view !== 'entrevista') return;
+  const i = ivOpen();
+  if(!i){ $('#tab').innerHTML = back + '<p class="muted">No tienes ninguna entrevista pendiente.</p>'; return; }
+  if(!S.ivDraft || S.ivDraft.id !== i.id) S.ivDraft = { id:i.id, a:i.questions.map(() => ({ v:'', off:false })) };
+  const D = S.ivDraft, teams = S.members || [];
+  $('#tab').innerHTML = back + `<div class="ivf">
+    <span class="ivm">The Chronicle · Entrevista</span>
+    <h1 class="t2" style="margin:4px 0 6px">Balance del ${IV_Q[i.quarter] || 'cuarto'}</h1>
+    <p class="small muted" style="margin:0 0 14px">Se publica completa en la Sala de prensa. Lo que marques como off the record no sale.</p>
+    ${i.questions.map((q, k) => `<div class="ivq"><div class="ivn">${k + 1}/${i.questions.length}${q.k ? ' · pregunta común a toda la liga' : ''}</div><p>${esc(q.q)}</p>
+      ${q.t === 'open' ? `<textarea maxlength="600" rows="3" placeholder="Tu respuesta" oninput="S.ivDraft.a[${k}].v=this.value;ivReady()">${esc(D.a[k].v)}</textarea>
+        <label class="ivoff"><input type="checkbox" ${D.a[k].off ? 'checked' : ''} onchange="S.ivDraft.a[${k}].off=this.checked"> Off the record</label>`
+      : `<div class="qho">${(q.t === 'team' ? teams.map(m => [m.id, m.team]) : q.o.map((o, x) => [String(x), o])).map(([v, t], x) =>
+          `<button class="${D.a[k].v === v ? 'sel' : ''}" onclick="ivPick(${k},'${v}',this)"><i>${'ABCDEFGHIJKLMNOP'[x]}</i><span>${esc(t)}</span></button>`).join('')}</div>`}</div>`).join('')}
+    <button class="b2 qhw" id="ivSend" onclick="ivSend()" disabled>Enviar entrevista</button>
+    <p class="small muted" style="text-align:center;margin:8px 0 0">Una vez enviada no se puede cambiar.</p></div>`;
+  ivReady();
+}
+function ivPick(k, v, el){ S.ivDraft.a[k].v = v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b === el)); ivReady(); }
+function ivReady(){ const b = $('#ivSend'); if(b) b.disabled = !S.ivDraft.a.every(x => String(x.v).trim()); }
+async function ivSend(){
+  const D = S.ivDraft, b = $('#ivSend'); b.disabled = true; b.textContent = 'Enviando…';
+  const { error } = await sb.rpc('interview_answer', { p_id:D.id, p_answers:D.a.map(x => ({ v:String(x.v).trim(), off:!!x.off })) });
+  if(error){ b.disabled = false; b.textContent = 'Enviar entrevista'; return fail(error); }
+  S.ivDraft = null; await loadIv(); toast('Entrevista enviada. Sale publicada el miércoles'); closeView();
+}
+// Sala de prensa: entrevistas publicadas (lista y portada de cada una)
+async function viewPrensa(){
+  const back = `<p style="margin-top:14px"><a href="#" onclick="${S.prensaId ? 'S.prensaId=null;viewPrensa()' : 'closeView()'};return false">← ${S.prensaId ? 'Sala de prensa' : 'Volver'}</a></p>`;
+  $('#tab').innerHTML = back + '<p class="muted">Cargando…</p>';
+  const { data, error } = await sb.from('interviews').select('id,user_id,quarter,questions,public_answers,headline,published_at').eq('league_id', S.league.id).not('published_at', 'is', null).order('quarter', { ascending:false });
+  if(S.view !== 'prensa') return; if(error) return fail(error);
+  const all = data || [];
+  if(S.prensaId){ const i = all.find(x => x.id === S.prensaId); if(i) return ivCover(i, back); S.prensaId = null; }
+  const byQ = {}; all.forEach(i => (byQ[i.quarter] = byQ[i.quarter] || []).push(i));
+  $('#tab').innerHTML = back + `<h1 class="t2" style="margin:4px 0 4px">Sala de prensa</h1><p class="small muted" style="margin:0 0 12px">Las entrevistas de The Chronicle a cada mánager, cuarto a cuarto.</p>
+    ${Object.keys(byQ).sort((a, b) => b - a).map(q => `<h2 class="t2">Balance del ${IV_Q[q]}</h2>
+      ${byQ[q].map(i => `<div class="card ivrow" onclick="S.prensaId=${i.id};viewPrensa()">${avatar(i.user_id, 40)}<div class="grow"><b>${esc(member(i.user_id).team)}</b>
+        <div class="small muted">${i.public_answers ? '«' + esc(i.headline || '') + '»' : 'Declinó hacer declaraciones'}</div></div><span class="muted">›</span></div>`).join('')}`).join('')
+      || '<p class="muted">Todavía no se ha publicado ninguna entrevista.</p>'}`;
+}
+function ivAnswerText(q, a){
+  if(!a) return '';
+  if(a.off) return null;
+  if(q.t === 'abc') return q.o[+a.v] || '';
+  if(q.t === 'team') return member(a.v).team || '';
+  return a.v;
+}
+function ivCover(i, back){
+  const m = member(i.user_id), A = i.public_answers;
+  $('#tab').innerHTML = back + `<div class="ivcover">
+    <div class="ivhero"><span class="ivm">The Chronicle · Balance del ${IV_Q[i.quarter]}</span>${avatar(i.user_id, 112)}
+      <div class="ivteam">${esc(m.team)}</div>${A && i.headline ? `<blockquote>«${esc(i.headline)}»</blockquote>` : ''}</div>
+    ${A ? i.questions.map((q, k) => { const t = ivAnswerText(q, A[k]);
+      return `<div class="ivqa"><p class="q">${esc(q.q)}</p><p class="a ${t == null ? 'off' : ''}">${t == null ? 'Off the record.' : esc(t)}</p></div>`; }).join('')
+      : '<p class="muted" style="text-align:center;margin:18px 0">Declinó hacer declaraciones.</p>'}</div>`;
+}
 async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) return;
   const prevMine = ARC.mine, prevRec = ARC.record?.score || 0;
   ov.style.display = 'flex';
@@ -3468,7 +3558,7 @@ async function beatPlay(id){
 }
 
 function renderView(){
-  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa, qh:viewQH })[S.view]();
+  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa, qh:viewQH, entrevista:viewEntrevista, prensa:viewPrensa })[S.view]();
 }
 function viewProfile(){
   const me = member(S.user.id), cur = me.avatar || '';
@@ -3945,7 +4035,7 @@ function menu2(open){ const old = $('#h2m'); if(old) old.remove(); document.remo
   const tabs = S.tabs2 || [], m = document.createElement('div'); m.id = 'h2m'; m.className = 'h2menu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menú');
   m.innerHTML = `<nav class="h2panel"><div class="top"><div class="h2league">${esc(S.league.name)}</div><button class="x" onclick="menu2(false)" aria-label="Cerrar menú">✕</button></div>
     <div class="h2nav">${tabs.map(([k, t]) => `<button class="${S.tab === k && !S.view ? 'on' : ''}" onclick="menu2(false);S.view=null;goTab('${k}');window.scrollTo(0,0)">${t}</button>`).join('')}</div>
-    <div class="h2sub"><button onclick="menu2(false);openView('hemeroteca')">The Chronicle · hemeroteca</button><button onclick="menu2(false);openView('reglas')">Reglas y puntuación</button>
+    <div class="h2sub"><button onclick="menu2(false);openView('hemeroteca')">The Chronicle · hemeroteca</button><button onclick="menu2(false);S.prensaId=null;openView('prensa')">Sala de prensa</button><button onclick="menu2(false);openView('reglas')">Reglas y puntuación</button>
       ${isComm() ? `<button onclick="menu2(false);openView('comi')">Panel del comisionado</button>` : ''}<button onclick="menu2(false);openView('perfil')">Perfil y ajustes</button></div></nav>`;
   m.onclick = e => { if(e.target === m) menu2(false); };
   document.body.appendChild(m); document.addEventListener('keydown', menu2Esc); }
@@ -3966,7 +4056,7 @@ async function renderHome(){
     sb.from('nba_transactions').select('*').order('happened_at', { ascending:false }).range(0, 79),
     sb.from('predictions').select('award').eq('league_id', lid).eq('user_id', me),
     sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null).order('created_at', { ascending:false }).range(0, 49),
-    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadChronicle(), loadCup(), loadRace(), (S.weekView = null, loadScores())
+    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadChronicle(), loadCup(), loadIv(), loadRace(), (S.weekView = null, loadScores())
   ]);
   const posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
   const draftMsg = $('#wmsg')?.value || '', wallTop = document.querySelector('.wall')?.scrollTop || 0;
@@ -3989,7 +4079,7 @@ async function renderHome(){
       ${mineP ? `<li><span>📝</span><div class="grow"><div style="white-space:normal">Tienes ${mineP} ${mineP===1?'fichaje pendiente':'fichajes pendientes'}</div><div class="small muted">Nadie más lo sabe</div></div><button class="b2 s sec" onclick="goTab('mercado')">Ver</button></li>` : ''}
       ${!Object.keys(rooms).length && !deals.length && !mineP && !tForMe.length && !(S.rum || []).length ? '<li class="muted">Sin movimientos todavía. El primero que fiche abre la veda.</li>' : ''}`;
   if(V2){ $('#tab').innerHTML = `
-    ${negWarn()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${ivCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${gameTime2()}
     ${chronicleCard()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
@@ -4004,7 +4094,7 @@ async function renderHome(){
         <div class="small">${new Date(x.happened_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${x.tags.length ? ' · ' + x.tags.map(t => `<b class="${t.tag==='tuyo'?'mine':''}">${pname(t.id)}: ${t.tag}</b>`).join(' · ') : ''}</div></div></li>`).join('') || '<li class="muted">Sin movimientos relevantes.</li>'}
     </ul></section>`; dlbPaint(); }
   else $('#tab').innerHTML = `
-    ${negWarn()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${ivCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${T.week && S.liveWeek && new Date(T.week.locks_at) - Date.now() > 864e5 ? `<div class="clock mini wait" style="margin-top:12px">
       <div class="between" style="gap:10px"><div><div class="small muted">Cierre jornada ${T.week.week_no} · ${fmtLock(T.week)}</div>
         <div class="cdl">faltan <span id="cd">${countdown(new Date(T.week.locks_at) - Date.now())}</span></div></div>
