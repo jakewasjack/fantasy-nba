@@ -273,6 +273,9 @@ html.skin2 .card{border-color:transparent}
 .tk.sel .tkc{outline:3px solid var(--accent);outline-offset:3px}
 .pista-det{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 /* ---------- Copa NBA ---------- */
+/* Tag XS del sistema: fondo acento, texto principal, radio completo */
+.tag2{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--accent-default,#F8B538);color:var(--text-primary,#303030);font:600 11px/1 var(--font-body,system-ui);letter-spacing:.2px;white-space:nowrap;flex:none}
+.cuphd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
 .cupc .t{font:400 20px/1.1 var(--font-title, inherit);text-transform:uppercase}
 .cupg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cupg.one{grid-template-columns:1fr}
 .cupm{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
@@ -1008,9 +1011,9 @@ const cupDate = t => new Date(t).toLocaleString('es-ES', { weekday:'short', day:
 async function cupCard(){
   const c = await loadCup(); if(!cupVisible(c)) return '';
   const mine = (c.picks || []).find(p => p.user_id === S.user.id);
-  const sub = c.locked ? 'Bracket cerrado · ' + (c.results.final ? 'terminada' : 'en juego') : mine ? 'Tu bracket está guardado · puedes cambiarlo hasta el cierre' : 'Aún no has rellenado tu bracket';
+  const sub = c.locked ? 'Bracket cerrado' + (c.results.final ? ' · terminada' : '') : mine ? 'Tu bracket está guardado · puedes cambiarlo hasta el cierre' : 'Aún no has rellenado tu bracket';
   return `<h2 class="t2">Copa NBA</h2><div class="card cupc" onclick="openView('copa')" style="cursor:pointer">
-    <div class="between" style="gap:10px"><div class="small muted">${sub}</div><span class="pill ${c.locked ? '' : mine ? 'ok' : 'accent'}">${c.locked ? 'Cerrado' : mine ? 'Guardado' : 'Pendiente'}</span></div>
+    <div class="between" style="gap:10px"><div class="small muted">${sub}</div>${c.locked && !c.results.final ? '<span class="tag2">En juego</span>' : `<span class="pill ${c.locked ? '' : mine ? 'ok' : 'accent'}">${c.locked ? 'Terminada' : mine ? 'Guardado' : 'Pendiente'}</span>`}</div>
     <div class="small" style="margin-top:6px">${c.locked ? 'Toca para ver los brackets de todos y la clasificación.' : 'Cierra ' + cupDate(c.locks_at) + ' · ganador ⚡ segundo capitán + 2M · perfecto +5M'}</div>
     ${c.demo ? '<div class="small" style="margin-top:6px;color:var(--bad)">Prototipo con cruces de ejemplo: solo lo ve el comisionado.</div>' : ''}</div>`;
 }
@@ -1025,7 +1028,7 @@ function cupLive(c){
   const R = c.results || {}, me = S.user.id, G = R.games || [];
   if(R.awarded && Date.now() - new Date(R.awarded) > 2 * 864e5) return '';
   const nq = (R.qf || []).filter(Boolean).length, ns = (R.sf || []).filter(Boolean).length;
-  const phase = R.final ? 'Terminada' : nq < 4 ? 'Cuartos en juego' : ns < 2 ? 'Semifinales en juego' : 'Final el 11 de diciembre';
+  const phase = R.final ? 'Terminada' : nq < 4 ? 'Cuartos' : ns < 2 ? 'Semifinales' : 'Final el 11 de diciembre';
   const rows = cupRanks(c);
   const mine = rows.find(p => p.user_id === me), last = G[G.length - 1], nm = t => NBA_NAME[t] || t;
   const pts = n => `${n} ${n === 1 ? 'punto' : 'puntos'}`, names = l => l.map(p => esc(member(p.user_id).team)).join(' y ');
@@ -1036,7 +1039,7 @@ function cupLive(c){
     : R.final ? `Terminas ${mine.rank}º con ${mine.score} de 11${tied.length ? ', empatado con ' + names(tied) : ''}.`
     : `Vas ${mine.rank}º con ${pts(mine.score)}${tied.length ? ', empatado con ' + names(tied) : ''}${ahead}.`;
   return `<div class="card cuph" onclick="openView('copa')" style="cursor:pointer">
-    <h2 class="t2" style="margin:0 0 8px">Copa NBA</h2>
+    <div class="cuphd"><h2 class="t2" style="margin:0">Copa NBA</h2>${R.final ? '' : '<span class="tag2">En juego</span>'}</div>
     <div class="small muted">${phase}${last ? ` · último: ${nm(last.w)} ${last.ws}-${last.ls} ${nm(last.l)}` : ''}</div>
     <div class="small" style="margin-top:8px;font-weight:600">${you}</div>
     <div class="row" style="margin-top:12px"><button class="b2 s sec" style="flex:none" onclick="event.stopPropagation();openView('copa')">Ver cuadros</button></div></div>`;
