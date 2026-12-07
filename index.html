@@ -499,6 +499,8 @@ html .qho button.ko{background:var(--bad)!important;border-color:var(--bad)!impo
 .tag2.live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--status-alert,#D64545);flex:none;animation:livePulse 1.6s ease-in-out infinite}
 @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.tag2.live::before{animation:none}}
+/* Terminado: gris neutro, sin peso */
+.tag2.done{background:rgba(48,48,48,.08)!important;color:var(--greyscale-black80,#595959)!important}
 .gt2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .gt2 .col{display:flex;flex-direction:column;gap:12px;min-width:0;align-items:flex-start}
 .gt2 .rows{display:flex;flex-direction:column;gap:10px;width:100%}
@@ -4046,7 +4048,7 @@ function menu2Esc(e){ if(e.key === 'Escape') menu2(false); }
 function gameTime2(){ const me = S.user.id;
   const rk = (i, n) => i === 0 ? 'r1' : i === n - 1 ? 'rl' : 'rm';
   const ws = S.liveWeek ? (S.ws || []).slice().sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)) : [], closed = ws.some(x => x.detail?.closed), lt = S.lt || [];
-  const jCol = ws.length ? `<div class="col"><span class="tag2${closed ? '' : ' live'}">J${S.wsWeek}: ${closed ? 'Final' : 'En juego'}</span><div class="rows">${ws.map((x, i) => `<button class="fr2 ${rk(i, ws.length)}" onclick="openJornada('box','${x.user_id}')"><span class="n">#${x.rank ?? i + 1} ${esc(x.team_name)}</span><span class="m"><b>${x.total == null ? 'oculto' : fmtP(x.total)}</b><span>${x.rank && x.league_pts != null ? '+' + x.league_pts + 'p' : ''}</span></span></button>`).join('')}</div></div>` : '';
+  const jCol = ws.length ? `<div class="col"><span class="tag2 ${closed ? 'done' : 'live'}">J${S.wsWeek}: ${closed ? 'Final' : 'En juego'}</span><div class="rows">${ws.map((x, i) => `<button class="fr2 ${rk(i, ws.length)}" onclick="openJornada('box','${x.user_id}')"><span class="n">#${x.rank ?? i + 1} ${esc(x.team_name)}</span><span class="m"><b>${x.total == null ? 'oculto' : fmtP(x.total)}</b><span>${x.rank && x.league_pts != null ? '+' + x.league_pts + 'p' : ''}</span></span></button>`).join('')}</div></div>` : '';
   const gCol = `<div class="col"><span class="tag2 gen">General</span><div class="rows">${lt.map((r, i) => `<div class="fr2 ${rk(i, lt.length)}"><span class="n">#${i + 1} ${esc(r.team_name)}</span><span class="m"><b>${r.league_pts}p</b><span>${fmtP(r.fantasy_total)}</span></span></div>`).join('') || '<span class="small muted">Empieza con la jornada 1</span>'}</div></div>`;
   return `<h2 class="t2">Game Time!</h2><div class="gt2">${jCol || ''}${gCol}</div>
     ${ws.length > 1 ? `<div class="brow"><button class="b2" onclick="openJornada('box')">Box score</button><button class="b2 sec" onclick="openJornada('h2h')">Cara a cara</button></div>` : ''}
