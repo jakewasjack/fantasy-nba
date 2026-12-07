@@ -494,6 +494,11 @@ html .qho button.ko{background:var(--bad)!important;border-color:var(--bad)!impo
 .t2{font:400 20px/1 var(--font-title);color:var(--greyscale-black100);margin:32px 0 16px;text-transform:uppercase;letter-spacing:0}
 .tag2{display:inline-flex;padding:4px 12px;font:700 12px/1.3 var(--font-body);background:var(--accent-default);color:var(--greyscale-black100)}
 .tag2.gen{background:var(--accent-on);color:var(--text-inverse)}
+/* En juego: piloto rojo de directo, fondo tenue para no competir con los CTA */
+.tag2.live{background:rgba(214,69,69,.14)!important;color:#A82E2E!important;gap:6px;align-items:center}
+.tag2.live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--status-alert,#D64545);flex:none;animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.tag2.live::before{animation:none}}
 .gt2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .gt2 .col{display:flex;flex-direction:column;gap:12px;min-width:0;align-items:flex-start}
 .gt2 .rows{display:flex;flex-direction:column;gap:10px;width:100%}
@@ -1028,7 +1033,7 @@ async function cupCard(){
   const mine = (c.picks || []).find(p => p.user_id === S.user.id);
   const sub = c.locked ? 'Bracket cerrado' + (c.results.final ? ' · terminada' : '') : mine ? 'Tu bracket está guardado · puedes cambiarlo hasta el cierre' : 'Aún no has rellenado tu bracket';
   return `<h2 class="t2">Copa NBA</h2><div class="card cupc" onclick="openView('copa')" style="cursor:pointer">
-    <div class="between" style="gap:10px"><div class="small muted">${sub}</div>${c.locked && !c.results.final ? '<span class="tag2">En juego</span>' : `<span class="pill ${c.locked ? '' : mine ? 'ok' : 'accent'}">${c.locked ? 'Terminada' : mine ? 'Guardado' : 'Pendiente'}</span>`}</div>
+    <div class="between" style="gap:10px"><div class="small muted">${sub}</div>${c.locked && !c.results.final ? '<span class="tag2 live">En juego</span>' : `<span class="pill ${c.locked ? '' : mine ? 'ok' : 'accent'}">${c.locked ? 'Terminada' : mine ? 'Guardado' : 'Pendiente'}</span>`}</div>
     <div class="small" style="margin-top:6px">${c.locked ? 'Toca para ver los brackets de todos y la clasificación.' : 'Cierra ' + cupDate(c.locks_at) + ' · ganador ⚡ segundo capitán + 2M · perfecto +5M'}</div>
     ${c.demo ? '<div class="small" style="margin-top:6px;color:var(--bad)">Prototipo con cruces de ejemplo: solo lo ve el comisionado.</div>' : ''}</div>`;
 }
@@ -1054,7 +1059,7 @@ function cupLive(c){
     : R.final ? `Terminas ${mine.rank}º con ${mine.score} de 11${tied.length ? ', empatado con ' + names(tied) : ''}.`
     : `Vas ${mine.rank}º con ${pts(mine.score)}${tied.length ? ', empatado con ' + names(tied) : ''}${ahead}.`;
   return `<div class="card cuph" onclick="openView('copa')" style="cursor:pointer">
-    <div class="cuphd"><h2 class="t2" style="margin:0">Copa NBA</h2>${R.final ? '' : '<span class="tag2">En juego</span>'}</div>
+    <div class="cuphd"><h2 class="t2" style="margin:0">Copa NBA</h2>${R.final ? '' : '<span class="tag2 live">En juego</span>'}</div>
     <div class="small muted">${phase}${last ? ` · último: ${nm(last.w)} ${last.ws}-${last.ls} ${nm(last.l)}` : ''}</div>
     <div class="small" style="margin-top:8px;font-weight:600">${you}</div>
     <div class="row" style="margin-top:12px"><button class="b2 s sec" style="flex:none" onclick="event.stopPropagation();openView('copa')">Ver cuadros</button></div></div>`;
@@ -4041,7 +4046,7 @@ function menu2Esc(e){ if(e.key === 'Escape') menu2(false); }
 function gameTime2(){ const me = S.user.id;
   const rk = (i, n) => i === 0 ? 'r1' : i === n - 1 ? 'rl' : 'rm';
   const ws = S.liveWeek ? (S.ws || []).slice().sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)) : [], closed = ws.some(x => x.detail?.closed), lt = S.lt || [];
-  const jCol = ws.length ? `<div class="col"><span class="tag2">J${S.wsWeek}: ${closed ? 'Final' : 'En juego'}</span><div class="rows">${ws.map((x, i) => `<button class="fr2 ${rk(i, ws.length)}" onclick="openJornada('box','${x.user_id}')"><span class="n">#${x.rank ?? i + 1} ${esc(x.team_name)}</span><span class="m"><b>${x.total == null ? 'oculto' : fmtP(x.total)}</b><span>${x.rank && x.league_pts != null ? '+' + x.league_pts + 'p' : ''}</span></span></button>`).join('')}</div></div>` : '';
+  const jCol = ws.length ? `<div class="col"><span class="tag2${closed ? '' : ' live'}">J${S.wsWeek}: ${closed ? 'Final' : 'En juego'}</span><div class="rows">${ws.map((x, i) => `<button class="fr2 ${rk(i, ws.length)}" onclick="openJornada('box','${x.user_id}')"><span class="n">#${x.rank ?? i + 1} ${esc(x.team_name)}</span><span class="m"><b>${x.total == null ? 'oculto' : fmtP(x.total)}</b><span>${x.rank && x.league_pts != null ? '+' + x.league_pts + 'p' : ''}</span></span></button>`).join('')}</div></div>` : '';
   const gCol = `<div class="col"><span class="tag2 gen">General</span><div class="rows">${lt.map((r, i) => `<div class="fr2 ${rk(i, lt.length)}"><span class="n">#${i + 1} ${esc(r.team_name)}</span><span class="m"><b>${r.league_pts}p</b><span>${fmtP(r.fantasy_total)}</span></span></div>`).join('') || '<span class="small muted">Empieza con la jornada 1</span>'}</div></div>`;
   return `<h2 class="t2">Game Time!</h2><div class="gt2">${jCol || ''}${gCol}</div>
     ${ws.length > 1 ? `<div class="brow"><button class="b2" onclick="openJornada('box')">Box score</button><button class="b2 sec" onclick="openJornada('h2h')">Cara a cara</button></div>` : ''}
