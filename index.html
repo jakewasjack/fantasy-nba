@@ -4082,6 +4082,8 @@ function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T
   if(!w || S.league.draft_status !== 'cerrado'){ el.innerHTML = ''; return; }
   const ms = new Date(w.locks_at) - Date.now(), saved = !!T.lineup || !!T.prevLineup;
   const neg = T.bal < 0, st = !saved || neg ? 'missing' : ms < 864e5 ? 'ready' : 'calm';
+  // Sin tareas pendientes, el banner solo aparece en las 72 h previas al cierre
+  if(st === 'calm' && ms > 72 * 36e5){ el.innerHTML = ''; clearInterval(S.dlbT); S.dlbT = setInterval(() => { if(!$('#dlb')){ clearInterval(S.dlbT); return; } if(new Date(w.locks_at) - Date.now() <= 72 * 36e5) dlbPaint(); }, 60000); return; }
   const cd = ms <= 0 ? 'cerrada' : st === 'calm' ? (Math.floor(ms / 864e5) + 'd ' + String(Math.floor(ms % 864e5 / 36e5)).padStart(2, '0') + 'h') : countdown(ms);
   const lbl = neg ? `J${w.week_no} · Saldo ${T.bal}M` : st === 'missing' ? `J${w.week_no} · Sin alineación` : st === 'ready' ? `J${w.week_no} · Cierre de alineaciones` : `J${w.week_no} · Cierre ${fmtLock(w)}`;
   el.innerHTML = `<div class="dlb ${st}" role="button" tabindex="0" onclick="goTab('${neg ? 'mercado' : 'equipo'}')"><div class="row2"><span class="l">${lbl}</span><span class="c" id="dlbC">${cd}</span><span class="a">${neg ? 'Cuadrar' : st === 'missing' ? 'Alinear' : 'Revisar'}</span></div></div>`;
