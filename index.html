@@ -1329,7 +1329,7 @@ async function viewPlayer(){
   $('#tab').innerHTML = back + `
     <div style="display:flex;gap:12px;align-items:center;margin:6px 0 4px">
       <span class="tkc" style="--tc:${col[0]};--tr:${col[1]};flex:0 0 auto;width:52px;height:52px;font-size:24px">${esc(p.num ?? '')}</span>
-      <div><h1 style="margin:0">${esc(p.name || '')}${injIcon(id)}</h1><div class="small muted">${p.team || ''}${p.num ? ' · #' + esc(p.num) : ''} · ${posBadge(posOf(id), true)} · ${role}</div></div></div>
+      <div><h1 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(p.name || '')}${posBadge(posOf(id), true)}${injIcon(id)}</h1><div class="small muted">${p.team || ''}${p.num ? ' · #' + esc(p.num) : ''} · ${role}</div></div></div>
     ${injLine(id)}
     <div class="stats" style="margin:12px 0 4px">
       <div class="stat"><b>${fmtP(pts)}</b><span>suma al equipo</span></div>
