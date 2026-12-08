@@ -2232,6 +2232,7 @@ function tradesMine(){
 }
 (() => { const st = document.createElement('style'); st.textContent = `
   .list li.trc{display:block;padding:14px 0}
+  .trav{display:inline-flex;align-items:center;flex:none}.trav>*+*{margin-left:-5px}.trav>*{box-shadow:0 0 0 2px var(--bg,#f3f3f3);border-radius:50%}
   .trc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .trc-h .name{display:flex;align-items:center;gap:8px;min-width:0}
   .trc-h .name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2284,7 +2285,7 @@ async function drawTrade(keep){
   $('#tab').innerHTML = `
     <div style="position:sticky;top:46px;z-index:4;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)">
       <div class="between"><a href="#" onclick="closeTrade();return false" class="small">← Mercado</a>${cur ? `<span class="pill ${cur.status==='accepted'?'ok':cur.status==='open'?'accent':''}">${cur.status==='open' && cur.to_user===me ? 'Te toca responder' : TR_ST[cur.status]}</span>` : ''}</div>
-      <div class="name" style="font-size:18px;margin-top:4px;display:flex;align-items:center;gap:8px">🔁 Traspaso con ${avatar(other, 24)} ${esc(member(other).team)}</div>
+      <div class="name" style="font-size:18px;margin-top:4px;display:flex;align-items:center;gap:8px">🔁 <span class="trav">${avatar(me, 24)}${avatar(other, 24)}</span> <span>Traspaso con ${esc(member(other).team)}</span></div>
       <div class="small ${cur && cur.status !== 'open' ? '' : 'muted'}" style="white-space:normal">${!cur ? 'Sin acuerdo, la oferta caduca sin sanción' : cur.status === 'open' ? trDeadline(cur) + ' · sin acuerdo, caduca sin sanción' : cur.status === 'accepted' ? 'Acordado: entra en la jornada ' + cur.week_no : '<b>' + trWhy(cur) + '</b>'}</div>
     </div>
     <div id="tlist">${items.map(it => it.m
