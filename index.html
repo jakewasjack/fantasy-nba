@@ -2173,14 +2173,26 @@ function tradesMine(){
   const all = Object.values(last).filter(x => x.from_user === me || x.to_user === me);
   const mine = all.filter(x => ['open','accepted'].includes(x.status)), past = all.filter(x => ['expired','rejected','cancelled'].includes(x.status)).reverse();
   if(!mine.length && !past.length) return '';
-  const pastRow = x => { const other = x.from_user === me ? x.to_user : x.from_user;
-    return `<li><div class="grow"><div class="name" style="white-space:normal">Con ${esc(member(other).team)}</div><div class="small muted">${tradeTerms(x)}</div><div class="small" style="white-space:normal">${trWhy(x)}</div></div><button class="sm ghost" onclick="openTrade('${x.thread}')">Ver</button></li>`; };
-  return `<h2>Mis traspasos</h2>${mine.length ? `<ul class="list card" style="padding:0 14px">${mine.map(x => { const other = x.from_user === me ? x.to_user : x.from_user;
-    const st = x.status === 'open' ? (x.to_user === me ? 'Te toca responder' : 'Esperando respuesta') : TR_ST[x.status];
-    return `<li><div class="grow"><div class="name" style="white-space:normal">Con ${esc(member(other).team)}</div><div class="small muted">${tradeTerms(x)}</div>${x.status === 'open' ? `<div class="small muted" style="white-space:normal">${trDeadline(x, true)}</div>` : ''}</div>
-      <span class="pill ${x.status==='accepted'?'ok':x.status==='open'&&x.to_user===me?'accent':''}">${st}</span><button class="sm ${x.status==='open'&&x.to_user===me?'':'ghost'}" onclick="openTrade('${x.thread}')">Ver</button></li>`; }).join('')}</ul>` : ''}
+  // Tarjeta de traspaso: cabecera (equipo + estado), condiciones a lo ancho, plazo o motivo, y el botón abajo
+  const trRow = (x, pill, line, primary) => { const other = x.from_user === me ? x.to_user : x.from_user;
+    return `<li class="trc"><div class="trc-h"><div class="name">${avatar(other, 22)} <span>Con ${esc(member(other).team)}</span></div>${pill}</div>
+      <div class="small muted trc-t">${tradeTerms(x)}</div>${line ? `<div class="small trc-l">${line}</div>` : ''}
+      <button class="sm ${primary ? '' : 'ghost'} trc-b" onclick="openTrade('${x.thread}')">${primary ? 'Responder' : 'Ver'}</button></li>`; };
+  const pastRow = x => trRow(x, `<span class="tag2 done">${TR_ST[x.status] || x.status}</span>`, x.status === 'expired' ? trWhy(x) : '', false);
+  return `<h2>Mis traspasos</h2>${mine.length ? `<ul class="list card" style="padding:0 14px">${mine.map(x => { const ask = x.status === 'open' && x.to_user === me;
+    const st = x.status === 'open' ? (ask ? 'Te toca' : 'Esperando') : TR_ST[x.status];
+    return trRow(x, `<span class="tag2 ${ask ? 'live' : 'done'}">${st}</span>`, x.status === 'open' ? trDeadline(x, true) : x.status === 'accepted' ? 'Entra en la jornada ' + x.week_no : '', ask); }).join('')}</ul>` : ''}
   ${past.length ? `<details class="card" style="padding:10px 14px;margin-top:8px"><summary class="small" style="cursor:pointer">Ofertas pasadas (${past.length}) · últimos 7 días</summary><ul class="list" style="margin-top:6px">${past.map(pastRow).join('')}</ul></details>` : ''}`;
 }
+(() => { const st = document.createElement('style'); st.textContent = `
+  .list li.trc{display:block;padding:14px 0}
+  .trc-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .trc-h .name{display:flex;align-items:center;gap:8px;min-width:0}
+  .trc-h .name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trc-h .tag2{flex:0 0 auto}
+  .trc-t{margin-top:6px;white-space:normal}
+  .trc-l{margin-top:4px;white-space:normal}
+  .trc-b{width:100%;margin-top:12px}`; document.head.appendChild(st); })();
 const WARN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6c.4 0 .8.2 1 .6l6 10.6c.4.8-.1 1.7-1 1.7H2c-.9 0-1.4-.9-1-1.7l6-10.6c.2-.4.6-.6 1-.6z" fill="#fff" stroke="#f2a33a" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 5.6v4" stroke="#f2a33a" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="12" r=".95" fill="#f2a33a"/></svg>';
 function mkRow(p, price, notes, btn, warn){ const T = S.td, g = T.games[p.team];
   const fg = (S.form[p.id] || []).slice(-5), pl = fg.filter(x => x.fp != null).map(x => x.fp), avg = pl.length ? Math.round(pl.reduce((a,b)=>a+b,0)/pl.length) : null;
