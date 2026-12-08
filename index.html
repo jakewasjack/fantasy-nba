@@ -1329,10 +1329,10 @@ async function viewPlayer(){
       ${po.kind === 'traspaso' ? `<button class="sm ghost" style="width:100%;margin-top:10px" onclick="closeView();openTrade('${po.thread}')">Ver traspaso</button>`
         : `<button class="sm ghost" style="width:100%;margin-top:10px" onclick="pjCancel('${po.rid}')">${S.cancelArm === po.rid ? 'Confirmar: se queda' : po.kind === 'despido' ? 'Readmitir' : 'Anular fichaje'}</button>`}</div>` : '';
   $('#tab').innerHTML = back + `
-    <div style="display:flex;gap:12px;align-items:center;margin:6px 0 4px">
+    <div style="display:flex;gap:12px;align-items:center;margin:20px 0 20px">
       <span class="tkc" style="--tc:${col[0]};--tr:${col[1]};flex:0 0 auto;width:46px;height:46px;font-size:20px">${esc(p.num ?? '')}</span>
       <div><h1 class="pjh" style="margin:0">${esc(p.name || '')}${posBadge(posOf(id), true)}${S.inj[id] ? `<button class="mki pjinj" onclick="toast(this.dataset.t)" data-t="${esc(injText(S.inj[id]))}" aria-label="${esc(injText(S.inj[id]))}">${injIcon(id)}</button>` : ''}</h1><div class="small muted">${p.team || ''}${p.num ? ' · #' + esc(p.num) : ''} · ${role}</div></div></div>
-    <div class="stats" style="margin:12px 0 4px">
+    <div class="stats" style="margin:0 0 4px">
       <div class="stat"><b>${fmtP(pts)}</b><span>suma al equipo</span></div>
       <div class="stat"><b>${games ? fmtP(avg) : '–'}</b><span>media de la jornada</span></div>
       <div class="stat"><b>${games}${tot ? '/' + tot : ''}</b><span>partidos jugados</span></div></div>
