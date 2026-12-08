@@ -1319,6 +1319,7 @@ async function loadTD(force){
   const week = w.data && w.data.week_no ? w.data : null;
   const none = Promise.resolve({ data: [] });
   const intel = loadIntel();
+  if(!S.sw){ const { data } = await sb.from('season_weeks').select('week_no,starts_on,ends_on,locks_at').eq('season', SEASON).gt('week_no', 0).order('week_no'); S.sw = data || []; }
   const [ro, rq, rs, lm, lu, wg, pv, plu, tr, bo] = await Promise.all([
     sb.from('rosters').select('player_id,user_id,price_paid_m').eq('league_id', lid),
     week ? sb.from('transfer_requests').select('*').eq('league_id', lid).eq('week_no', week.week_no).order('created_at') : none,
@@ -1328,7 +1329,7 @@ async function loadTD(force){
     week ? sb.rpc('week_games', { p_season: SEASON, p_week: week.week_no }) : none,
     sb.from('preference_vouchers').select('*').eq('league_id', lid),
     week ? sb.from('lineups').select('*').eq('league_id', lid).eq('user_id', me).lt('week_no', week.week_no).order('week_no', { ascending:false }).limit(1) : Promise.resolve({ data: [] }),
-    week ? sb.from('trades').select('*').eq('league_id', lid).eq('week_no', week.week_no).order('created_at') : none,
+    week ? sb.from('trades').select('*').eq('league_id', lid).or(`week_no.gte.${week.week_no},resolved_at.gte.${new Date(Date.now() - 7*864e5).toISOString()}`).order('created_at') : none,
     sb.from('insignias').select('*').eq('league_id', lid).eq('user_id', me).in('kind', ['rookie2','captain2','bench50']).order('created_at')
   ]);
   if(ro.error){ fail(ro.error); return null; }
@@ -1341,7 +1342,7 @@ async function loadTD(force){
   const outs = new Set(mineLive.map(t => t.player_out).filter(x => x != null)), ins = mineLive.map(t => t.player_in).filter(x => x != null);
   const roster = Object.keys(paid).map(Number);
   const allPaid = {}; ro.data.forEach(r => allPaid[r.player_id] = r.price_paid_m);
-  const trades = tr.data || [], tAcc = trades.filter(x => x.status === 'accepted');
+  const trades = tr.data || [], tAcc = trades.filter(x => x.status === 'accepted' && x.week_no === week.week_no);
   const myAcc = tAcc.filter(x => x.from_user === me || x.to_user === me);
   const tOut = new Set(myAcc.map(x => x.from_user === me ? x.give_player : x.get_player)), tIn = myAcc.map(x => x.from_user === me ? x.get_player : x.give_player);
   const tradeLock = new Set(tAcc.flatMap(x => [x.give_player, x.get_player]));
@@ -2157,15 +2158,28 @@ async function bdToggleTr(tr){
 const TR_ST = { open:'Esperando respuesta', accepted:'Acordado', rejected:'Rechazada', countered:'Contraofertada', cancelled:'Retirada', expired:'Caducada', executed:'Hecho' };
 function tradeTerms(x){ const tm = u => esc(member(u).team);
   return `${tm(x.from_user)} da <b>${pname(x.give_player)}</b> y recibe <b>${pname(x.get_player)}</b>${x.amount_m ? ` · <b>${x.amount_m}M</b> que pone ${tm(x.payer)}` : ''}`; }
+// Plazo de una oferta: vale hasta el cierre de su jornada; con menos de 24 h, cuenta atrás
+const wkOf = n => (S.sw || []).find(w => w.week_no === n);
+function trLeft(ms){ const m = Math.max(1, Math.floor(ms / 6e4)); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+function trDeadline(x, short){ const w = wkOf(x.week_no); if(!w) return ''; const ms = new Date(w.locks_at) - Date.now();
+  return `${short ? 'Caduca' : 'Válida hasta el cierre de la J' + x.week_no + ':'} ${fmtLock(w)}${ms > 0 && ms < 864e5 ? ` · <b style="color:var(--bad)">quedan ${trLeft(ms)}</b>` : ''}`; }
+function trWhy(x){
+  if(x.status === 'expired'){ if((x.reason || 'cierre') === 'cierre'){ const w = wkOf(x.week_no); return `Caducó con el cierre de la J${x.week_no}${w ? ' (' + fmtLock(w) + ')' : ''}`; }
+    if(String(x.reason).startsWith('traspaso:')) return `Ya no disponible: ${pname(+x.reason.split(':')[1])} ha sido traspasado`; return 'Caducada'; }
+  return TR_ST[x.status] || x.status; }
 function tradesMine(){
   const T = S.td, me = S.user.id; if(!T.trades) return '';
   const last = {}; T.trades.forEach(x => last[x.thread] = x);
-  const mine = Object.values(last).filter(x => (x.from_user === me || x.to_user === me) && ['open','accepted','rejected'].includes(x.status));
-  if(!mine.length) return '';
-  return `<h2>Mis traspasos</h2><ul class="list card" style="padding:0 14px">${mine.map(x => { const other = x.from_user === me ? x.to_user : x.from_user;
+  const all = Object.values(last).filter(x => x.from_user === me || x.to_user === me);
+  const mine = all.filter(x => ['open','accepted'].includes(x.status)), past = all.filter(x => ['expired','rejected','cancelled'].includes(x.status)).reverse();
+  if(!mine.length && !past.length) return '';
+  const pastRow = x => { const other = x.from_user === me ? x.to_user : x.from_user;
+    return `<li><div class="grow"><div class="name" style="white-space:normal">Con ${esc(member(other).team)}</div><div class="small muted">${tradeTerms(x)}</div><div class="small" style="white-space:normal">${trWhy(x)}</div></div><button class="sm ghost" onclick="openTrade('${x.thread}')">Ver</button></li>`; };
+  return `<h2>Mis traspasos</h2>${mine.length ? `<ul class="list card" style="padding:0 14px">${mine.map(x => { const other = x.from_user === me ? x.to_user : x.from_user;
     const st = x.status === 'open' ? (x.to_user === me ? 'Te toca responder' : 'Esperando respuesta') : TR_ST[x.status];
-    return `<li><div class="grow"><div class="name" style="white-space:normal">Con ${esc(member(other).team)}</div><div class="small muted">${tradeTerms(x)}</div></div>
-      <span class="pill ${x.status==='accepted'?'ok':x.status==='open'&&x.to_user===me?'accent':''}">${st}</span><button class="sm ${x.status==='open'&&x.to_user===me?'':'ghost'}" onclick="openTrade('${x.thread}')">Ver</button></li>`; }).join('')}</ul>`;
+    return `<li><div class="grow"><div class="name" style="white-space:normal">Con ${esc(member(other).team)}</div><div class="small muted">${tradeTerms(x)}</div>${x.status === 'open' ? `<div class="small muted" style="white-space:normal">${trDeadline(x, true)}</div>` : ''}</div>
+      <span class="pill ${x.status==='accepted'?'ok':x.status==='open'&&x.to_user===me?'accent':''}">${st}</span><button class="sm ${x.status==='open'&&x.to_user===me?'':'ghost'}" onclick="openTrade('${x.thread}')">Ver</button></li>`; }).join('')}</ul>` : ''}
+  ${past.length ? `<details class="card" style="padding:10px 14px;margin-top:8px"><summary class="small" style="cursor:pointer">Ofertas pasadas (${past.length}) · últimos 7 días</summary><ul class="list" style="margin-top:6px">${past.map(pastRow).join('')}</ul></details>` : ''}`;
 }
 const WARN_SVG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6c.4 0 .8.2 1 .6l6 10.6c.4.8-.1 1.7-1 1.7H2c-.9 0-1.4-.9-1-1.7l6-10.6c.2-.4.6-.6 1-.6z" fill="#fff" stroke="#f2a33a" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 5.6v4" stroke="#f2a33a" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="12" r=".95" fill="#f2a33a"/></svg>';
 function mkRow(p, price, notes, btn, warn){ const T = S.td, g = T.games[p.team];
@@ -2198,7 +2212,7 @@ async function drawTrade(keep){
     sb.from('trades').select('*').eq('thread', th).order('created_at'),
     sb.from('trade_messages').select('*').eq('thread', th).order('created_at')]) : [{ data:[] }, { data:[] }];
   if(S.tab !== 'mercado' || !S.trade || S.trade.thread !== th) return;
-  const offers = tr.data || [], msgs = ms.data || [], cur = offers[offers.length-1];
+  const offers = tr.data || [], msgs = ms.data || [], cur = offers[offers.length-1]; S.trade.offers = offers;
   const other = cur ? (cur.from_user === me ? cur.to_user : cur.from_user) : S.trade.to;
   const involved = !cur || cur.from_user === me || cur.to_user === me;
   const F = S.tf;
@@ -2213,13 +2227,14 @@ async function drawTrade(keep){
     <div style="position:sticky;top:46px;z-index:4;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)">
       <div class="between"><a href="#" onclick="closeTrade();return false" class="small">← Mercado</a>${cur ? `<span class="pill ${cur.status==='accepted'?'ok':cur.status==='open'?'accent':''}">${cur.status==='open' && cur.to_user===me ? 'Te toca responder' : TR_ST[cur.status]}</span>` : ''}</div>
       <div class="name" style="font-size:18px;margin-top:4px;display:flex;align-items:center;gap:8px">🔁 Traspaso con ${avatar(other, 24)} ${esc(member(other).team)}</div>
-      <div class="small muted">Cierra ${fmtLock(T.week)} · sin acuerdo, la oferta caduca sin sanción</div>
+      <div class="small ${cur && cur.status !== 'open' ? '' : 'muted'}" style="white-space:normal">${!cur ? 'Sin acuerdo, la oferta caduca sin sanción' : cur.status === 'open' ? trDeadline(cur) + ' · sin acuerdo, caduca sin sanción' : cur.status === 'accepted' ? 'Acordado: entra en la jornada ' + cur.week_no : '<b>' + trWhy(cur) + '</b>'}</div>
     </div>
     <div id="tlist">${items.map(it => it.m
       ? `<div class="card" style="margin:6px 0;padding:10px 12px"><div class="small muted">${esc(member(it.m.user_id).team)} · ${when(it.t)}</div><div>${esc(it.m.body)}</div></div>`
       : `<div class="card" style="margin:6px 0;padding:10px 12px;border-color:${it.o.status==='open'||it.o.status==='accepted'?'var(--accent)':'var(--line)'}">
           <div class="between"><span class="small" style="color:var(--accent)"><b>${it.o === offers[0] ? 'Oferta' : 'Contraoferta'} de ${esc(member(it.o.from_user).team)}</b> · ${when(it.t)}</span><span class="pill ${it.o.status==='accepted'?'ok':''}">${TR_ST[it.o.status]}</span></div>
           <div style="margin-top:4px">${tradeTerms(it.o)}</div>
+          ${it.o.status === 'expired' ? `<div class="small" style="color:var(--bad)">${trWhy(it.o)}</div>` : ''}
           <div class="small muted">Precios: ${pname(it.o.give_player)} ${T.allPaid[it.o.give_player] ?? '?'}M · ${pname(it.o.get_player)} ${T.allPaid[it.o.get_player] ?? '?'}M</div>
           ${it.o.status==='open' && it.o.to_user===me && !F ? `<div class="row" style="margin-top:8px"><button class="sm" onclick="tradeRespond('${it.o.id}',true)">${S.accArm===it.o.id?'Confirmar':'Aceptar'}</button><button class="sm ghost" onclick="tradeRespond('${it.o.id}',false)">${S.rejArm===it.o.id?'Confirmar':'Rechazar'}</button><button class="sm ghost" onclick="tradeCounter()">Contraoferta</button></div>` : ''}
           ${it.o.status==='open' && it.o.from_user===me ? `<div class="row" style="margin-top:8px"><button class="sm ghost" onclick="tradeCancel('${it.o.id}')">Retirar oferta</button></div>` : ''}
@@ -2235,10 +2250,13 @@ async function drawTrade(keep){
           <label class="small muted">Dinero para equilibrar</label>
           <select id="tmoney">${[0,1,2,3,-1,-2,-3].map(v => `<option value="${v}" ${mv===v?'selected':''}>${v===0?'Sin dinero':v>0?'Pongo '+v+'M':'Pido '+(-v)+'M'}</option>`).join('')}</select>
           ${preview != null ? `<p class="small ${preview<0?'':'muted'}" style="margin:0 0 8px;${preview<0?'color:var(--bad)':''}">Tu saldo quedaría en ${preview}M${preview<0?': no te llega':''}.</p>` : ''}
-          <div class="row"><button class="sm" onclick="tradeSend()" ${F.give && F.get ? '' : 'disabled'}>Enviar ${cur ? 'contraoferta' : 'oferta'}</button><button class="sm ghost" onclick="${cur ? 'S.tf=null;drawTrade(true)' : 'closeTrade()'}">Cancelar</button></div>
+          ${(() => { const ms = new Date(T.week.locks_at) - Date.now(), nx = wkOf(T.week.week_no + 1), ok = F.give && F.get ? '' : 'disabled', cancel = `<button class="sm ghost" onclick="${cur ? 'S.tf=null;drawTrade(true)' : 'closeTrade()'}">Cancelar</button>`;
+            if(ms >= 12 * 36e5 || !nx) return `<div class="row"><button class="sm" onclick="tradeSend()" ${ok}>Enviar ${cur ? 'contraoferta' : 'oferta'}</button>${cancel}</div>`;
+            return `<p class="small" style="margin:0 0 8px;white-space:normal"><b>Ojo:</b> si la envías para esta jornada, caduca el ${fmtLock(T.week)} si no la responde antes (quedan ${trLeft(ms)}). Para la J${nx.week_no}, vale hasta el ${fmtLock(nx)}.</p>
+              <div class="row"><button class="sm" onclick="tradeSend(false)" ${ok}>Enviar para la J${T.week.week_no}</button><button class="sm" onclick="tradeSend(true)" ${ok}>Enviar para la J${nx.week_no}</button></div><div class="row" style="margin-top:6px">${cancel}</div>`; })()}
         </div>` : th ? `
       <form id="tform" class="row"><input id="tmsg" maxlength="500" placeholder="Escribe un mensaje" value="${esc(draft)}" style="margin:0"><button class="sm" style="flex:0 0 auto">Enviar</button></form>
-      ${cur && cur.status !== 'open' && cur.status !== 'accepted' ? `<button class="sm" style="width:100%;margin-top:8px" onclick="tradeCounter(true)">Nueva oferta</button>` : ''}` : ''}
+      ${cur && cur.status !== 'open' && cur.status !== 'accepted' && cur.status !== 'executed' ? `<button class="sm" style="width:100%;margin-top:8px" onclick="tradeCounter(true)">Nueva oferta para la J${T.week.week_no}</button>` : ''}` : ''}
       </div>` : ''}`;
   const g = $('#tgive'); if(g){ g.onchange = e => { S.tf.give = +e.target.value || null; drawTrade(true); };
     $('#tget').onchange = e => { S.tf.get = +e.target.value; drawTrade(true); };
@@ -2254,7 +2272,7 @@ async function drawTrade(keep){
 }
 function tradeCounter(fresh){ const me = S.user.id, T = S.td;
   S.trade.counterOf = null;
-  const last = T.trades.filter(x => x.thread === S.trade.thread).pop();
+  const last = (S.trade.offers || T.trades.filter(x => x.thread === S.trade.thread)).slice(-1)[0];
   if(!last) return;
   // en una contraoferta los papeles se invierten: das lo que te pedían y pides lo que te ofrecían
   const iAmTo = last.to_user === me;
@@ -2263,13 +2281,13 @@ function tradeCounter(fresh){ const me = S.user.id, T = S.td;
   if(!fresh && last.status === 'open' && iAmTo) S.trade.counterOf = last.id;
   drawTrade(true);
 }
-async function tradeSend(){ const F = S.tf, T = S.td;
+async function tradeSend(next){ const F = S.tf, T = S.td;
   const counter = S.trade.counterOf || null;
-  const { data, error } = await sb.rpc('propose_trade', { p_league:S.league.id, p_give:F.give, p_get:F.get, p_amount:Math.abs(F.money), p_i_pay:F.money >= 0, p_counter:counter });
+  const { data, error } = await sb.rpc('propose_trade', { p_league:S.league.id, p_give:F.give, p_get:F.get, p_amount:Math.abs(F.money), p_i_pay:F.money >= 0, p_counter:counter, p_next:!!next });
   if(error) return fail(error);
   S.tf = null; await loadTD(true);
   const x = S.td.trades.find(t => t.id === data); if(x) S.trade = { thread:x.thread };
-  toast(counter ? 'Contraoferta enviada' : 'Oferta enviada'); drawTrade();
+  toast((counter ? 'Contraoferta enviada' : 'Oferta enviada') + (next ? ` para la J${T.week.week_no + 1}` : '')); drawTrade();
 }
 async function tradeRespond(id, accept){
   const k = accept ? 'accArm' : 'rejArm';
@@ -2347,6 +2365,7 @@ setInterval(() => { if(S.league && !document.hidden) loadNotis(); }, 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden && S.league) loadNotis(); });
 async function openLink(k){
   if(String(k).startsWith('post:')){ S.postFocus = +k.slice(5); return goTab('hoy'); }
+  if(String(k).startsWith('trade:')){ if(!S.td) await loadTD(); return openTrade(k.slice(6)); }
   if(String(k).startsWith('view:')){ S.prensaId = null; return openView(k.slice(5)); }
   if(k !== 'chronicle') return goTab(k);
   S.chronOpen = true; await goTab('hoy');
@@ -4092,7 +4111,7 @@ async function renderHome(){
   const mkRows = `${rumorsHTML()}
       ${Object.entries(rooms).map(([pid, ts]) => `<li><span>🤝</span><div class="grow"><div style="white-space:normal">${ts.map(t=>esc(member(t.user_id).team)).join(' y ')} negocian por ${pname(+pid)}</div><div class="small muted">Mesa abierta${ts.some(t=>t.user_id===me)?' · estás dentro':''}</div></div><button class="b2 s ${ts.some(t=>t.user_id===me)?'':'sec'}" onclick="openRoom(${pid})">Ver</button></li>`).join('')}
       ${deals.map(t => `<li><span>✅</span><div class="grow"><div style="white-space:normal">Acuerdo: ${esc(member(t.user_id).team)} se queda a ${pname(t.player_in)}</div><div class="small muted">Se confirma al cierre de la jornada</div></div><button class="b2 s sec" onclick="openRoom(${t.player_in})">Ver</button></li>`).join('')}
-      ${tForMe.map(x => `<li><span>🔁</span><div class="grow"><div style="white-space:normal">${esc(member(x.from_user).team)} te ofrece un traspaso</div><div class="small muted">${tradeTerms(x)}</div></div><button class="b2 s" onclick="openTrade('${x.thread}')">Ver</button></li>`).join('')}
+      ${tForMe.map(x => `<li><span>🔁</span><div class="grow"><div style="white-space:normal">${esc(member(x.from_user).team)} te ofrece un traspaso</div><div class="small muted">${tradeTerms(x)}</div><div class="small muted" style="white-space:normal">${trDeadline(x, true)}</div></div><button class="b2 s" onclick="openTrade('${x.thread}')">Ver</button></li>`).join('')}
       ${mineP ? `<li><span>📝</span><div class="grow"><div style="white-space:normal">Tienes ${mineP} ${mineP===1?'fichaje pendiente':'fichajes pendientes'}</div><div class="small muted">Nadie más lo sabe</div></div><button class="b2 s sec" onclick="goTab('mercado')">Ver</button></li>` : ''}
       ${!Object.keys(rooms).length && !deals.length && !mineP && !tForMe.length && !(S.rum || []).length ? '<li class="muted">Sin movimientos todavía. El primero que fiche abre la veda.</li>' : ''}`;
   if(V2){ $('#tab').innerHTML = `
