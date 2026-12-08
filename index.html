@@ -1664,10 +1664,14 @@ function slDirtyUI(){
   tab.insertAdjacentHTML('beforeend', `<div style="height:76px"></div><div class="savebar"><div class="small" style="flex:1"><b>Cambios sin guardar</b><div class="muted">${ready ? 'Si sales sin guardar, se descartan' : 'Necesitas 5 titulares válidos, capitán y vice'}</div></div><button onclick="luSave()" ${ready?'':'disabled'}>Guardar</button></div>`);
 }
 async function luSave(){ const L=S.lu;
+  const bz = ((S.td && S.td.boosters) || []).find(x => x.status === 'used' && x.target && ['rookie2','captain2'].includes(x.kind));
+  const lost = bz && (!L.starters.concat(L.bench.slice(0,1)).includes(bz.target) || bz.target === L.c);
   const { data, error } = await sb.rpc('save_lineup', { p_league:S.league.id, p_starters:L.starters, p_bench:L.bench, p_captain:L.c, p_vice:L.vc });
   if(error){ fail(error); return false; }
   L.saved = true; L.dirty = false; L.from = null; if(S.td) S.td.prevLineup = null; if(S.td) S.td.lineup = { starters:[...L.starters], bench_order:[...L.bench], captain_id:L.c, vice_captain_id:L.vc };
-  if(S.tab === 'equipo') drawTeam(); toast('Alineación guardada para la jornada ' + data);
+  const who = lost ? (S.byId[bz.target]?.name || 'Ese jugador') : '';
+  if(lost) Object.assign(bz, { status:'available', target:null, used_week:null });
+  if(S.tab === 'equipo') drawTeam(); toast(lost ? `Alineación guardada. ${who} ya no juega de titular ni de sexto: tu ${INS[bz.kind][1]} vuelve a estar disponible` : 'Alineación guardada para la jornada ' + data);
   return true;
 }
 function startSwap(id){ S.mk = { ...(S.mk||{}), out:id, inn:null, armed:null, from: S.tab === 'equipo' ? 'equipo' : null }; if(S.lu) S.lu.open = null; S.room = null; S.tab = 'mercado'; render(); window.scrollTo(0,0); }
