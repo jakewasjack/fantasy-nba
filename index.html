@@ -263,6 +263,12 @@ html.skin2 .card{border-color:transparent}
 .tk.off .tkc{filter:grayscale(1);opacity:.45}
 .tk.hole .tkc{background:transparent;box-shadow:none;border:2px dashed var(--muted);color:var(--muted);font-size:13px}
 .tk .by{font-size:10px;color:var(--muted);line-height:1}
+.tk .by.out{color:var(--status-alert,#D64545);font-weight:600;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf5{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:var(--surface,#fff);border-radius:14px;padding:12px 14px;margin:10px 0}
+.pf5 .chips{display:flex;gap:6px;margin-top:6px}.pf5 .fc{min-width:38px;height:30px;font-size:14px;border-radius:8px}
+.pf5l{text-transform:uppercase;letter-spacing:.06em;font-size:11px}.pf5m{text-align:right}.pf5m>b{font:700 34px/1 var(--font-body,system-ui);display:block;margin-top:4px}.pf5 .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.pf5 .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
+.pjout{border:1px solid rgba(214,69,69,.35);background:rgba(214,69,69,.06);border-radius:14px;padding:12px 14px;margin:10px 0}
+.pjg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pjg span{background:var(--surface,#fff);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
 .pista-bench{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 2px;margin-top:8px}
 .pista-bench .lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;white-space:nowrap}
 .pista-bench .lbl.b{border-left:1px solid var(--line);padding-left:6px}
@@ -959,6 +965,23 @@ const NBA_COL = { ATL:['#C8102E','#FDB927'], BOS:['#007A33','#BA9653'], BKN:['#1
   OKC:['#007AC1','#EF3B24'], ORL:['#0077C0','#C4CED4'], PHI:['#006BB6','#ED174C'], PHX:['#1D1160','#E56020'], POR:['#E03A3E','#111111'],
   SAC:['#5A2D81','#63727A'], SAS:['#1a1a1a','#C4CED4'], TOR:['#CE1141','#111111'], UTA:['#002B5C','#F9A01B'], WAS:['#002B5C','#E31837'] };
 const lastName = id => { const n = (S.byId[id]?.name || '').trim().split(/\s+/); if(n.length < 2) return esc(n[0] || ''); const tail = n.slice(1).join(' '); return esc(/^(Jr\.?|Sr\.?|II|III|IV)$/i.test(n[n.length-1]) && n.length > 2 ? n.slice(1, -1).join(' ') : tail); };
+// Salida pendiente de un jugador mío (fichaje, despido o traspaso acordado) para la jornada abierta
+function pendingOut(id){ const T = S.td; if(!T || !T.week) return null;
+  const r = (T.mineLive || []).find(t => t.player_out === id && ['pending','negotiating','late'].includes(t.status));
+  if(r) return { kind: r.player_in == null ? 'despido' : 'fichaje', to: r.player_in, rid: r.id, room: r.status === 'negotiating' };
+  const x = (T.trades || []).find(t => t.status === 'accepted' && t.week_no === T.week.week_no && ((t.from_user === S.user.id && t.give_player === id) || (t.to_user === S.user.id && t.get_player === id)));
+  if(x) return { kind:'traspaso', to: x.from_user === S.user.id ? x.get_player : x.give_player, thread: x.thread };
+  return null; }
+function formHTML(id, big){ const fp = S.byId[id]?.fp, g = (S.form[id] || []).slice(-5), pl = g.filter(x => x.fp != null).map(x => x.fp);
+  const avg = pl.length ? Math.round(pl.reduce((a,b)=>a+b,0) / pl.length) : null;
+  const cls = v => v == null ? 'dnp' : !fp ? '' : v >= fp*1.1 ? 'up' : v <= fp*.9 ? 'down' : '';
+  const st = avg == null || !fp ? '' : avg >= fp*1.1 ? '<b class="ok">▲</b> ' : avg <= fp*.9 ? '<b class="ko">▼</b> ' : '<b class="eq">=</b> ';
+  return `<div class="pf5"><div><div class="small muted pf5l">Últimos 5</div><div class="chips">${g.map(x => `<span class="fc ${cls(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('') || '<span class="small muted">Sin partidos recientes</span>'}</div></div>
+    <div class="pf5m"><div class="small muted pf5l">${st}Media</div><b>${avg ?? '–'}</b></div></div>`; }
+async function pjCancel(rid){
+  if(S.cancelArm !== rid){ S.cancelArm = rid; setTimeout(() => S.cancelArm = null, 4000); viewPlayer(); return toast('Pulsa otra vez para anular el fichaje'); }
+  S.cancelArm = null; const { error } = await sb.rpc('cancel_swap', { p_request:rid }); if(error) return fail(error);
+  S.td = null; S.lu = null; await loadTD(); toast('Fichaje anulado: se queda'); viewPlayer(); }
 function pistaToken(id, o = {}){
   if(id == null || id < 0) return `<button class="tk hole ${o.sm ? 'sm' : ''}" style="${o.pos || ''}" onclick="${o.hole ? o.hole : ''}"><span class="tkc">Libre</span><span class="tkn">Puesto libre</span><span class="tkp">cuenta 0</span></button>`;
   const p = S.byId[id] || {}, col = NBA_COL[p.team] || ['#595959', '#ACACAC'], r = S.inj[id];
@@ -968,11 +991,12 @@ function pistaToken(id, o = {}){
   const trend = last && last.fp != null && fp ? (last.fp >= fp * 1.1 ? ' <span class="up" title="Anoche ' + fmtP(last.fp) + '">▲</span>' : last.fp <= fp * 0.9 ? ' <span class="dn" title="Anoche ' + fmtP(last.fp) + '">▼</span>' : '') : '';
   const line = o.games == null ? `${p.team || ''}`
     : o.games > 0 ? `<b>${fmtP(o.mult === 2 ? o.avg * 2 : o.avg)}</b>${o.mult === 2 ? ' <span class="x2">×2</span>' : ''} · ${o.games}${o.total ? '/' + o.total : ''}${trend}`
-    : o.total ? `0/${o.total} part.` : 'sin partidos';
+    : o.total ? (o.left ? `${o.left} por jugar` : `0/${o.total} part.`) : 'sin partidos';
+  const po = o.k && id > 0 ? pendingOut(id) : null;
   const isSel = false;
   return `<button class="tk ${o.sm ? 'sm' : ''} ${o.off ? 'off' : ''} ${isSel ? 'sel' : ''} ${o.cls || ''}" style="${o.pos || ''}" onclick="pistaTap(${id}, ${o.k || 0})" aria-label="${esc(p.name || '')}">
     <span class="tkc" style="--tc:${col[0]};--tr:${col[1]}">${esc(p.num ?? '')}${cap}${inj}</span>
-    <span class="tkn">${lastName(id)}</span><span class="tkp">${line}</span>${o.by ? `<span class="by">por ${lastName(o.by)}</span>` : ''}</button>`;
+    <span class="tkn">${lastName(id)}</span><span class="tkp">${line}</span>${o.by ? `<span class="by">por ${lastName(o.by)}</span>` : ''}${po ? `<span class="by out">${po.kind === 'despido' ? 'despedido' : '→ ' + lastName(po.to)}</span>` : ''}</button>`;
 }
 // Puntos de la pista: dos exteriores arriba, dos aleros en las alas y el pívot en la zona
 const PISTA_POS = ['left:27%;top:3%', 'left:73%;top:3%', 'left:15%;top:34%', 'left:85%;top:34%', 'left:50%;top:52%'];
@@ -992,10 +1016,13 @@ async function loadPista(force){
     const started = S.sw.filter(w => new Date(w.locks_at) <= new Date());
     const wk = started.length ? started[started.length-1].week_no : null;
     if(!wk){ S.pista = { league:S.league.id, at:Date.now(), wk:null }; return drawPista(); }
-    const [ws, wg] = await Promise.all([ sb.rpc('week_scores', { p_league:S.league.id, p_week:wk }), sb.rpc('week_games', { p_season:SEASON, p_week:wk }) ]);
+    const wr = S.sw.find(w => w.week_no === wk);
+    const [ws, wg, gl] = await Promise.all([ sb.rpc('week_scores', { p_league:S.league.id, p_week:wk }), sb.rpc('week_games', { p_season:SEASON, p_week:wk }),
+      sb.from('games').select('home_team,away_team,tipoff').eq('season', SEASON).gte('game_date', wr.starts_on).lte('game_date', wr.ends_on) ]);
+    const left = {}; (gl.data || []).filter(g => new Date(g.tipoff) > new Date()).forEach(g => [g.home_team, g.away_team].forEach(t => left[t] = (left[t] || 0) + 1));
     const rows = (ws.data || []).slice().sort((a,b) => (a.rank ?? 99) - (b.rank ?? 99));
     const games = {}; (wg.data || []).forEach(x => games[x.team] = x.n);
-    S.pista = { league:S.league.id, at:Date.now(), wk, rows, me: rows.find(r => r.user_id === S.user.id), games, sel:null };
+    S.pista = { league:S.league.id, at:Date.now(), wk, rows, me: rows.find(r => r.user_id === S.user.id), games, left, sel:null };
   } catch(e){ S.pista = null; box.innerHTML = ''; return; }
   drawPista();
 }
@@ -1013,9 +1040,9 @@ function drawPista(){
   const order = st.slice().sort((a, b) => posRank(a.player) - posRank(b.player));
   const tok = (s, i, extra = {}) => { const who = s.by || s.player;
     return pistaToken(s.player < 0 ? null : who, { ...extra, pos: extra.pos ?? PISTA_POS[i], games: s.by ? undefined : s.games, avg: s.avg, total: tot(who),
-      cap: capOf(s.player), mult: s.mult, by: s.by ? s.player : null, off: !s.by && s.games === 0 && closed, k: 1, hole: 'pistaEdit()' }); };
+      cap: capOf(s.player), mult: s.mult, by: s.by ? s.player : null, off: !s.by && s.games === 0 && closed, left: closed ? 0 : (P.left || {})[S.byId[who]?.team] || 0, k: 1, hole: 'pistaEdit()' }); };
   const subTok = (s) => { const t = tot(s.by); return pistaToken(s.by, { pos: '', games: undefined, cap: capOf(s.player), by: s.player, k: 1 }); };
-  const bench = (d.bench_slots || []).map(b => pistaToken(b.player < 0 ? null : b.player, { sm:true, games: b.games, avg: b.used ? b.avg : b.points, total: tot(b.player), off: b.used || (closed && !b.games), cls: b.used ? 'used' : '', k: 2 })).join('');
+  const bench = (d.bench_slots || []).map(b => pistaToken(b.player < 0 ? null : b.player, { sm:true, games: b.games, avg: b.used ? b.avg : b.points, total: tot(b.player), off: b.used || (closed && !b.games), left: closed ? 0 : (P.left || {})[S.byId[b.player]?.team] || 0, cls: b.used ? 'used' : '', k: 2 })).join('');
   box.innerHTML = `<div class="pista-card">
     <div class="pista-h"><div><div class="t">En pista · Jornada ${P.wk}</div><div class="sub">${closed ? 'Final' : 'En juego'}${d.pending_hustle ? ' · ' + d.pending_hustle + ' por confirmar' : ''} · puntos que suma · partidos</div></div>
       <div class="tot"><b>${fmtP(x.total)}</b><span>${x.rank ? x.rank + 'º de ' + n : ''}</span></div></div>
@@ -1277,9 +1304,12 @@ async function viewPlayer(){
   $('#tab').innerHTML = back + `<h1>${esc(p.name || '')}</h1><p class="muted">Cargando…</p>`;
   const d = P.me.detail, wk = P.wk, key = wk + ':' + id;
   const s = d.slots.find(x => (x.by || x.player) === id), b = (d.bench_slots || []).find(x => x.player === id);
-  const [bd, ws] = await Promise.all([
+  const wkr = (S.sw || []).find(x => x.week_no === wk);
+  const [bd, ws, gs] = await Promise.all([
     S.bd[key] ? Promise.resolve({ data:S.bd[key] }) : sb.rpc('player_week_breakdown', { p_week:wk, p_player:id }),
-    sb.rpc('week_player_stats_full', { p_week:wk, p_players:[id] }) ]);
+    sb.rpc('week_player_stats_full', { p_week:wk, p_players:[id] }),
+    wkr && p.team ? sb.from('games').select('home_team,away_team,tipoff').eq('season', SEASON).gte('game_date', wkr.starts_on).lte('game_date', wkr.ends_on).or(`home_team.eq.${p.team},away_team.eq.${p.team}`).order('tipoff') : Promise.resolve({ data:[] }),
+    S.td ? null : loadTD() ]);
   if(bd.error) return fail(bd.error); S.bd[key] = bd.data || [];
   if(S.view !== 'jugador' || S.pj !== id) return;
   const w = (ws.data || [])[0] || {}, tot = P.games[p.team] || 0, games = s ? (s.by ? (w.games || 0) : s.games) : b ? b.games : 0;
@@ -1289,6 +1319,13 @@ async function viewPlayer(){
   const col = NBA_COL[p.team] || ['#595959', '#ACACAC'], f1 = n => n == null ? '–' : fmtP(n);
   const avgRow = w.games ? `<div class="card" style="padding:10px 6px;margin:10px 0 4px"><div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center">${[['min','Min'],['pts','Pts'],['reb','Reb'],['ast','Ast'],['stl','Rob'],['blk','Tap'],['tov','Pérd']].map(([k, t]) => `<div><b style="font-size:15px">${f1(w[k])}</b><div class="small muted">${t}</div></div>`).join('')}</div></div><p class="small muted" style="margin:0">Medias por partido en la jornada ${wk}.</p>` : '';
   S.wsWeek = wk;
+  const left = (gs.data || []).filter(g => new Date(g.tipoff) > new Date());
+  const gTxt = g => { const d = new Date(g.tipoff), home = g.home_team === p.team; return `${d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})} ${home ? 'vs ' + g.away_team : '@' + g.home_team} · ${d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}`; };
+  const po = pendingOut(id), T = S.td;
+  const outBox = po ? `<div class="pjout"><div class="name" style="white-space:normal">${po.kind === 'despido' ? 'Despedido' : po.kind === 'traspaso' ? 'Traspasado por ' + pname(po.to) : 'Sale por ' + pname(po.to)} al cierre de la J${T.week.week_no}</div>
+      <div class="small muted" style="white-space:normal">Esta jornada sigue sumando para ti. Se va el ${fmtLock(T.week)}${po.room ? ' si ganas la mesa por ' + pname(po.to) : ''}.</div>
+      ${po.kind === 'traspaso' ? `<button class="sm ghost" style="width:100%;margin-top:10px" onclick="closeView();openTrade('${po.thread}')">Ver traspaso</button>`
+        : `<button class="sm ghost" style="width:100%;margin-top:10px" onclick="pjCancel('${po.rid}')">${S.cancelArm === po.rid ? 'Confirmar: se queda' : po.kind === 'despido' ? 'Readmitir' : 'Anular fichaje'}</button>`}</div>` : '';
   $('#tab').innerHTML = back + `
     <div style="display:flex;gap:12px;align-items:center;margin:6px 0 4px">
       <span class="tkc" style="--tc:${col[0]};--tr:${col[1]};flex:0 0 auto;width:52px;height:52px;font-size:24px">${esc(p.num ?? '')}</span>
@@ -1298,6 +1335,10 @@ async function viewPlayer(){
       <div class="stat"><b>${fmtP(pts)}</b><span>suma al equipo</span></div>
       <div class="stat"><b>${games ? fmtP(avg) : '–'}</b><span>media de la jornada</span></div>
       <div class="stat"><b>${games}${tot ? '/' + tot : ''}</b><span>partidos jugados</span></div></div>
+    ${outBox}
+    ${formHTML(id)}
+    <div class="small muted" style="margin-top:4px">${left.length ? `Le ${left.length === 1 ? 'queda 1 partido' : 'quedan ' + left.length + ' partidos'} esta jornada` : d.closed ? 'Jornada terminada' : 'No le quedan partidos esta jornada'}</div>
+    ${left.length ? `<div class="pjg">${left.map(g => `<span>${gTxt(g)}</span>`).join('')}</div>` : ''}
     ${avgRow}
     <h2>Partido a partido · Jornada ${wk}</h2>
     <div class="card">${bdHTML(S.bd[key], ds, false)}</div>`;
