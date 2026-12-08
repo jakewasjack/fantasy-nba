@@ -749,7 +749,11 @@ function startPoll(){ stopPoll(); S.poll = setInterval(pollOnce, 3000); }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && S.poll) pollOnce(); });
 document.addEventListener('focusout', () => setTimeout(() => { if(S.pendingRender && !isTyping()){ S.pendingRender = false; if(!S.view) render(); } }, 50));
 function stopPoll(){ if(S.poll) clearInterval(S.poll); S.poll = null; }
-const isTyping = () => document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName);
+const isTyping = () => (document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName)) || composing();
+// Un mensaje a medio escribir (respuesta abierta con texto o muro con texto) bloquea los repintados automáticos
+const composing = () => !!((S.replyOpen != null && ((S.replyDraft || {})[S.replyOpen] || '').trim()) || ($('#wmsg') && $('#wmsg').value.trim()));
+// El borrador de las respuestas se guarda siempre, aunque el hilo se repinte
+document.addEventListener('input', e => { const t = e.target; if(t && t.id && t.id.startsWith('rp-')){ S.replyDraft = S.replyDraft || {}; S.replyDraft[+t.id.slice(3)] = t.value; } });
 const member = uid => S.members.find(m=>m.id===uid) || { team:'—', name:'—' };
 const isComm = () => S.league.commissioner_id === S.user.id;
 
@@ -3876,7 +3880,7 @@ function threadHTML(p){
     ${shown.map(r => { const forMe = (r.data?.mentions || []).includes(S.user.id) && r.user_id !== S.user.id;
       return `<div class="reply ${forMe ? 'ment-me' : ''}" id="post-${r.id}">${avatar(r.user_id, 22)}<div class="grow"><div class="small muted"><b style="color:var(--text)">${esc(member(r.user_id).team)}</b> · ${new Date(r.created_at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
         <div style="overflow-wrap:anywhere">${mentHTML(r.body)}</div>${rxBar('post', r.id)}</div></div>`; }).join('')}
-    ${open ? `<form class="row reply-form" onsubmit="replySend(event, ${p.id})"><input id="rp-${p.id}" maxlength="280" placeholder="Responde… (puedes mencionar con @)" style="margin:0" value="${esc((S.replyDraft || {})[p.id] || '')}"><button class="sm" style="flex:0 0 auto">Enviar</button></form>`
+    ${open ? `<form class="row reply-form" onsubmit="replySend(event, ${p.id})"><input id="rp-${p.id}" enterkeyhint="send" autocomplete="off" maxlength="280" placeholder="Responde… (puedes mencionar con @)" style="margin:0" value="${esc((S.replyDraft || {})[p.id] || '')}"><button class="sm" style="flex:0 0 auto" ${S.replySending === p.id ? 'disabled' : ''}>Enviar</button></form>`
       : `<button class="lnk small reply-btn" onclick="replyOpen(${p.id})">💬 ${rs.length ? 'Responder · ' + rs.length : 'Responder'}</button>`}
   </div>`;
 }
@@ -3886,9 +3890,12 @@ function replyOpen(id){
   const prev = S.replyOpen; S.replyOpen = id; if(prev && prev !== id) threadPaint(prev); threadPaint(id);
   const i = $('#rp-' + id); if(i){ i.focus(); i.oninput = () => { S.replyDraft = S.replyDraft || {}; S.replyDraft[id] = i.value; }; }
 }
-async function replySend(e, id){ e.preventDefault(); const i = $('#rp-' + id), v = mentEncode((i?.value || '').trim()); if(!v) return;
-  const { error } = await sb.rpc('post_reply', { p_league:S.league.id, p_post:id, p_body:v }); if(error) return fail(error);
-  S.replyDraft = S.replyDraft || {}; delete S.replyDraft[id]; S.replyOpen = null;
+async function replySend(e, id){ e.preventDefault(); if(S.replySending) return;
+  const i = $('#rp-' + id), raw = (i?.value || '').trim(), v = mentEncode(raw); if(!v) return;
+  // se cierra y se limpia antes de enviar: si falla, se recupera el texto
+  S.replySending = id; S.replyDraft = S.replyDraft || {}; delete S.replyDraft[id]; S.replyOpen = null; if(i) i.blur(); threadPaint(id);
+  const { error } = await sb.rpc('post_reply', { p_league:S.league.id, p_post:id, p_body:v }); S.replySending = null;
+  if(error){ S.replyDraft[id] = raw; replyOpen(id); return fail(error); }
   const { data } = await sb.from('league_posts').select('*').eq('reply_to', id).order('created_at', { ascending:true });
   S.replies = S.replies || {}; S.replies[id] = data || []; threadPaint(id);
 }
@@ -4132,7 +4139,7 @@ async function renderHome(){
     ${chronicleCard()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
     <section class="tt2"><h2 class="t2">Trash Talk</h2>
-      ${mentChips()}<form id="wform"><input id="wmsg" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draftMsg)}"><button class="b2" style="flex:none">Enviar</button></form>
+      ${mentChips()}<form id="wform"><input id="wmsg" enterkeyhint="send" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draftMsg)}"><button class="b2" style="flex:none">Enviar</button></form>
       <div class="wallbox ${posts.length > 4 ? 'more' : ''}"><div class="wall"><ul class="list">${posts.map(postHTML).join('') || '<li class="muted">El muro está vacío. Alguien tiene que tirar la primera piedra.</li>'}</ul></div>
         ${posts.length > 4 ? `<div class="cap">Desliza dentro del muro para ver más · ${posts.length} mensajes</div>` : ''}</div></section>
     <section class="mk2"><h2 class="t2">Mercado</h2><ul class="list">${mkRows}</ul>
@@ -4158,7 +4165,7 @@ async function renderHome(){
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="sm" onclick="S.tab='pred';render()">Completar</button></div>` : ''}
     <h2>Trash Talk</h2>
     <div class="card" style="padding:10px 14px">
-      ${mentChips()}<form id="wform" class="row"><input id="wmsg" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draftMsg)}" style="margin:0"><button class="sm" style="flex:0 0 auto">Enviar</button></form>
+      ${mentChips()}<form id="wform" class="row"><input id="wmsg" enterkeyhint="send" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draftMsg)}" style="margin:0"><button class="sm" style="flex:0 0 auto">Enviar</button></form>
       <div class="wall"><ul class="list" style="margin-top:6px">${posts.map(postHTML).join('') || '<li class="muted">El muro está vacío. Alguien tiene que tirar la primera piedra.</li>'}</ul></div>
       ${posts.length > 4 ? `<p class="small muted" style="margin:6px 0 0;text-align:center">Desliza dentro del muro para ver más · ${posts.length} mensajes</p>` : ''}
     </div>
