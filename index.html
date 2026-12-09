@@ -174,6 +174,7 @@ li.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%{background:rgba(242,140,40,.35)}100%{background:transparent}}
 .chron .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--text);padding-bottom:4px;margin-bottom:10px}
 .chron .mast b{font-family:Georgia,'Times New Roman',serif;font-size:19px;letter-spacing:.02em;font-style:italic}
+.chron .kick{font:700 11px/1.2 var(--font-body,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .chron .hl{font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;line-height:1.2;margin:0 0 6px}
 .chron .ld{font-weight:600;margin:0 0 6px;line-height:1.45}
 .chron .bd p{margin:8px 0;line-height:1.55}
@@ -2055,7 +2056,7 @@ function finalCard(posts){
 // Especial de The Chronicle (entrevistas de cada cuarto): vive en league_posts (kind press_special)
 const loadSpecials = async () => { const { data } = await sb.from('league_posts').select('id,data,created_at').eq('league_id', S.league.id).eq('kind', 'press_special').order('created_at', { ascending:false }); return data || []; };
 function specialHTML(sp, open){ const d = sp.data || {};
-  return `<div class="spec"><span class="tag2" style="margin-bottom:6px">Especial · entrevistas del ${['primer','segundo','tercer','último'][(d.quarter || 1) - 1] || ''} cuarto</span>
+  return `<div class="spec"><div class="kick">Especial · entrevistas del ${['primer','segundo','tercer','último'][(d.quarter || 1) - 1] || ''} cuarto</div>
     <div class="hl">${esc(d.title || '')}</div><p class="ld">${esc((d.paras || [])[0] || '')}</p>
     <details ${open ? 'open' : ''}><summary>Leer el especial completo ›</summary><div class="bd">${(d.paras || []).slice(1).map(x => `<p>${esc(x)}</p>`).join('')}
       ${(d.opina || []).length ? `<p><b>La liga opina</b></p><ul style="margin:0 0 8px;padding-left:18px">${d.opina.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
