@@ -3889,6 +3889,12 @@ function postHTML(p){
   if(p.kind === 'beat') return `<li id="post-${p.id}" style="align-items:flex-start">${avatar(p.user_id, 32)}<div class="grow"><div class="small muted"><b style="color:var(--text)">${team(p.user_id)}</b> · ${when}</div>
     <div class="beatpost"><button class="sm" data-beat="${p.id}" onclick="beatPlay(${p.id})">▶ Escuchar</button><div><div class="name">${d.voice ? '🎤 Suelta barras' : '🎛️ Suelta un beat'}</div><div class="small muted">DROP · ${esc((DKITS[d.kit] || {}).name || d.kit)} · ${d.bpm} BPM · ${d.voice ? 'voz ' + esc((BFX[d.voice.fx] || (d.voice.fx === 'tel' ? 'megáfono' : 'normal')).toLowerCase()) : 'feel ' + Math.round((d.feel ?? .5) * 100) + ' %'}</div></div></div>
     ${p.body ? `<div style="overflow-wrap:anywhere;margin-top:4px">${mentHTML(p.body)}</div>` : ''}${rxBar('post', p.id)}${threadHTML(p)}</div></li>`;
+  if(p.kind === 'press_special') return `<li id="post-${p.id}" style="align-items:flex-start;display:block"><div class="card chron" style="margin:0">
+    <div class="mast"><b>The Chronicle</b><span class="small muted">Especial · ${when}</span></div>
+    <div class="hl">${esc(d.title || '')}</div>${(d.paras || []).map(x => `<p>${esc(x)}</p>`).join('')}
+    ${(d.opina || []).length ? `<p style="margin-bottom:4px"><b>La liga opina</b></p><ul style="margin:0 0 8px;padding-left:18px">${d.opina.map(x => `<li style="display:list-item;padding:2px 0;border:0">${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${d.declined ? `<p><b>${esc(d.declined)}</b>${d.declined2 ? ' ' + esc(d.declined2) : ''}</p>` : ''}
+    <p style="margin:10px 0 0"><a href="#" onclick="openView('prensa');return false" class="small">🎙️ Entrevistas completas en la Sala de prensa</a></p></div>${rxBar('post', p.id)}${threadHTML(p)}</li>`;
   if(p.kind === 'msg'){ const forMe = (d.mentions || []).includes(S.user.id) && p.user_id !== S.user.id;
     return `<li id="post-${p.id}" class="${forMe ? 'ment-me' : ''}" style="align-items:flex-start">${avatar(p.user_id, 32)}<div class="grow"><div class="small muted"><b style="color:var(--text)">${team(p.user_id)}</b> · ${when}</div><div style="overflow-wrap:anywhere">${mentHTML(p.body)}</div>${rxBar('post', p.id)}${threadHTML(p)}</div></li>`; }
   let txt = '';
