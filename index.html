@@ -287,9 +287,9 @@ html.skin2 .card{border-color:transparent}
 .chB .top{display:flex;align-items:center;gap:16px;padding:18px}.chB .txt{flex:1;min-width:0;container-type:inline-size}
 .chB .avs{display:inline-flex;flex:none}.chB .avs>*{border-radius:50%;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(120,70,0,.35)}.chB .avs>*+*{margin-left:-14px}
 .chB .tr{position:absolute;right:-14px;top:-18px;font-size:120px;opacity:.14;transform:rotate(12deg);pointer-events:none}
-.chB .k{font:400 28.5cqw/0.92 'Anton SC',Anton,Impact,sans-serif;white-space:nowrap}
-.chB .tm2{font:700 16px/1.2 var(--font-body,system-ui);margin-top:4px}
-.chB .sub{font:600 12px/1.3 var(--font-body,system-ui);letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-top:4px}
+.chB .k{font:400 21cqw/1 'Anton SC',Anton,Impact,sans-serif;white-space:nowrap}
+.chB .tm2{font:700 16px/1.2 var(--font-body,system-ui);margin-top:2px}
+.chB .sub{font:600 12px/1.2 var(--font-body,system-ui);letter-spacing:.14em;text-transform:uppercase;opacity:.75;margin-top:3px}
 .chB .bot{display:flex;padding:0 18px;background:rgba(255,255,255,.6);border-top:1px solid rgba(120,70,0,.15)}
 .chB .bot div{flex:1;padding:10px 12px;text-align:center;font:600 13px/1.25 var(--font-body,system-ui)}
 .chB .bot div+div{border-left:1px solid rgba(120,70,0,.15)}
@@ -1097,7 +1097,7 @@ function cupChamp(c){
   const money = Math.max(1, Math.floor(2 / champs.length)), perfect = champs[0].score === 11;
   const avs = champs.map(p => avatar(p.user_id, champs.length > 1 ? 60 : 76)).join('');
   return `<div class="chB" onclick="openView('copa')"><span class="tr">🏆</span><div class="top"><span class="avs">${avs}</span>
-    <div class="txt"><div class="k" ${champs.length > 1 ? 'style="font-size:22cqw"' : ''}>${champs.length > 1 ? 'CAMPEONES' : 'CAMPEÓN'}</div><div class="tm2">${champs.map(p => esc(member(p.user_id).team)).join(' y ')}</div><div class="sub">Copa NBA ${new Date(c.locks_at).getFullYear()}</div></div></div>
+    <div class="txt"><div class="k" ${champs.length > 1 ? 'style="font-size:17cqw"' : ''}>${champs.length > 1 ? 'CAMPEONES' : 'CAMPEÓN'}</div><div class="tm2">${champs.map(p => esc(member(p.user_id).team)).join(' y ')}</div><div class="sub">Copa NBA ${new Date(c.locks_at).getFullYear()}</div></div></div>
     <div class="bot"><div><b>⚡ ×2</b>Segundo capitán</div><div><b>+${money}M</b>de saldo</div>${perfect ? '<div><b>+5M</b>cuadro perfecto</div>' : ''}</div></div>`;
 }
 function cupLive(c){
