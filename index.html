@@ -425,6 +425,8 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .reqs{flex-wrap:nowrap!important;gap:5px!important}.reqs .req{white-space:nowrap;padding:3px 8px!important;font-size:12.5px!important;gap:5px!important}
 .mkr{display:flex!important;align-items:center!important;gap:12px;padding:16px 0!important}
 .mkr-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mkrk{flex:none;min-width:26px;height:22px;padding:0 6px;border-radius:6px;background:var(--text-primary,#303030);color:#fff;font:700 12px/22px var(--font-body,system-ui);text-align:center;margin-right:8px}
+.mkrt{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--muted)}.mkrt span{white-space:nowrap}.mkrt b{color:var(--text-primary,#303030);font-size:15px}
 .mkr-n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mkr-m{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--text-secondary,#838383);white-space:nowrap;min-width:0}.mkr-m>*{flex:none}.mkr-m>span:last-child{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
 .mkp{font-weight:700;color:var(--text-primary);background:var(--greyscale-white100,#f4f4f4);border-radius:8px;padding:4px 0;width:46px;text-align:center;box-sizing:border-box}
@@ -504,6 +506,7 @@ html .qho button.ko{background:var(--bad)!important;border-color:var(--bad)!impo
 .h2nav{display:flex;flex-direction:column}
 .h2nav button{display:flex;justify-content:space-between;align-items:center;background:none;border:0;border-bottom:1px solid var(--greyscale-white100);border-radius:0;padding:16px 0;font:400 24px/1 var(--font-title);color:var(--greyscale-black100);text-transform:uppercase;text-align:left}
 .h2nav button.on{color:var(--accent-on)}
+.h2nav button.sub{font:600 16px/1 var(--font-body,system-ui);text-transform:none;padding:12px 0 12px 18px;position:relative}.h2nav button.sub::before{content:'↳';position:absolute;left:0;color:var(--muted)}
 .h2nav button.on::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent-default)}
 .h2nav button:active{background:var(--bg-canvas)}
 .h2sub{margin-top:20px;display:flex;flex-direction:column;gap:2px}
@@ -1807,8 +1810,8 @@ function drawMarket(){
       <button class="ghost" style="width:100%" onclick="mkReset()">Cancelar</button>` : `
     ${M.out ? `<div class="clock">${M.out < 0 ? 'Buscas jugador para un puesto libre' : `Buscas sustituto para ${pname(M.out)} · recuperas ${T.paid[M.out]}M`} · sin quedar en negativo, hasta ${maxPrice}M <a href="#" onclick="mkReset();return false" style="color:inherit;margin-left:6px">Cancelar</a></div>` : ''}
     ${tradesMine()}
-    <div class="seg" role="tablist" style="margin-top:18px"><button class="${M.mode!=='rivales'?'on':''}" onclick="mkState().mode='libres';drawMarket()">Agentes libres</button><button class="${M.mode==='rivales'?'on':''}" onclick="mkState().mode='rivales';drawMarket()">Otras plantillas</button></div>
-    ${M.mode === 'rivales' ? rivalsHTML() : `
+    <div class="seg" role="tablist" style="margin-top:18px"><button class="${M.mode!=='rivales'&&M.mode!=='ranking'?'on':''}" onclick="mkState().mode='libres';drawMarket()">Agentes libres</button><button class="${M.mode==='rivales'?'on':''}" onclick="mkState().mode='rivales';drawMarket()">Otras plantillas</button><button class="${M.mode==='ranking'?'on':''}" onclick="mkState().mode='ranking';drawMarket()">Ranking</button></div>
+    ${M.mode === 'ranking' ? rankingHTML() : M.mode === 'rivales' ? rivalsHTML() : `
     <h2>Agentes libres</h2>
     <div class="row"><input id="mq" placeholder="Buscar jugador" value="${esc(M.q)}">
       <select id="mteam" style="max-width:104px"><option value="">Equipo</option>${TEAMS.map(t=>`<option ${M.team===t?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -1828,7 +1831,7 @@ function drawMarket(){
           ${!blocked && p.price > maxPrice ? `<div class="small" style="color:var(--bad)">Te deja en negativo: tendrás que cuadrar antes del cierre</div>` : ''}`,
           `<button class="b2 s" ${blocked ? 'disabled' : ''} onclick="mkPick(${p.id})">${M.out && M.armed===p.id ? 'Confirmar' : 'Fichar'}</button>`)}).join('') || '<li class="muted">Nadie con ese filtro</li>'}
     </ul>`}`}`;
-  if(chooser || M.mode === 'rivales') return;
+  if(chooser || M.mode === 'rivales' || M.mode === 'ranking') return;
   $('#mq').oninput = e => { M.q = e.target.value; const pos = e.target.selectionStart; drawMarket(); const i=$('#mq'); i.focus(); i.setSelectionRange(pos,pos); };
   $('#mteam').onchange = e => { M.team = e.target.value; drawMarket(); };
   $('#msort').onchange = e => { M.sort = e.target.value; drawMarket(); };
@@ -2280,12 +2283,40 @@ function mkRow(p, price, notes, btn, warn){ const T = S.td, g = T.games[p.team];
   const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
   const ir = S.inj[p.id];
   return `<li class="mkr">
-    <div class="mkr-l"><div class="mkr-h"><div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}${warn ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(warn)}" aria-label="${esc(warn)}">${WARN_SVG}</button>` : ''}</div>
+    <div class="mkr-l"><div class="mkr-h">${p.rank ? `<span class="mkrk">${p.rank}</span>` : ''}<div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}${warn ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(warn)}" aria-label="${esc(warn)}">${WARN_SVG}</button>` : ''}</div>
       <div class="mkr-m"><span class="mkp">${price}M</span>${posBadge(p.pos,1)}<span>${p.team||''}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>
       ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'}${fs[1] ? `<i>${fs[1]}</i>` : ''}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
       ${notes}</div>
     ${btn}
   </li>`; }
+// Ranking de jugadores: acumulado de la temporada (suma de lo que habría dado cada jornada como titular)
+async function loadRanking(force){ if(S.rank && !force && Date.now() - S.rank.at < 6e5) return;
+  const { data, error } = await sb.rpc('player_ranking', { p_season:SEASON }); if(error) return fail(error);
+  S.rank = { at:Date.now(), rows:(data || []).map((r, i) => ({ ...r, rank:i + 1 })) }; if(S.tab === 'mercado' && mkState().mode === 'ranking') drawMarket(); }
+function rankingHTML(){ const T = S.td, me = S.user.id, M = mkState(), R = S.rank;
+  if(!R){ loadRanking(); return '<p class="muted" style="margin-top:12px">Cargando el ranking…</p>'; }
+  const f = M.rf || (M.rf = { pos:'', who:'', rookies:false, sort:'total' });
+  let rows = R.rows.map(r => ({ r, p:{ ...(S.byId[r.player_id] || {}), id:r.player_id } })).filter(x => x.p.name);
+  rows.forEach(x => x.owner = T.owner[x.p.id] || (T.eff || []).includes(x.p.id) && me || null);
+  if(f.pos) rows = rows.filter(x => (x.p.pos || '').includes(f.pos));
+  if(f.rookies) rows = rows.filter(x => x.p.rookie);
+  if(f.who === 'libres') rows = rows.filter(x => !x.owner); else if(f.who === 'mios') rows = rows.filter(x => x.owner === me); else if(f.who === 'liga') rows = rows.filter(x => x.owner);
+  if(f.sort === 'media') rows = rows.slice().sort((a, b) => b.r.per_week - a.r.per_week);
+  const shown = rows.slice(0, 100), fmt = v => Number(v).toLocaleString('es-ES', { minimumFractionDigits:1, maximumFractionDigits:1 });
+  const set = (k, v) => `mkState().rf.${k}=${v};drawMarket()`;
+  return `<h2>Ranking de jugadores</h2>
+    <p class="small muted" style="margin:-4px 0 10px">Lo que ha sumado cada jugador en lo que va de temporada, jornada a jornada, como si hubiera sido titular.</p>
+    <div class="row"><select aria-label="Ordenar" onchange="${set('sort', 'this.value')}"><option value="total" ${f.sort==='total'?'selected':''}>Orden: acumulado</option><option value="media" ${f.sort==='media'?'selected':''}>Orden: media por jornada</option></select>
+      <select aria-label="Posición" style="max-width:130px" onchange="${set('pos', 'this.value')}"><option value="">Posición</option><option value="G" ${f.pos==='G'?'selected':''}>Exterior (G)</option><option value="F" ${f.pos==='F'?'selected':''}>Alero (F)</option><option value="C" ${f.pos==='C'?'selected':''}>Pívot (C)</option></select></div>
+    <div class="row"><select aria-label="De quién" onchange="${set('who', 'this.value')}"><option value="">Todos los jugadores</option><option value="libres" ${f.who==='libres'?'selected':''}>Solo agentes libres</option><option value="liga" ${f.who==='liga'?'selected':''}>Solo en plantillas</option><option value="mios" ${f.who==='mios'?'selected':''}>Solo los míos</option></select></div>
+    <div style="margin-bottom:8px"><label class="small muted"><input type="checkbox" ${f.rookies?'checked':''} onchange="${set('rookies', 'this.checked')}" style="width:auto;margin:0 6px 0 0">Solo rookies</label></div>
+    <ul class="list card" style="padding:0 14px">${shown.map(({ r, p, owner }) => {
+      const btn = owner === me ? `<span class="tag2 done">Tuyo</span>`
+        : owner ? `<button class="b2 s" ${T.tradeLock.has(p.id) ? 'disabled' : ''} onclick="newTrade('${owner}',${p.id})">Ofertar</button>`
+        : `<button class="b2 s" onclick="mkState().mode='libres';mkPick(${p.id})">Fichar</button>`;
+      return mkRow({ ...p, rank:r.rank }, owner ? (T.allPaid[p.id] ?? p.price) : p.price,
+        `<div class="mkrt"><span><b>${fmt(r.total)}</b> acumulado</span><span><b>${fmt(r.per_week)}</b> por jornada</span></div>${owner && owner !== me ? `<div class="small muted" style="margin-top:2px">En ${esc(member(owner).team)}</div>` : ''}`, btn); }).join('') || '<li class="muted">Nadie con ese filtro</li>'}</ul>
+    ${rows.length > 100 ? '<p class="small muted">Se muestran los 100 primeros.</p>' : ''}`; }
 function rivalsHTML(){
   const T = S.td, me = S.user.id;
   const busy = id => T.tradeLock.has(id);
@@ -4168,7 +4199,7 @@ function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T
 function menu2(open){ const old = $('#h2m'); if(old) old.remove(); document.removeEventListener('keydown', menu2Esc); if(!open) return;
   const tabs = S.tabs2 || [], m = document.createElement('div'); m.id = 'h2m'; m.className = 'h2menu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menú');
   m.innerHTML = `<nav class="h2panel"><div class="top"><div class="h2league">${esc(S.league.name)}</div><button class="x" onclick="menu2(false)" aria-label="Cerrar menú">✕</button></div>
-    <div class="h2nav">${tabs.map(([k, t]) => `<button class="${S.tab === k && !S.view ? 'on' : ''}" onclick="menu2(false);S.view=null;goTab('${k}');window.scrollTo(0,0)">${t}</button>`).join('')}</div>
+    <div class="h2nav">${tabs.map(([k, t]) => `<button class="${S.tab === k && !S.view && !(k === 'mercado' && mkState().mode === 'ranking') ? 'on' : ''}" onclick="menu2(false);S.view=null;${k === 'mercado' ? "if(mkState().mode==='ranking')mkState().mode='libres';" : ''}goTab('${k}');window.scrollTo(0,0)">${t}</button>${k === 'mercado' ? `<button class="sub ${S.tab === 'mercado' && !S.view && mkState().mode === 'ranking' ? 'on' : ''}" onclick="menu2(false);S.view=null;mkState().mode='ranking';goTab('mercado');window.scrollTo(0,0)">Ranking de jugadores</button>` : ''}`).join('')}</div>
     <div class="h2sub"><button onclick="menu2(false);openView('hemeroteca')">The Chronicle · hemeroteca</button><button onclick="menu2(false);S.prensaId=null;openView('prensa')">Sala de prensa</button><button onclick="menu2(false);openView('reglas')">Reglas y puntuación</button>
       ${isComm() ? `<button onclick="menu2(false);openView('comi')">Panel del comisionado</button>` : ''}<button onclick="menu2(false);openView('perfil')">Perfil y ajustes</button></div></nav>`;
   m.onclick = e => { if(e.target === m) menu2(false); };
