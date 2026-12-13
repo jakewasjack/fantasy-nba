@@ -3271,6 +3271,9 @@ function airDraw(){ const c = ARC.cx, g = ARC.g, W = 320, H = 220; if(!c || !g) 
   R(-10, AIR.F, W + 20, H - AIR.F + 10, '#7a4a22'); for(let x = 0; x < W; x += 16) R(x, AIR.F, 2, H - AIR.F, '#6b3f1c'); R(-10, AIR.F, W + 20, 2, '#f1e3c8');
   const fx = airX(AIR.FT); for(let y = AIR.F + 3; y < H; y += 6) R(fx, y, 2, 3, '#f1e3c8');
   c.fillStyle = '#f1e3c8'; c.font = 'bold 8px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.fillText('ZONA JORDAN 4,6 m', fx, H - 4); c.textAlign = 'left';
+  // récord de la liga: otra guía en la pista, más lejos que la de Jordan
+  const rc = ARC.record; if(rc && rc.score / 100 > AIR.FT){ const rx = airX(rc.score / 100); if(rx > 2){ for(let y = AIR.F + 3; y < H; y += 6) R(rx, y, 2, 3, '#f8b538');
+    c.fillStyle = '#f8b538'; c.font = 'bold 8px ui-monospace,Menlo,monospace'; const lt = 'RÉCORD ' + airM(rc.score / 100) + ' ' + tag3(rc), lw = c.measureText(lt).width; c.textAlign = 'left'; c.fillText(lt, Math.max(3, Math.min(W - 3 - lw, rx - lw / 2)), H - 15); c.textAlign = 'left'; } }
   // líneas de velocidad en la carrera
   if(g.phase === 'run' && g.s > .55) for(let i = 0; i < 6; i++){ const yy = 130 + ((i * 37 + Math.floor(g.run * 60)) % 55); R(((i * 53 + g.run * 900) % W), yy, 14 + g.s * 16, 1, 'rgba(255,255,255,.25)'); }
   // canasta (el aro se dobla con el mate)
