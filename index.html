@@ -351,9 +351,10 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .h2logo:active{background:none;opacity:.6}
 .h2logo img{width:100%;height:100%;display:block}
 .h2id{min-width:0;flex:1}
-.h2team{font:400 24px/1 var(--font-title);color:var(--greyscale-black100);white-space:nowrap;overflow:hidden}
+.h2team{font:400 24px/1 var(--font-title);color:var(--greyscale-black100);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h2league{font:400 12px/1.3 var(--font-body);color:var(--greyscale-black60);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h2bar .h2league{text-overflow:clip}
+.h2bar .h2league{text-overflow:ellipsis}
+@media (max-width:380px){.h2bar{gap:12px}.h2act{gap:14px}}
 .h2act{display:flex;align-items:center;gap:18px;padding:0 3px;flex:none}
 .h2act button{background:none;border:0;padding:0;width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;position:relative;border-radius:0}
 .h2act button:active{background:none;opacity:.6}
@@ -4179,10 +4180,13 @@ function fitHeader(){ const t = document.querySelector('.h2team'), l = document.
   if(lg) lg.style.width = lg.style.height = '';
   for(let pass = 0; pass < 4; pass++){
     let k = 1; t.style.fontSize = '24px'; l.style.fontSize = '12px'; l.style.marginTop = '3px';
-    for(let i = 0; i < 40 && t.scrollWidth > t.clientWidth + 0.5 && k > 0.55; i++){ k -= 0.02; t.style.fontSize = (24 * k) + 'px'; l.style.fontSize = (12 * k) + 'px'; l.style.marginTop = (3 * k) + 'px'; }
+    for(let i = 0; i < 40 && (t.scrollWidth > t.clientWidth + 0.5 || l.scrollWidth > l.clientWidth + 0.5) && k > 0.7; i++){ k -= 0.02; t.style.fontSize = (24 * k) + 'px'; l.style.fontSize = (12 * k) + 'px'; l.style.marginTop = (3 * k) + 'px'; }
     if(!lg) return;
     const h = Math.round(t.getBoundingClientRect().height + l.getBoundingClientRect().height + 3 * k) + 'px';
-    if(lg.style.width === h) return; lg.style.width = lg.style.height = h; } }
+    if(lg.style.width === h) break; lg.style.width = lg.style.height = h; }
+  // remate: si al cambiar el logo aún sobra un píxel, se encoge un poco más sin tocar el logo
+  let k = parseFloat(t.style.fontSize) / 24;
+  for(let i = 0; i < 10 && (t.scrollWidth > t.clientWidth || l.scrollWidth > l.clientWidth) && k > 0.7; i++){ k -= 0.01; t.style.fontSize = (24 * k) + 'px'; l.style.fontSize = (12 * k) + 'px'; } }
 let _hdrW = innerWidth; // solo el ancho: en iOS el scroll cambia el alto (barra de Safari) y disparaba resize
 window.addEventListener('resize', () => { if(innerWidth === _hdrW) return; _hdrW = innerWidth; fitHeader(); });
 try{ document.fonts && document.fonts.ready.then(() => fitHeader()); }catch(e){}
