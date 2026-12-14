@@ -1843,7 +1843,8 @@ function drawMarket(){
 }
 // Filtros de salud, comunes a Agentes libres y Ranking
 // Media de los últimos 5 partidos jugados (la misma que enseña la fila)
-const f5 = id => { const v = (S.form[id] || []).slice(-5).map(x => x.fp).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+// para ordenar hace falta haber jugado al menos 3 de los 5 (si no, va al final)
+const f5 = id => { const v = (S.form[id] || []).slice(-5).map(x => x.fp).filter(x => x != null); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const injOk = id => { const M = mkState(), r = S.inj[id]; if(!r) return true; return injOut(r) ? !M.noOut : !M.noDtd; };
 const injChecks = () => { const M = mkState(); return `<label class="small muted"><input type="checkbox" ${M.noOut?'checked':''} onchange="mkState().noOut=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin lesionados</label>
       <label class="small muted"><input type="checkbox" ${M.noDtd?'checked':''} onchange="mkState().noDtd=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin dudas</label>`; };
