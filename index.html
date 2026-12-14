@@ -1779,7 +1779,7 @@ function drawMarket(){
   const sorters = { media:(a,b)=>(b.fp??-1)-(a.fp??-1)||b.price-a.price, valor:(a,b)=>b.price-a.price||(b.fp??-1)-(a.fp??-1), barato:(a,b)=>a.price-b.price||(b.fp??-1)-(a.fp??-1),
     partidos:(a,b)=>(T.games[b.team]?.n||0)-(T.games[a.team]?.n||0)||(b.fp??-1)-(a.fp??-1) };
   const all = S.players.filter(p => !T.owner[p.id] && !T.ins.has(p.id) && (!q || p.name.toLowerCase().includes(q)) && (!M.team || p.team===M.team)
-      && (!M.pos || (p.pos||'G-F').includes(M.pos)) && (!M.rookies || p.rookie) && (!M.affordable || p.price <= maxPrice)).sort(sorters[M.sort]);
+      && (!M.pos || (p.pos||'G-F').includes(M.pos)) && (!M.rookies || p.rookie) && (!M.affordable || p.price <= maxPrice) && injOk(p.id)).sort(sorters[M.sort]);
   const list = all.slice(0, 80);
   const stLabel = { pending:'Pendiente', negotiating:'En negociación', confirmed:'Confirmado', frozen:'Congelado · −3M', withdrawn:'Retirado' };
   const mineAll = T.reqs.filter(t => t.user_id === me && t.status !== 'withdrawn');
@@ -1823,6 +1823,7 @@ function drawMarket(){
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px">
       <label class="small muted"><input type="checkbox" id="maf" ${M.affordable?'checked':''} style="width:auto;margin:0 6px 0 0">Solo los que no me dejan en negativo (≤ ${Math.max(maxPrice,0)}M)</label>
       <label class="small muted"><input type="checkbox" id="mrk" ${M.rookies?'checked':''} style="width:auto;margin:0 6px 0 0">Solo rookies</label>
+      ${injChecks()}
     </div>
     <p class="small muted" style="margin:0 0 4px">${all.length} libres${all.length>80?' · se muestran 80':''}</p>
     <ul class="list card" style="padding:0 14px">
@@ -1840,6 +1841,10 @@ function drawMarket(){
   $('#maf').onchange = e => { M.affordable = e.target.checked; drawMarket(); };
   $('#mrk').onchange = e => { M.rookies = e.target.checked; drawMarket(); };
 }
+// Filtros de salud, comunes a Agentes libres y Ranking
+const injOk = id => { const M = mkState(), r = S.inj[id]; if(!r) return true; return injOut(r) ? !M.noOut : !M.noDtd; };
+const injChecks = () => { const M = mkState(); return `<label class="small muted"><input type="checkbox" ${M.noOut?'checked':''} onchange="mkState().noOut=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin lesionados</label>
+      <label class="small muted"><input type="checkbox" ${M.noDtd?'checked':''} onchange="mkState().noDtd=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin dudas</label>`; };
 function mkReset(){ const M = mkState(); const back = M.from === 'equipo' && M.out != null; M.out = null; M.inn = null; M.armed = null; M.from = null; if(back){ S.tab = 'equipo'; render(); setTimeout(() => { const e = $('#luEd'); if(e) e.scrollIntoView({ block:'start' }); }, 60); return; } drawMarket(); window.scrollTo(0,0); }
 function mkPick(id){ const M = mkState();
   if(!M.out){ M.inn = id; M.armed = null; drawMarket(); return window.scrollTo(0,0); }
@@ -2284,7 +2289,7 @@ function mkRow(p, price, notes, btn, warn){ const T = S.td, g = T.games[p.team];
   const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
   const ir = S.inj[p.id];
   return `<li class="mkr">
-    <div class="mkr-l"><div class="mkr-h">${p.rank ? `<span class="mkrk">${p.rank}</span>` : ''}<div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}${warn ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(warn)}" aria-label="${esc(warn)}">${WARN_SVG}</button>` : ''}</div>
+    <div class="mkr-l"><div class="mkr-h">${p.rkPos ? `<span class="mkrk">${p.rkPos}</span>` : ''}<div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}${warn ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(warn)}" aria-label="${esc(warn)}">${WARN_SVG}</button>` : ''}</div>
       <div class="mkr-m"><span class="mkp">${price}M</span>${posBadge(p.pos,1)}<span>${p.team||''}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>
       ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'}${fs[1] ? `<i>${fs[1]}</i>` : ''}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}
       ${notes}</div>
@@ -2301,6 +2306,7 @@ function rankingHTML(){ const T = S.td, me = S.user.id, M = mkState(), R = S.ran
   rows.forEach(x => x.owner = T.owner[x.p.id] || (T.eff || []).includes(x.p.id) && me || null);
   if(f.pos) rows = rows.filter(x => (x.p.pos || '').includes(f.pos));
   if(f.rookies) rows = rows.filter(x => x.p.rookie);
+  rows = rows.filter(x => injOk(x.p.id));
   if(f.who === 'libres') rows = rows.filter(x => !x.owner); else if(f.who === 'mios') rows = rows.filter(x => x.owner === me); else if(f.who === 'liga') rows = rows.filter(x => x.owner);
   if(f.sort === 'media') rows = rows.slice().sort((a, b) => b.r.per_week - a.r.per_week);
   const shown = rows.slice(0, 100), fmt = v => Number(v).toLocaleString('es-ES', { minimumFractionDigits:1, maximumFractionDigits:1 });
@@ -2310,12 +2316,12 @@ function rankingHTML(){ const T = S.td, me = S.user.id, M = mkState(), R = S.ran
     <div class="row"><select aria-label="Ordenar" onchange="${set('sort', 'this.value')}"><option value="total" ${f.sort==='total'?'selected':''}>Orden: acumulado</option><option value="media" ${f.sort==='media'?'selected':''}>Orden: media por jornada</option></select>
       <select aria-label="Posición" style="max-width:130px" onchange="${set('pos', 'this.value')}"><option value="">Posición</option><option value="G" ${f.pos==='G'?'selected':''}>Exterior (G)</option><option value="F" ${f.pos==='F'?'selected':''}>Alero (F)</option><option value="C" ${f.pos==='C'?'selected':''}>Pívot (C)</option></select></div>
     <div class="row"><select aria-label="De quién" onchange="${set('who', 'this.value')}"><option value="">Todos los jugadores</option><option value="libres" ${f.who==='libres'?'selected':''}>Solo agentes libres</option><option value="liga" ${f.who==='liga'?'selected':''}>Solo en plantillas</option><option value="mios" ${f.who==='mios'?'selected':''}>Solo los míos</option></select></div>
-    <div style="margin-bottom:8px"><label class="small muted"><input type="checkbox" ${f.rookies?'checked':''} onchange="${set('rookies', 'this.checked')}" style="width:auto;margin:0 6px 0 0">Solo rookies</label></div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px"><label class="small muted"><input type="checkbox" ${f.rookies?'checked':''} onchange="${set('rookies', 'this.checked')}" style="width:auto;margin:0 6px 0 0">Solo rookies</label>${injChecks()}</div>
     <ul class="list card" style="padding:0 14px">${shown.map(({ r, p, owner }) => {
       const btn = owner === me ? `<span class="tag2 done">Tuyo</span>`
         : owner ? `<button class="b2 s" ${T.tradeLock.has(p.id) ? 'disabled' : ''} onclick="newTrade('${owner}',${p.id})">Ofertar</button>`
         : `<button class="b2 s" onclick="mkState().mode='libres';mkPick(${p.id})">Fichar</button>`;
-      return mkRow({ ...p, rank:r.rank }, owner ? (T.allPaid[p.id] ?? p.price) : p.price,
+      return mkRow({ ...p, rkPos:r.rank }, owner ? (T.allPaid[p.id] ?? p.price) : p.price,
         `<div class="mkrt"><span><b>${fmt(r.total)}</b> acumulado</span><span><b>${fmt(r.per_week)}</b> por jornada</span></div>${owner && owner !== me ? `<div class="small muted" style="margin-top:2px">En ${esc(member(owner).team)}</div>` : ''}`, btn); }).join('') || '<li class="muted">Nadie con ese filtro</li>'}</ul>
     ${rows.length > 100 ? '<p class="small muted">Se muestran los 100 primeros.</p>' : ''}`; }
 function rivalsHTML(){
@@ -4206,7 +4212,7 @@ function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T
 function menu2(open){ const old = $('#h2m'); if(old) old.remove(); document.removeEventListener('keydown', menu2Esc); if(!open) return;
   const tabs = S.tabs2 || [], m = document.createElement('div'); m.id = 'h2m'; m.className = 'h2menu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menú');
   m.innerHTML = `<nav class="h2panel"><div class="top"><div class="h2league">${esc(S.league.name)}</div><button class="x" onclick="menu2(false)" aria-label="Cerrar menú">✕</button></div>
-    <div class="h2nav">${tabs.map(([k, t]) => `<button class="${S.tab === k && !S.view && !(k === 'mercado' && mkState().mode === 'ranking') ? 'on' : ''}" onclick="menu2(false);S.view=null;${k === 'mercado' ? "if(mkState().mode==='ranking')mkState().mode='libres';" : ''}goTab('${k}');window.scrollTo(0,0)">${t}</button>${k === 'mercado' ? `<button class="sub ${S.tab === 'mercado' && !S.view && mkState().mode === 'ranking' ? 'on' : ''}" onclick="menu2(false);S.view=null;mkState().mode='ranking';goTab('mercado');window.scrollTo(0,0)">Ranking de jugadores</button>` : ''}`).join('')}</div>
+    <div class="h2nav">${tabs.map(([k, t]) => `<button class="${S.tab === k && !S.view ? 'on' : ''}" onclick="menu2(false);S.view=null;${k === 'mercado' ? "if(mkState().mode==='ranking')mkState().mode='libres';" : ''}goTab('${k}');window.scrollTo(0,0)">${t}</button>`).join('')}</div>
     <div class="h2sub"><button onclick="menu2(false);openView('hemeroteca')">The Chronicle · hemeroteca</button><button onclick="menu2(false);S.prensaId=null;openView('prensa')">Sala de prensa</button><button onclick="menu2(false);openView('reglas')">Reglas y puntuación</button>
       ${isComm() ? `<button onclick="menu2(false);openView('comi')">Panel del comisionado</button>` : ''}<button onclick="menu2(false);openView('perfil')">Perfil y ajustes</button></div></nav>`;
   m.onclick = e => { if(e.target === m) menu2(false); };
