@@ -1776,7 +1776,7 @@ function drawMarket(){
   const reqBy = {}; T.live.forEach(t => (reqBy[t.player_in] = reqBy[t.player_in] || []).push(t));
   const resBy = {}; T.res.forEach(r => resBy[r.player_id] = r.user_id);
   const q = M.q.toLowerCase();
-  const sorters = { media:(a,b)=>(b.fp??-1)-(a.fp??-1)||b.price-a.price, valor:(a,b)=>b.price-a.price||(b.fp??-1)-(a.fp??-1), barato:(a,b)=>a.price-b.price||(b.fp??-1)-(a.fp??-1),
+  const sorters = { forma:(a,b)=>(f5(b.id)??-1)-(f5(a.id)??-1)||(b.fp??-1)-(a.fp??-1), media:(a,b)=>(b.fp??-1)-(a.fp??-1)||b.price-a.price, valor:(a,b)=>b.price-a.price||(b.fp??-1)-(a.fp??-1), barato:(a,b)=>a.price-b.price||(b.fp??-1)-(a.fp??-1),
     partidos:(a,b)=>(T.games[b.team]?.n||0)-(T.games[a.team]?.n||0)||(b.fp??-1)-(a.fp??-1) };
   const all = S.players.filter(p => !T.owner[p.id] && !T.ins.has(p.id) && (!q || p.name.toLowerCase().includes(q)) && (!M.team || p.team===M.team)
       && (!M.pos || (p.pos||'G-F').includes(M.pos)) && (!M.rookies || p.rookie) && (!M.affordable || p.price <= maxPrice) && injOk(p.id)).sort(sorters[M.sort]);
@@ -1817,7 +1817,7 @@ function drawMarket(){
     <div class="row"><input id="mq" placeholder="Buscar jugador" value="${esc(M.q)}">
       <select id="mteam" style="max-width:104px"><option value="">Equipo</option>${TEAMS.map(t=>`<option ${M.team===t?'selected':''}>${t}</option>`).join('')}</select></div>
     <div class="row">
-      <select id="msort" aria-label="Ordenar"><option value="media" ${M.sort==='media'?'selected':''}>Orden: FPPG (media fantasy)</option><option value="partidos" ${M.sort==='partidos'?'selected':''}>Orden: partidos esta jornada</option><option value="valor" ${M.sort==='valor'?'selected':''}>Orden: caros primero</option><option value="barato" ${M.sort==='barato'?'selected':''}>Orden: baratos primero</option></select>
+      <select id="msort" aria-label="Ordenar"><option value="media" ${M.sort==='media'?'selected':''}>Orden: FPPG (media fantasy)</option><option value="forma" ${M.sort==='forma'?'selected':''}>Orden: media últimos 5</option><option value="partidos" ${M.sort==='partidos'?'selected':''}>Orden: partidos esta jornada</option><option value="valor" ${M.sort==='valor'?'selected':''}>Orden: caros primero</option><option value="barato" ${M.sort==='barato'?'selected':''}>Orden: baratos primero</option></select>
       <select id="mpos" aria-label="Posición" style="max-width:130px"><option value="">Posición</option><option value="G" ${M.pos==='G'?'selected':''}>Exterior (G)</option><option value="F" ${M.pos==='F'?'selected':''}>Alero (F)</option><option value="C" ${M.pos==='C'?'selected':''}>Pívot (C)</option></select>
     </div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px">
@@ -1842,6 +1842,8 @@ function drawMarket(){
   $('#mrk').onchange = e => { M.rookies = e.target.checked; drawMarket(); };
 }
 // Filtros de salud, comunes a Agentes libres y Ranking
+// Media de los últimos 5 partidos jugados (la misma que enseña la fila)
+const f5 = id => { const v = (S.form[id] || []).slice(-5).map(x => x.fp).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 const injOk = id => { const M = mkState(), r = S.inj[id]; if(!r) return true; return injOut(r) ? !M.noOut : !M.noDtd; };
 const injChecks = () => { const M = mkState(); return `<label class="small muted"><input type="checkbox" ${M.noOut?'checked':''} onchange="mkState().noOut=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin lesionados</label>
       <label class="small muted"><input type="checkbox" ${M.noDtd?'checked':''} onchange="mkState().noDtd=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin dudas</label>`; };
@@ -2309,11 +2311,12 @@ function rankingHTML(){ const T = S.td, me = S.user.id, M = mkState(), R = S.ran
   rows = rows.filter(x => injOk(x.p.id));
   if(f.who === 'libres') rows = rows.filter(x => !x.owner); else if(f.who === 'mios') rows = rows.filter(x => x.owner === me); else if(f.who === 'liga') rows = rows.filter(x => x.owner);
   if(f.sort === 'media') rows = rows.slice().sort((a, b) => b.r.per_week - a.r.per_week);
+  if(f.sort === 'forma') rows = rows.slice().sort((a, b) => (f5(b.p.id) ?? -1) - (f5(a.p.id) ?? -1));
   const shown = rows.slice(0, 100), fmt = v => Number(v).toLocaleString('es-ES', { minimumFractionDigits:1, maximumFractionDigits:1 });
   const set = (k, v) => `mkState().rf.${k}=${v};drawMarket()`;
   return `<h2>Ranking de jugadores</h2>
     <p class="small muted" style="margin:-4px 0 10px">Lo que ha sumado cada jugador en lo que va de temporada, jornada a jornada, como si hubiera sido titular.</p>
-    <div class="row"><select aria-label="Ordenar" onchange="${set('sort', 'this.value')}"><option value="total" ${f.sort==='total'?'selected':''}>Orden: acumulado</option><option value="media" ${f.sort==='media'?'selected':''}>Orden: media por jornada</option></select>
+    <div class="row"><select aria-label="Ordenar" onchange="${set('sort', 'this.value')}"><option value="total" ${f.sort==='total'?'selected':''}>Orden: acumulado</option><option value="media" ${f.sort==='media'?'selected':''}>Orden: media por jornada</option><option value="forma" ${f.sort==='forma'?'selected':''}>Orden: media últimos 5</option></select>
       <select aria-label="Posición" style="max-width:130px" onchange="${set('pos', 'this.value')}"><option value="">Posición</option><option value="G" ${f.pos==='G'?'selected':''}>Exterior (G)</option><option value="F" ${f.pos==='F'?'selected':''}>Alero (F)</option><option value="C" ${f.pos==='C'?'selected':''}>Pívot (C)</option></select></div>
     <div class="row"><select aria-label="De quién" onchange="${set('who', 'this.value')}"><option value="">Todos los jugadores</option><option value="libres" ${f.who==='libres'?'selected':''}>Solo agentes libres</option><option value="liga" ${f.who==='liga'?'selected':''}>Solo en plantillas</option><option value="mios" ${f.who==='mios'?'selected':''}>Solo los míos</option></select></div>
     <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px"><label class="small muted"><input type="checkbox" ${f.rookies?'checked':''} onchange="${set('rookies', 'this.checked')}" style="width:auto;margin:0 6px 0 0">Solo rookies</label>${injChecks()}</div>
