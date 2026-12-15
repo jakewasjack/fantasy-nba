@@ -426,6 +426,7 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .reqs{flex-wrap:nowrap!important;gap:5px!important}.reqs .req{white-space:nowrap;padding:3px 8px!important;font-size:12.5px!important;gap:5px!important}
 .mkr{display:flex!important;align-items:center!important;gap:12px;padding:16px 0!important}
 .mkr-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.mkerr{border:1px solid rgba(214,69,69,.4);background:rgba(214,69,69,.08);color:#8f2525;border-radius:14px;padding:12px 14px;margin:14px 0;line-height:1.4}
 .mkrk{flex:none;min-width:26px;height:22px;padding:0 6px;border-radius:6px;background:var(--text-primary,#303030);color:#fff;font:700 12px/22px var(--font-body,system-ui);text-align:center;margin-right:8px}
 .mkrt{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--muted)}.mkrt span{white-space:nowrap}.mkrt b{color:var(--text-primary,#303030);font-size:15px}
 .mkr-n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1778,7 +1779,7 @@ function drawMarket(){
   const q = M.q.toLowerCase();
   const sorters = { forma:(a,b)=>(f5(b.id)??-1)-(f5(a.id)??-1)||(b.fp??-1)-(a.fp??-1), media:(a,b)=>(b.fp??-1)-(a.fp??-1)||b.price-a.price, valor:(a,b)=>b.price-a.price||(b.fp??-1)-(a.fp??-1), barato:(a,b)=>a.price-b.price||(b.fp??-1)-(a.fp??-1),
     partidos:(a,b)=>(T.games[b.team]?.n||0)-(T.games[a.team]?.n||0)||(b.fp??-1)-(a.fp??-1) };
-  const all = S.players.filter(p => !T.owner[p.id] && !T.ins.has(p.id) && (!q || p.name.toLowerCase().includes(q)) && (!M.team || p.team===M.team)
+  const all = S.players.filter(p => !T.owner[p.id] && !T.ins.has(p.id) && !(M.rej || {})[p.id] && (!q || p.name.toLowerCase().includes(q)) && (!M.team || p.team===M.team)
       && (!M.pos || (p.pos||'G-F').includes(M.pos)) && (!M.rookies || p.rookie) && (!M.affordable || p.price <= maxPrice) && injOk(p.id)).sort(sorters[M.sort]);
   const list = all.slice(0, 80);
   const stLabel = { pending:'Pendiente', negotiating:'En negociación', confirmed:'Confirmado', frozen:'Congelado · −3M', withdrawn:'Retirado' };
@@ -1788,7 +1789,7 @@ function drawMarket(){
   $('#tab').innerHTML = `${negWarn()}
     <div class="card" style="margin-top:12px">
       <div class="between"><div class="name">Mercado · jornada ${T.week.week_no}</div><span class="pill">Saldo ${T.bal}M</span></div>
-      <div class="small muted">Los cambios entran en la jornada ${T.week.week_no} y se confirman al cierre: ${fmtLock(T.week)}. Nadie ve lo que pides, salvo que otro equipo quiera al mismo jugador: entonces se abre la mesa de negociación${T.week.week_no >= 3 ? ` (solo hasta 24 h antes del cierre; después, se lo queda quien lo pidió primero)` : ''}.</div>
+      <div class="small muted">Los cambios entran en la jornada ${T.week.week_no} y se confirman al cierre: ${fmtLock(T.week)}. Nadie ve lo que pides, salvo que otro equipo quiera al mismo jugador: entonces se abre la mesa de negociación${T.week.week_no >= 3 ? ` (solo hasta 24 h antes del cierre; después, si ya lo ha pedido otro equipo, tu fichaje se rechaza al confirmarlo)` : ''}.</div>
       <div class="small" style="margin-top:8px"><b>Cada fichaje es un cambio:</b> sueltas a uno de los tuyos y recuperas lo que pagaste por él. Con tu saldo de ${T.bal}M ${M.out ? `y los ${T.paid[M.out]}M de ${pname(M.out)}` : 'y soltando a tu jugador más caro'} puedes fichar sin quedar en negativo a alguien de hasta <b>${Math.max(maxPrice,0)}M</b>. Puedes pasarte, pero tendrás que cuadrar antes del cierre: si no, se anulan tus últimos fichajes.</div>
       ${(()=>{ const have = T.vouchers.filter(v=>v.holder===me&&!v.used_at), owe = T.vouchers.filter(v=>v.debtor===me&&!v.used_at); return have.length||owe.length ? `<div class="small" style="margin-top:8px"><b>Preferencias:</b> ${[...have.map(v=>'tienes una sobre '+esc(member(v.debtor).team)), ...owe.map(v=>'le debes una a '+esc(member(v.holder).team))].join(' · ')}</div>` : ''; })()}
     </div>
@@ -1802,6 +1803,7 @@ function drawMarket(){
     ${rooms.length ? `<h2>Negociaciones abiertas en la liga</h2><ul class="list card" style="padding:0 14px">${rooms.map(([pid,ts])=>`<li>
         <div class="grow"><div class="name">${pname(pid)}</div><div class="small muted">${ts.map(t=>esc(member(t.user_id).team)).join(' vs ')}</div></div>
         <button class="sm ghost" onclick="openRoom(${pid})">Ver la mesa</button></li>`).join('')}</ul>` : ''}
+    ${M.err ? `<div class="mkerr" id="mkerr" role="alert"><b>Fichaje rechazado.</b> ${esc(M.err)}<br><span class="small">${M.out ? 'Elige otro jugador de la lista.' : 'Elige otro agente libre.'}</span></div>` : ''}
     ${chooser ? `
       <h2>¿Quién sale por ${pname(M.inn)}? <span class="small muted">· cuesta ${price(M.inn)}M</span></h2>
       <p class="small muted">Elige a quién sueltas. Arriba, los que no te dejan en negativo.</p>
@@ -1848,8 +1850,8 @@ const f5 = id => { const v = (S.form[id] || []).slice(-5).map(x => x.fp).filter(
 const injOk = id => { const M = mkState(), r = S.inj[id]; if(!r) return true; return injOut(r) ? !M.noOut : !M.noDtd; };
 const injChecks = () => { const M = mkState(); return `<label class="small muted"><input type="checkbox" ${M.noOut?'checked':''} onchange="mkState().noOut=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin lesionados</label>
       <label class="small muted"><input type="checkbox" ${M.noDtd?'checked':''} onchange="mkState().noDtd=this.checked;drawMarket()" style="width:auto;margin:0 6px 0 0">Sin dudas</label>`; };
-function mkReset(){ const M = mkState(); const back = M.from === 'equipo' && M.out != null; M.out = null; M.inn = null; M.armed = null; M.from = null; if(back){ S.tab = 'equipo'; render(); setTimeout(() => { const e = $('#luEd'); if(e) e.scrollIntoView({ block:'start' }); }, 60); return; } drawMarket(); window.scrollTo(0,0); }
-function mkPick(id){ const M = mkState();
+function mkReset(){ const M = mkState(); M.err = null; const back = M.from === 'equipo' && M.out != null; M.out = null; M.inn = null; M.armed = null; M.from = null; if(back){ S.tab = 'equipo'; render(); setTimeout(() => { const e = $('#luEd'); if(e) e.scrollIntoView({ block:'start' }); }, 60); return; } drawMarket(); window.scrollTo(0,0); }
+function mkPick(id){ const M = mkState(); M.err = null;
   if(!M.out){ M.inn = id; M.armed = null; drawMarket(); return window.scrollTo(0,0); }
   if(M.armed !== id){ M.armed = id; drawMarket(); return toast(`Pulsa "Confirmar": entra ${S.byId[id].name}, ${M.out < 0 ? 'para un puesto libre' : 'sale ' + S.byId[M.out]?.name}`); }
   mkDo(M.out, id); }
@@ -1860,8 +1862,11 @@ async function mkDo(out, inn){
   const { data, error } = out < 0 ? await sb.rpc('request_sign', { p_league:S.league.id, p_hole:out, p_in:inn })
     : await sb.rpc('request_swap', { p_league:S.league.id, p_out:out, p_in:inn });
   const M = mkState(); M.armed = null;
+  // fichaje tardío rechazado al confirmar: se queda en el mercado para elegir otro al momento
+  if(error && /ha rechazado tu oferta/.test(error.message || '')){ M.rej = M.rej || {}; M.rej[inn] = 1; if(M.inn === inn) M.inn = null; M.err = error.message;
+    drawMarket(); const e = $('#mkerr'); if(e) e.scrollIntoView({ block:'center' }); return; }
   if(error){ drawMarket(); return fail(error); }
-  M.out = null; M.inn = null; S.td = null; S.lu = null;
+  M.err = null; M.out = null; M.inn = null; S.td = null; S.lu = null;
   await loadTD();
   if(data === 'negotiating'){ toast('Otro equipo también lo quiere: se abre la negociación'); S.room = inn; render(); return window.scrollTo(0,0); }
   toast('Fichaje pendiente: ya puedes alinearlo'); render();
@@ -2324,7 +2329,7 @@ function rankingHTML(){ const T = S.td, me = S.user.id, M = mkState(), R = S.ran
     <ul class="list card" style="padding:0 14px">${shown.map(({ r, p, owner }) => {
       const btn = owner === me ? `<span class="tag2 done">Tuyo</span>`
         : owner ? `<button class="b2 s" ${T.tradeLock.has(p.id) ? 'disabled' : ''} onclick="newTrade('${owner}',${p.id})">Ofertar</button>`
-        : `<button class="b2 s" onclick="mkState().mode='libres';mkPick(${p.id})">Fichar</button>`;
+        : (M.rej || {})[p.id] ? `<span class="tag2 done">No disponible</span>` : `<button class="b2 s" onclick="mkState().mode='libres';mkPick(${p.id})">Fichar</button>`;
       return mkRow({ ...p, rkPos:r.rank }, owner ? (T.allPaid[p.id] ?? p.price) : p.price,
         `<div class="mkrt"><span><b>${fmt(r.total)}</b> acumulado</span><span><b>${fmt(r.per_week)}</b> por jornada</span></div>${owner && owner !== me ? `<div class="small muted" style="margin-top:2px">En ${esc(member(owner).team)}</div>` : ''}`, btn); }).join('') || '<li class="muted">Nadie con ese filtro</li>'}</ul>
     ${rows.length > 100 ? '<p class="small muted">Se muestran los 100 primeros.</p>' : ''}`; }
