@@ -427,6 +427,8 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .mkr{display:flex!important;align-items:center!important;gap:12px;padding:16px 0!important}
 .mkr-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .mkerr{border:1px solid rgba(214,69,69,.4);background:rgba(214,69,69,.08);color:#8f2525;border-radius:14px;padding:12px 14px;margin:14px 0;line-height:1.4}
+.tava{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);white-space:nowrap}.tava b{color:var(--text-primary,#303030);font-size:16px}
+.tava .ok{color:#2e9e5b}.tava .ko{color:#D64545}.tava .eq{color:var(--muted)}.tava b.ok,.tava b.ko,.tava b.eq{font-size:13px}
 .mkrk{flex:none;min-width:26px;height:22px;padding:0 6px;border-radius:6px;background:var(--text-primary,#303030);color:#fff;font:700 12px/22px var(--font-body,system-ui);text-align:center;margin-right:8px}
 .mkrt{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:var(--muted)}.mkrt span{white-space:nowrap}.mkrt b{color:var(--text-primary,#303030);font-size:15px}
 .mkr-n{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1625,11 +1627,16 @@ function drawTeam(){
   const ready = luReady();
   const status = !T.week ? '' : L.dirty ? (L.saved || L.from ? 'Cambios sin guardar' : 'Propuesta sin guardar') : L.from ? `Se mantiene la de la jornada ${L.from}` : 'Guardada';
   const tot = L.starters.reduce((a,id)=>a+(T.games[S.byId[id]?.team]?.n||0),0);
+  // Media del equipo: media de las medias de los últimos 5 de los que puntúan enteros (quinteto titular y sexto)
+  const avgOf = id => { const v = (S.form[id] || []).slice(-5).map(x => x.fp).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const tIds = L.starters.concat(L.bench.slice(0, 1)).filter(id => id > 0), tAv = tIds.map(avgOf).filter(v => v != null), tFp = tIds.map(id => S.byId[id]?.fp).filter(v => v != null);
+  const teamAvg = tAv.length ? Math.round(tAv.reduce((a, b) => a + b, 0) / tAv.length) : null, teamFp = tFp.length ? tFp.reduce((a, b) => a + b, 0) / tFp.length : null;
+  const teamTrend = teamAvg == null || !teamFp ? '' : teamAvg >= teamFp * 1.05 ? '<b class="ok">▲</b>' : teamAvg <= teamFp * .95 ? '<b class="ko">▼</b>' : '<b class="eq">=</b>';
   $('#tab').innerHTML = `${negWarn()}
     ${pistaOn() ? `<div id="pista">${S.pista && S.pista.league === S.league.id ? '' : '<div class="pista-card"><span class="small muted">Cargando la pista…</span></div>'}</div>` : ''}
     ${slOn ? `<div id="luEd" class="slsec">
       <div class="pista-h" style="margin:0"><div class="t" style="white-space:nowrap">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div>
-      ${status ? `<span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap;display:inline-block;margin-top:8px">${status}</span>` : ''}
+      <div style="display:flex;gap:12px;align-items:center;margin-top:8px;flex-wrap:wrap">${teamAvg != null ? `<span class="tava">Media equipo <b>${teamAvg}</b> ${teamTrend}</span>` : ''}${status ? `<span class="pill ${L.dirty?'':'ok'}" style="white-space:nowrap;display:inline-block">${status}</span>` : ''}</div>
       <div class="small muted" style="margin-top:6px">${T.week ? 'Hasta ' + fmtLock(T.week) + '. Nadie la ve antes del cierre. Partidos de la J' + T.week.week_no + ' y forma de los últimos 5. Para cambiar o despedir a un jugador, toca su nombre.' : ''}</div>
     </div>` : `
     <div class="card" id="luEd" style="margin-top:12px;scroll-margin-top:120px">
@@ -1660,6 +1667,7 @@ function drawTeam(){
           `<button class="tg xs" onclick="luMove(${id},-1)" ${i===1?'disabled':''} aria-label="Subir prioridad" title="Subir prioridad">▲</button><button class="tg xs" onclick="luMove(${id},1)" ${i===L.bench.length-1?'disabled':''} aria-label="Bajar prioridad" title="Bajar prioridad">▼</button><button class="tg xs" onclick="luSixth(${id})" aria-label="Hacer sexto hombre" title="Hacer sexto hombre">6º</button><button class="tg xs" onclick="luStart(${id})" aria-label="Hacer titular" title="Subir al quinteto">↑</button>`, true) + strip(id); }).join('') || '<li class="muted">Banquillo vacío</li>'}
     </ul>
     `}
+    <p class="small muted">La media del equipo es la media de los últimos 5 partidos de tu quinteto titular y tu sexto hombre, los que puntúan enteros; la flecha la compara con su media de la temporada.</p>
     <p class="small muted">Los suplentes suman el 20% de su media. Si un titular no juega en toda la semana, entra al 100% el primer suplente que comparta su posición (los de dos colores valen para ambas). Si no hay ninguno, ese hueco no puntúa. Por el sexto hombre entra el primero disponible, sea de la posición que sea. Va por tu orden, pero si un híbrido hace falta para cubrir un hueco que nadie más puede cubrir, pasa por delante.</p>
     ${pistaOn() && !V2 ? `<h2>Gestión</h2><div class="card">${teamMoney()}</div>` : ''}
     <p class="small muted">Toca el nombre de un jugador para cambiarlo por un agente libre o despedirlo. Un puesto libre cuenta 0 donde esté (el banquillo no lo cubre) y cuesta 1M por cada cierre de jornada que siga libre.</p>
