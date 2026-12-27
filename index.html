@@ -416,6 +416,15 @@ button.tg.xs{min-width:32px;height:30px;padding:0 8px!important;font-size:12px!i
 .slb{display:flex;gap:6px;margin-top:auto;padding-top:12px}
 button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!important;border-radius:10px!important}
 .slx{position:absolute;top:20px;right:20px;width:22px;height:22px;padding:0!important;border:0!important;background:none!important;display:flex;align-items:center;justify-content:center}.slx svg{width:22px;height:22px;display:block}
+/* Ilustración de Plantilla: busto arriba a la derecha, estado abajo a la derecha y hero de jornada */
+.bst{position:absolute;right:0;top:0;width:92px;height:100px;border-radius:0 16px 0 18px;pointer-events:none}
+.slc.ill .slname,.slc.ill .slmeta,.slc.ill .slg{max-width:calc(100% - 80px)}.slc.ill .slname{line-height:27px}.slc.ill .slmeta{gap:6px}
+html .slc.ill .slg{font-size:11.5px!important;letter-spacing:-.02em}.slc.ill .slx{top:auto;bottom:27px}
+.jhero{position:relative;height:320px;margin:0 calc(-1 * var(--space-20));overflow:hidden;background:#0b100f;cursor:pointer}.jhero canvas{width:100%;height:100%;display:block}
+.jhero .tx{position:absolute;left:0;right:0;top:20px;text-align:center;color:#fff;pointer-events:none}
+.jhero .tx b{display:block;font:400 38px/1 'Anton SC',Impact,sans-serif;text-transform:uppercase;text-shadow:0 2px 0 #17120f}
+.jhero .tx span{display:inline-block;margin-top:6px;padding:0 20px;font-size:15px;line-height:1.35;text-shadow:0 0 6px #0b100f,0 0 2px #0b100f}
+#jmbar{position:sticky;z-index:11;margin:0 calc(-1 * var(--space-20))}
 .slov{position:absolute;inset:0;border-radius:16px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:2}
 .slov-x{position:absolute;top:12px;right:12px;width:36px;height:36px;padding:0!important;font-size:18px!important;background:none!important;border:0!important;color:var(--text-primary)!important}
 .slov-b{width:100%}.slov-n{font-weight:700;font-size:16px;text-align:center;margin-bottom:12px}.slov-b .row{display:flex;flex-direction:column;gap:10px;width:100%}.slov-b button{width:100%;min-height:44px}
@@ -1042,11 +1051,12 @@ async function loadPista(force){
     const left = {}; (gl.data || []).filter(g => new Date(g.tipoff) > new Date()).forEach(g => [g.home_team, g.away_team].forEach(t => left[t] = (left[t] || 0) + 1));
     const rows = (ws.data || []).slice().sort((a,b) => (a.rank ?? 99) - (b.rank ?? 99));
     const games = {}; (wg.data || []).forEach(x => games[x.team] = x.n);
-    S.pista = { league:S.league.id, at:Date.now(), wk, rows, me: rows.find(r => r.user_id === S.user.id), games, left, sel:null };
-  } catch(e){ S.pista = null; box.innerHTML = ''; return; }
+    S.pista = { league:S.league.id, at:Date.now(), wk, rows, me: rows.find(r => r.user_id === S.user.id), games, left, tips:gl.data || [], sel:null };
+  } catch(e){ S.pista = null; jheroDraw(); box.innerHTML = ''; return; }
   drawPista();
 }
 function drawPista(){
+  jheroDraw();
   const box = $('#pista'), P = S.pista; if(!box || !P) return;
   if(!P.wk){ box.innerHTML = ''; return; }
   const x = P.me, d = x && x.detail;
@@ -1072,6 +1082,47 @@ function drawPista(){
     <div class="row" style="margin-top:10px"><button class="sm" onclick="S.jw=${P.wk};openJornada('box')">Box score</button><button class="sm ghost" onclick="pistaEdit()">Editar alineación</button></div>
   </div>`;
 }
+// ---------- Ilustración de Plantilla (bustos y hero de jornada) ----------
+// Se dibuja en el dispositivo con assets/ilustra.js. Activa para toda la liga con leagues.ui.ilustra; mientras tanto, solo para el comisionado. ?ilustra=0/1 la fuerza.
+const IL_V = 1;
+function ilOn(){ const m = /[?&]ilustra=([01])/.exec(location.search); if(m) return m[1] === '1'; return V2 && pistaOn() && !!S.league && (!!(S.league.ui && S.league.ui.ilustra) || isComm()); }
+let _ilP = null;
+function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/ilustra.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })
+  .then(() => document.fonts ? document.fonts.load("24px 'Anton SC'").catch(() => {}) : null)); }
+const ilPlayer = (id, cap) => { const p = S.byId[id] || {}; return { id, pos:p.pos, no:p.num, col:NBA_COL[p.team] || ['#595959', '#ACACAC'], cap }; };
+// Bustos: se dibujan una vez y los repintados reutilizan el canvas
+function ilBusts(old){ if(!ilOn()) return;
+  document.querySelectorAll('.bst').forEach(c => { const o = old && old[c.dataset.p]; if(o && o !== c) c.replaceWith(o); });
+  ilLoad().then(() => document.querySelectorAll('.bst:not([data-on])').forEach(c => { ILU.bust(c, ilPlayer(+c.dataset.p)); c.dataset.on = 1; }), () => {}); }
+// Hero: el quinteto de la jornada en juego, desde el cierre de alineaciones hasta que la jornada es final
+const JH = { t0:0, seen:0, raf:0, js:null, key:'' };
+function jheroHTML(){ return ilOn() ? `<div id="jhero" class="jhero" ${localGet('jhero') === '0' ? 'hidden' : ''} onclick="jheroPlay(true)"><canvas role="img" aria-label="Tu quinteto titular, ilustrado"></canvas><div class="tx"></div></div><div id="jmbar"></div>` : ''; }
+function jheroText(P, ids){
+  const now = Date.now(), teams = {}; ids.forEach(id => { const t = S.byId[id]?.team; if(t) (teams[t] = teams[t] || []).push(id); });
+  const gs = (P.tips || []).flatMap(g => [g.home_team, g.away_team].flatMap(t => (teams[t] || []).map(id => ({ id, at:+new Date(g.tipoff) })))).sort((a, b) => a.at - b.at);
+  const next = gs.filter(g => g.at > now), live = gs.filter(g => g.at <= now && now - g.at < 9e6), pt = n => n + (n === 1 ? ' partido' : ' partidos');
+  const who = l => { const n = [...new Set(l.map(g => g.id))].map(lastName); return { n:n.length, t: n.length < 3 ? n.join(' y ') : `${n[0]} y ${n.length - 1} más` }; };
+  if(!gs.length) return 'Tu quinteto no tiene partidos esta jornada';
+  if(live.length) return `En juego: ${who(live).t}${next.length ? `<br>Después ${next.length === 1 ? 'queda' : 'quedan'} ${pt(next.length)}` : ''}`;
+  if(!next.length) return 'Tu quinteto ya lo ha jugado todo';
+  const fit = next.filter(g => !(S.inj[g.id] && injOut(S.inj[g.id]))), l = fit.length ? fit : next; // no se anuncia a quien está de baja
+  const f = l.filter(g => g.at === l[0].at), w = who(f), d = new Date(l[0].at), hr = d.getHours(), day = x => new Date(x - 288e5).toDateString();
+  const when = `${day(d) === day(now) ? (hr < 8 ? 'esta noche' : 'hoy') : 'el ' + d.toLocaleDateString('es-ES', { weekday:'long' })} a ${hr % 12 === 1 && hr < 12 ? 'la' : 'las'} ${hr}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return next.length === gs.length ? `${pt(gs.length)} para tu quinteto<br>${w.n > 1 ? 'Abren' : 'Abre'} ${w.t}, ${when}` : `${next.length === 1 ? 'Queda' : 'Quedan'} ${pt(next.length)}<br>${next.length === 1 ? 'Juega' : w.n > 1 ? 'Siguen' : 'Sigue'} ${w.t}, ${when}`; }
+function jheroDraw(){ const el = $('#jhero'); if(!el) return; const P = S.pista, d = P && P.wk && P.me && P.me.detail;
+  const ids = d && d.slots && !d.closed ? d.slots.filter(s => s.slot === 'titular' && s.player > 0).map(s => s.player) : [];
+  el.hidden = !ids.length; localSet('jhero', ids.length ? '1' : '0'); if(!ids.length) return;
+  const key = S.league.id + '|' + P.wk + '|' + ids + '|' + d.captain;
+  el.querySelector('.tx').innerHTML = `<b>Jornada ${P.wk}</b><span>${jheroText(P, ids)}</span>`;
+  ilLoad().then(() => { const fresh = JH.key !== key || !JH.js; if(fresh){ JH.key = key; JH.js = ILU.lineup(ids.map(id => ilPlayer(id, id === d.captain))); } jheroPlay(fresh); }, () => { el.hidden = true; }); }
+// Al entrar, la presentación; luego respiran unos segundos y se paran para no gastar batería. Si acabas de verla (menos de un minuto), sale ya formada.
+function jheroPlay(again){ const el = $('#jhero'); if(!el || el.hidden || !JH.js) return; const now = performance.now();
+  if(again || now - JH.seen > 60000) JH.t0 = now; else if(!JH.raf && now - JH.t0 > 4000) JH.t0 = now - 4000;
+  if(!JH.raf) JH.raf = requestAnimationFrame(jheroTick); }
+function jheroTick(now){ JH.raf = 0; const el = $('#jhero'), cv = el && el.querySelector('canvas'); if(!cv || el.hidden || !JH.js) return;
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, t = calm ? 4 : Math.max(0, (now - JH.t0) / 1000);
+  if(!cv._at || now - cv._at > (t < 3 ? 30 : 75)){ if(!cv._at || el.getBoundingClientRect().bottom > 0) ILU.hero(cv, JH.js, t); cv._at = now; }
+  JH.seen = now; if(!calm && t < 24) JH.raf = requestAnimationFrame(jheroTick); }
 function pistaEdit(){ const el = $('#luEd'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
 function pistaTap(id){ if(!S.pista) return; S.pj = id; openView('jugador'); }
 // ---------- Copa NBA: bracket 4-2-1 (cuartos 1, semis 2, final 3; desempate = puntos totales de la final) ----------
@@ -1558,6 +1609,7 @@ function mbarHTML(){ const T = S.td;
     <i aria-hidden="true">i</i></div>`; }
 function drawTeam(){
   const winY = window.scrollY, hadTab = !!document.querySelector('#luEd'), oldPista = $('#pista') ? $('#pista').innerHTML : '';
+  const oldHero = $('#jhero'), oldBst = {}; document.querySelectorAll('.bst[data-on]').forEach(c => oldBst[c.dataset.p] = c);
   const slKeep = { st: $('#sl-st')?.scrollLeft || 0, bn: $('#sl-bn')?.scrollLeft || 0 };
   const L = S.lu, T = S.td;
   const reqIn = id => T.mineLive.find(t => t.player_in === id);
@@ -1585,6 +1637,7 @@ function drawTeam(){
       ${formBlock(id, bench)}${tag(id) ? `<div class="lr2-st">${tag(id)}</div>` : ''}${S.inj[id] ? `<div class="lr2-inj ${injOut(S.inj[id]) ? '' : 'q'}">✚ ${esc(injText(S.inj[id]))}</div>` : ''}</li>`;
   // ---- Prototipo slider (?slider=1): tarjetas en filas horizontales ----
   const slOn = !/[?&]slider=0/.test(location.search) && (/[?&]slider=1/.test(location.search) || !!(S.league.ui && S.league.ui.slider));
+  const il = slOn && ilOn();
   const slCard = (id, role, acts, extra) => {
     if(id < 0){ const rel = (T.relByHole || {})[id]; return `<div class="slc hole ${extra||''}">${role ? `<div class="slmeta">${role}</div>` : ''}
       <svg class="slh-ic" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#ACACAC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="12" rx="3"/><path d="M6 27h36"/><path d="M10 27v12M38 27v12M12 22v5M36 22v5"/></g></svg>
@@ -1599,11 +1652,11 @@ function drawTeam(){
     const corner = r ? `<button class="slx" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(r))}" aria-label="${esc(injText(r))}">${injIcon(id)}</button>`
       : pendTxt ? `<button class="slx" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(pendTxt)}" aria-label="${esc(pendTxt)}"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x=".5" y=".5" width="15" height="15" rx="3.5" fill="#fff" stroke="#ACACAC"/><path d="M5 3.5h6M5 12.5h6M5.6 3.5c0 2.2 2.4 2.9 2.4 4.5S5.6 10.3 5.6 12.5M10.4 3.5c0 2.2-2.4 2.9-2.4 4.5s2.4 2.3 2.4 4.5" fill="none" stroke="#838383" stroke-width="1.2" stroke-linecap="round"/></svg></button>` : '';
     const open = L.open === id ? `<div class="slov" onclick="event.stopPropagation()"><button class="slov-x" onclick="luOpen(${id})" aria-label="Cerrar">✕</button><div class="slov-b"><div class="slov-n">${esc(rawName(id))}</div>${strip(id).replace(/<\/?li[^>]*>/g, '')}</div></div>` : '';
-    return `<div class="slc ${extra||''}" data-id="${id}">${corner}
+    return `<div class="slc ${extra||''} ${il ? 'ill' : ''}" data-id="${id}">${il ? `<canvas class="bst" data-p="${id}" aria-hidden="true"></canvas>` : ''}${corner}
       <button class="lnk slname" onclick="luOpen(${id})" data-full="${esc(rawName(id))}" data-init="${esc(slInit(id))}" data-last="${esc(slLast(id))}">${esc(rawName(id))}</button>
-      <div class="slmeta">${posBadge(posOf(id), true)}${role}<span>${esc(pl.team||'')}${T.cost[id] != null ? ' · ' + T.cost[id] + 'M' : ''}${fp != null ? ' · ' + Math.round(fp) + ' FPPG' : ''}</span></div>
-      <div class="small slg">${gm ? `<b>${gm.n} ${gm.n === 1 ? 'partido' : 'partidos'}</b> <span class="muted">${esc(gm.rivals)}</span>` : T.week ? '<span style="color:var(--bad)">Sin partidos</span>' : ''}</div>
-      <div class="slf"><div class="lbl">Últimos 5:</div><div class="lbl c">${st}Media</div>
+      <div class="slmeta">${posBadge(posOf(id), true)}${role}<span>${esc(pl.team||'')}${T.cost[id] != null ? ' · ' + T.cost[id] + 'M' : ''}${fp != null && !il ? ' · ' + Math.round(fp) + ' FPPG' : ''}</span></div>
+      <div class="small slg">${gm ? `<b>${gm.n} ${il ? 'p.' : gm.n === 1 ? 'partido' : 'partidos'}</b> <span class="muted">${esc(gm.rivals)}</span>` : T.week ? '<span style="color:var(--bad)">Sin partidos</span>' : ''}</div>
+      <div class="slf"><div class="lbl">Últimos 5${!il ? ':' : fp != null ? ' · ' + Math.round(fp) + ' FPPG' : ''}</div><div class="lbl c">${st}Media</div>
         <div class="chips">${g.map(x => `<span class="fc ${cls(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('') || '<span class="small muted">—</span>'}</div><div class="big">${avg == null ? '–' : avg}</div></div>
       <div class="slb">${acts}</div>${open}</div>`; };
   const slBlock = () => {
@@ -1632,7 +1685,7 @@ function drawTeam(){
   const tIds = L.starters.concat(L.bench.slice(0, 1)).filter(id => id > 0), tAv = tIds.map(avgOf).filter(v => v != null), tFp = tIds.map(id => S.byId[id]?.fp).filter(v => v != null);
   const teamAvg = tAv.length ? Math.round(tAv.reduce((a, b) => a + b, 0) / tAv.length) : null, teamFp = tFp.length ? tFp.reduce((a, b) => a + b, 0) / tFp.length : null;
   const teamTrend = teamAvg == null || !teamFp ? '' : teamAvg >= teamFp * 1.05 ? '<b class="ok">▲</b>' : teamAvg <= teamFp * .95 ? '<b class="ko">▼</b>' : '<b class="eq">=</b>';
-  $('#tab').innerHTML = `${negWarn()}
+  $('#tab').innerHTML = `${jheroHTML()}${negWarn()}
     ${pistaOn() ? `<div id="pista">${S.pista && S.pista.league === S.league.id ? '' : '<div class="pista-card"><span class="small muted">Cargando la pista…</span></div>'}</div>` : ''}
     ${slOn ? `<div id="luEd" class="slsec">
       <div class="pista-h" style="margin:0"><div class="t" style="white-space:nowrap">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div>
@@ -1677,6 +1730,7 @@ function drawTeam(){
     ${T.week && L.dirty ? `<div style="height:76px"></div><div class="savebar"><div class="small" style="flex:1"><b>Cambios sin guardar</b><div class="muted">${ready ? 'Si sales sin guardar, se descartan' : 'Necesitas 5 titulares válidos, capitán y vice'}</div></div><button onclick="luSave()" ${ready?'':'disabled'}>Guardar</button></div>` : ''}`;
   ['st','bn'].forEach(r => { const el = $('#sl-' + r); if(el) el.scrollLeft = slKeep[r]; });
   if(S.slFocus){ const c = document.querySelector(`.slc[data-id="${S.slFocus}"]`); S.slFocus = null; if(c){ const r = c.parentElement; const left = c.offsetLeft - r.offsetLeft - 16; if(left < r.scrollLeft || left + c.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollTo({ left, behavior:'smooth' }); c.classList.add('flash'); } }
+  if(oldHero && $('#jhero')) $('#jhero').replaceWith(oldHero); ilBusts(oldBst);
   if(hadTab){ const pb = $('#pista'); if(pb && oldPista) pb.innerHTML = oldPista; window.scrollTo(0, winY); }
   const lp = loadPista(); if(hadTab && lp && lp.then) lp.then(() => { if(Math.abs(window.scrollY - winY) > 2) window.scrollTo(0, winY); }); if(V2) dlbPaint(); fitNames();
 }
@@ -4215,7 +4269,7 @@ window.addEventListener('resize', () => { if(innerWidth === _hdrW) return; _hdrW
 try{ document.fonts && document.fonts.ready.then(() => fitHeader()); }catch(e){}
 // Estados del componente DeadlineBanner: calm (falta más de un día), ready (último día), missing (sin alineación)
 function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T && T.week;
-  if(S.tab === 'equipo' && !S.view && pistaOn()){ clearInterval(S.dlbT); el.innerHTML = T && T.roster ? mbarHTML() : ''; return; }
+  if(S.tab === 'equipo' && !S.view && pistaOn()){ clearInterval(S.dlbT); const h = T && T.roster ? mbarHTML() : '', j = $('#jmbar'); el.innerHTML = j ? '' : h; if(j){ j.innerHTML = h; j.style.top = document.querySelector('.h2bar').offsetHeight + 'px'; } return; }
   if(S.tab === 'pred' && !S.view && S.league.draft_status === 'cerrado'){ clearInterval(S.dlbT); el.innerHTML = pbarHTML(); return; }
   if(!w || S.league.draft_status !== 'cerrado'){ el.innerHTML = ''; return; }
   const ms = new Date(w.locks_at) - Date.now(), saved = !!T.lineup || !!T.prevLineup;
