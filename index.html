@@ -245,7 +245,7 @@ html.skin2 .card{border-color:transparent}
 .pista-h .sub{font-size:12px;color:var(--muted);margin-top:4px}
 .pista-h .tot{text-align:right}.pista-h .tot b{font:400 26px/1 var(--font-title, inherit);display:block}
 .pista-h .tot span{font-size:12px;color:var(--muted)}
-.court2{position:relative;height:262px;border-radius:12px;overflow:hidden;background:var(--accentlight-orange15, #1d1a14)}
+.court2{position:relative;height:284px;border-radius:12px;overflow:hidden;background:var(--accentlight-orange15, #1d1a14)}
 .court2 svg{position:absolute;inset:0;width:100%;height:100%}
 .court2 svg *{stroke:var(--accent);stroke-opacity:.45;fill:none;stroke-width:1.6}
 .tk{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none!important;border:0;padding:0!important;min-height:0;width:104px;color:var(--text);cursor:pointer;font-weight:400}
@@ -1027,8 +1027,9 @@ function pistaToken(id, o = {}){
     <span class="tkc" style="--tc:${col[0]};--tr:${col[1]}">${esc(p.num ?? '')}${cap}${inj}</span>
     <span class="tkn">${lastName(id)}</span><span class="tkp">${line}</span>${o.by ? `<span class="by">por ${lastName(o.by)}</span>` : ''}${po ? `<span class="by out">${po.kind === 'despido' ? 'despedido' : '→ ' + lastName(po.to)}</span>` : ''}</button>`;
 }
+// Las filas dejan sitio a la cuarta línea de la ficha («→ quien llega», «por quien sale») sin tapar la de abajo
 // Puntos de la pista: dos exteriores arriba, dos aleros en las alas y el pívot en la zona
-const PISTA_POS = ['left:27%;top:3%', 'left:73%;top:3%', 'left:15%;top:34%', 'left:85%;top:34%', 'left:50%;top:52%'];
+const PISTA_POS = ['left:27%;top:3%', 'left:73%;top:3%', 'left:max(54px,15%);top:42%', 'left:min(calc(100% - 54px),85%);top:42%', 'left:50%;top:57%'];
 const PISTA_SVG = `<svg viewBox="0 0 360 350" preserveAspectRatio="none" aria-hidden="true">
   <rect x="6" y="6" width="348" height="338" rx="10"/>
   <path d="M30 344 V286 A150 150 0 0 1 330 286 V344"/>
