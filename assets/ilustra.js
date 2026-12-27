@@ -118,7 +118,7 @@ const blob = (c, a, col, o = 1) => { c.globalAlpha = o; c.fillStyle = col; c.fil
 function headArt(c, j, k = 1) { const F = { w: 0, len: 0, jaw: 12.5, chin: 5, ear: 1, eye: 1, eyeX: 7, lid: 0, tilt: 0, nose: 4, noseL: 0, lips: 1, lipW: 6, brow: 2.4, browA: 0, browY: 0, hl: 24, ...j.f };
   const [sk, sd, lip, li] = TONE[j.tone], hair = j.hc || '#211814', hd = shade(hair, -.4), hi = shade(hair, j.hc ? .22 : .13), O = { dx: -3, dy: -1.4, w: 3.4 * k }, T = 17 + F.w, C = 16.6 + F.w, cy = 65.6 + F.len, x = v => (50 + v).toFixed(2), my = 57.4 + F.len * .62, ny = 50 + F.noseL + F.len * .3;
   // Pelo que cae por detrás
-  if (j.hair === 'trenzas') piece(c, pathOf(p => { for (let i = 0; i < 4; i++) { cap(p, 34 + i, 34, 3, 31.5 + i * 2.4, 60 - i * .6, 2.3); cap(p, 66 - i, 34, 3, 68.5 - i * 2.4, 60 - i * .6, 2.3); } }), hair, hd, { w: 2.6 * k });
+  if (j.hair === 'trenzas' && !j.corta) piece(c, pathOf(p => { for (let i = 0; i < 4; i++) { cap(p, 34 + i, 34, 3, 31.5 + i * 2.4, 60 - i * .6, 2.3); cap(p, 66 - i, 34, 3, 68.5 - i * 2.4, 60 - i * .6, 2.3); } }), hair, hd, { w: 2.6 * k });
   if (j.hair === 'locs') piece(c, pathOf(p => { for (let i = 0; i < 4; i++) { cap(p, 35 + i, 26, 3.8, 29 + i * 3, 50 + (i % 2) * 5, 2.8); cap(p, 65 - i, 26, 3.8, 71 - i * 3, 50 + (i % 2) * 5, 2.8); } }), hair, hd, { w: 2.6 * k });
   for (const m of [-1, 1]) { const ex = 50 + m * (T + .5); piece(c, pathOf(p => p.ellipse(ex, 43.5, 3.6 * F.ear, 5.6 * F.ear, m * .12, 0, TAU)), sk, sd, { w: 2.8 * k, dx: -1 }); curve(c, `M${ex + m} 41 q${-m * 2.4} 1.6 ${-m * .6} 4.6`, 1, sd); }
   const S = new Path2D(`M${x(-T)} 36 C${x(-T - .6)} 20 41 14 50 14 C59 14 ${x(T + .6)} 20 ${x(T)} 36 L${x(C)} 46 C${x(C - .2)} 52 ${x(F.jaw + 1.4)} ${cy - 8} ${x(F.jaw - 1.6)} ${cy - 5} Q${x(F.chin + 2.4)} ${cy - .6} ${x(F.chin)} ${cy} Q50 ${cy + 1.5} ${x(-F.chin)} ${cy} Q${x(-F.chin - 2.4)} ${cy - .6} ${x(-F.jaw + 1.6)} ${cy - 5} C${x(-F.jaw - 1.4)} ${cy - 8} ${x(-C + .2)} 52 ${x(-C)} 46 Z`); piece(c, S, sk, sd, O);
@@ -134,11 +134,14 @@ function headArt(c, j, k = 1) { const F = { w: 0, len: 0, jaw: 12.5, chin: 5, ea
   if (B.chin) { c.globalAlpha = B.chin; c.fill(new Path2D(B.wide ? `M${x(-F.lipW - 1.8)} ${my - 1} Q${x(-F.lipW + .4)} ${my + 4.4} 50 ${my + 4.6} Q${x(F.lipW - .4)} ${my + 4.4} ${x(F.lipW + 1.8)} ${my - 1} L${x(F.lipW + 2)} ${cy - 1} Q50 ${cy + 5} ${x(-F.lipW - 2)} ${cy - 1} Z` : `M${x(-3)} ${my + 4.4} Q50 ${my + 3.6} ${x(3)} ${my + 4.4} C${x(5)} ${cy - 3} ${x(4)} ${cy + 1} 50 ${cy + 1.4} C${x(-4)} ${cy + 1} ${x(-5)} ${cy - 3} ${x(-3)} ${my + 4.4} Z`)); }
   c.globalAlpha = 1;
   // Nacimiento del pelo
-  const hl = F.hl; if (['fade','twists','locs','rizos','trenzas'].includes(j.hair)) { blob(c, `M28 8 H72 V41 H${x(C - 1.6)} L${x(T - 2.6)} ${hl + 5} Q58 ${hl + .6} 50 ${hl + .6} Q42 ${hl + .6} ${x(-T + 2.6)} ${hl + 5} L${x(-C + 1.6)} 41 H28 Z`, hair, .5); blob(c, `M28 6 H72 V33 L${x(T - 2.6)} ${hl + 4} Q58 ${hl - .6} 50 ${hl - .6} Q42 ${hl - .6} ${x(-T + 2.6)} ${hl + 4} L28 33 Z`, hair); }
+  const hl = F.hl; if (['fade','twists','locs','rizos','trenzas','afro'].includes(j.hair)) { blob(c, `M28 8 H72 V41 H${x(C - 1.6)} L${x(T - 2.6)} ${hl + 5} Q58 ${hl + .6} 50 ${hl + .6} Q42 ${hl + .6} ${x(-T + 2.6)} ${hl + 5} L${x(-C + 1.6)} 41 H28 Z`, hair, .5); blob(c, `M28 6 H72 V33 L${x(T - 2.6)} ${hl + 4} Q58 ${hl - .6} 50 ${hl - .6} Q42 ${hl - .6} ${x(-T + 2.6)} ${hl + 4} L28 33 Z`, hair); }
   if (j.hair === 'melena' || j.hair === 'corto') blob(c, `M28 8 H72 V${j.hair === 'melena' ? 43 : 41} H${x(C - 1.4)} L${x(T - 2.6)} 31 L${x(-T + 2.6)} 31 L${x(-C + 1.4)} ${j.hair === 'melena' ? 43 : 41} H28 Z`, hair, j.hair === 'melena' ? .9 : .55), blob(c, `M${x(-T + 3)} 32 Q50 ${hl - 2} ${x(T - 3)} 32 L${x(T - 3)} 36 L${x(-T + 3)} 36Z`, sk);
   c.restore();
   if (B.larga) { const L = new Path2D(`M${x(-C + .6)} 45 C${x(-C + 2)} 52 ${x(-9)} ${my - 5} 50 ${my - 4.6} C${x(9)} ${my - 5} ${x(C - 2)} 52 ${x(C - .6)} 45 C${x(C + 2.4)} 58 ${x(C - 1)} 72 ${x(8)} 79 Q50 82.6 ${x(-8)} 79 C${x(-C + 1)} 72 ${x(-C - 2.4)} 58 ${x(-C + .6)} 45 Z`); piece(c, L, hair, hd, { w: 2.8 * k }); for (const [a, b] of [[-9, 62], [-4, 66], [1, 69], [6, 66], [10, 61], [-6, 72], [4, 74]]) curve(c, `M${x(a)} ${b} q1.6 2.6 0 5`, 1.1, hi); }
   // Volumen
+  if (j.hair === 'calvo') blob(c, `M${x(-T)} 38 C${x(-T - .4)} 20 41 14.6 50 14.6 C59 14.6 ${x(T + .4)} 20 ${x(T)} 38 L${x(T - 2.4)} 33 Q${x(T - 4)} ${hl - 1} 50 ${hl - 3} Q${x(-T + 4)} ${hl - 1} ${x(-T + 2.4)} 33 Z`, hair, .34);
+  if (j.hair === 'afro') { piece(c, pathOf(p => { for (let i = 0; i < 12; i++) { const a = Math.PI * (.93 + i * 1.14 / 11); circ(p, 50 + Math.cos(a) * (T + 1.6), 25 + Math.sin(a) * 16, 6); } for (let i = 0; i < 5; i++) circ(p, 38 + i * 6, 17.6 + Math.abs(i - 2) * .8, 6.4); }), hair, hd, { w: 2.8 * k }); for (let i = 0; i < 16; i++) curve(c, `M${34 + (i * 9) % 31} ${8 + (i % 5) * 3.2} q1.2 -1.8 2.4 0`, 1.1, hi); }
+  if (j.hair === 'moño') { piece(c, pathOf(p => circ(p, 50, 9.6, 6.4)), hair, hd, { w: 2.8 * k }); piece(c, new Path2D(`M${x(-T - .4)} 36 C${x(-T - 1)} 18 41 11.4 50 11.4 C59 11.4 ${x(T + 1)} 18 ${x(T + .4)} 36 L${x(T - 2)} 30 Q${x(10)} ${hl - 1.4} 50 ${hl - 2} Q${x(-10)} ${hl - 1.4} ${x(-T + 2)} 30 Z`), hair, hd, { w: 2.8 * k }); for (const d of ['M38 24 Q41 16 48 13', 'M44.6 21.4 Q46 16 49 13', 'M55.4 21.4 Q54 16 51 13', 'M62 24 Q59 16 52 13']) curve(c, d, 1.2, hi); }
   if (j.hair === 'fade') { const h = j.hi || 0; blob(c, `M${x(-T + .2)} 31 C${x(-T)} ${18 - h} 40 ${12 - h} 50 ${12 - h} C60 ${12 - h} ${x(T)} ${18 - h} ${x(T - .2)} 31 L${x(T - 3)} ${hl + 3.4} Q58 ${hl - .6} 50 ${hl - .6} Q42 ${hl - .6} ${x(-T + 3)} ${hl + 3.4} Z`, hair); curve(c, `M${x(-T)} 35 C${x(-T - .6)} ${18 - h} 40 ${11.8 - h} 50 ${11.8 - h} C60 ${11.8 - h} ${x(T + .6)} ${18 - h} ${x(T)} 35`, 1.8 * k, INK); for (let i = 0; i < 15; i++) curve(c, `M${39 + (i * 7) % 22} ${14.6 - h * .7 + (i % 4) * 2.3} q1.1 -1.5 2.2 0`, 1, hi); }
   if (j.hair === 'corto') { piece(c, new Path2D(`M${x(-T - .4)} 36 C${x(-T - 2)} 24 ${x(-14)} 12 ${x(-5)} 10 C${x(4)} 7 ${x(14)} 10 ${x(T)} 20 C${x(T + 1.4)} 27 ${x(T + .6)} 32 ${x(T)} 37 L${x(T - 1.8)} 31 L${x(T - 4)} ${hl + 1} Q${x(8)} ${hl - 3.4} ${x(3)} ${hl - 2} Q${x(-4)} ${hl - 3.8} ${x(-9)} ${hl - 1.6} L${x(-T + 3.4)} ${hl + 2} L${x(-T + 1.8)} 31 Z`), hair, hd, { w: 2.8 * k }); for (const [a, b] of [[-9, 0], [-4, 1], [1, 0], [6, 1], [10.5, 3]]) curve(c, `M${x(a)} ${hl - 4} q.4 -4 ${1.6 + b * .3} -7`, 1.2, hi); }
   if (j.hair === 'melena') { piece(c, new Path2D(`M${x(-T + .4)} 41 C${x(-T - 5)} 38 ${x(-T - 3.6)} 31 ${x(-T - 2)} 28 C${x(-T - 5)} 22 ${x(-T + 1)} 14 ${x(-9)} 13 C${x(-7)} 8 ${x(2)} 7 ${x(6)} 10 C${x(13)} 9 ${x(T + 1)} 15 ${x(T + 1)} 21 C${x(T + 5)} 26 ${x(T + 3.4)} 31 ${x(T + 1.6)} 33 C${x(T + 3.6)} 37 ${x(T + 1)} 41 ${x(T - .4)} 41 C${x(T - 1)} 37 ${x(T - 1)} 33 ${x(T - 2.6)} 29 Q${x(12)} 30 ${x(9.4)} 24.6 Q${x(8.6)} 29.6 ${x(3.4)} 29.4 Q${x(4)} 26.4 ${x(1.6)} 24 Q${x(-1.4)} 30.6 ${x(-7.2)} 30 Q${x(-6)} 27 ${x(-7.6)} 25 Q${x(-10)} 30.4 ${x(-T + 2.6)} 30.6 C${x(-T + 1)} 34 ${x(-T + 1)} 37 ${x(-T + .4)} 41 Z`), hair, hd, { w: 2.8 * k }); for (const d of ['M42 26 Q39 18 46 13.4', 'M51.6 23.6 Q50 16 56 12.6', 'M59.6 23 Q59 18 63.4 16', 'M35.4 27 Q33.6 21 38.6 17.4', 'M46.4 25 Q45.4 19 50 14.6', 'M65 28 Q66.4 24 65 20.6']) curve(c, d, 1.25, hi); }
@@ -165,6 +168,9 @@ function bust(cv, j) { const [c, W, H] = setup(cv); if (!W) return; c.clearRect(
   const jr = new Path2D('M20 77 L32 74.6 C35 88 43 93 50 93 C57 93 65 88 68 74.6 L80 77 C79 88 82 96 88 101 L88 114 L12 114 L12 101 C18 96 21 88 20 77 Z'); piece(c, jr, base, shade(base, -.34), O);
   c.save(); c.clip(jr); curve(c, 'M32 73 C35 89 43 94 50 94 C57 94 65 89 68 73', 5.4, B); curve(c, 'M20 76 C21 88 18 96 11 102 M80 76 C79 88 82 96 89 102', 5, B); c.restore(); curve(c, 'M20 77 L32 74.6 C35 88 43 93 50 93 C57 93 65 88 68 74.6 L80 77', 1.7, INK); headArt(c, j); }
 // Rasgos por jugador (id de la NBA). hs = altura relativa, bw = anchura del cuerpo; lo demás, piel, pelo, barba y proporciones de la cara
+// Barbas habituales: L bozo, S de tres días, P perilla fina, G perilla marcada, C recortada, M corta, F poblada
+const BL = { mus:.3, chin:.25 }, BS = { side:.22, mus:.28 }, BP = { mus:.5, chin:.55 }, BG = { side:.3, thin:1, mus:.75, chin:.85, wide:1 }, BC = { side:.65, thin:1, mus:.7, chin:.85, wide:1 }, BM = { side:.48, mus:.55, chin:.5, wide:1 }, BF = { side:.88, mus:.85, chin:.95, wide:1 };
+const R = (w, len, jaw, nose, lips, lid, brow) => ({ w, len, jaw, nose, lips, lid, brow });
 const FACE = {
   // Lamette
   201939: { hs:.93, tone:'b', hair:'fade', hi:2.4, hc:'#2a1d16', eye:'#5f7348', beard:{ side:.62, thin:1, mus:.85, chin:.92, wide:1 }, smile:1, bucal:1, f:{ len:1.4, jaw:11.6, ear:1.12, nose:4.6, eye:1.02, brow:2.5, lipW:6.2, hl:23 } },
@@ -199,7 +205,108 @@ const FACE = {
   1629029: { hs:1.0, bw:1.07, tone:'a', hair:'corto', hc:'#6a4a31', eye:'#5b7f97', beard:{ side:.4, mus:.42, chin:.2, wide:1 }, media:.8, f:{ w:1.2, len:1, jaw:14, chin:6, nose:4.3, brow:2.4, lips:.85, blush:.5, eye:.98 } },
   1642264: { hs:.98, tone:'c', hair:'rizos', beard:{ mus:.4, chin:.35 }, f:{ len:1.6, jaw:12, nose:4.6, lips:1.2, brow:2.4 } },
   1641705: { hs:1.16, bw:.93, tone:'c', hair:'twists', beard:{ mus:.25, chin:.25 }, f:{ w:-2.4, len:5.2, jaw:9.6, chin:4, nose:4.4, noseL:1.2, lips:1.2, lipW:5.6, brow:2, ear:1.08, lid:.2 } },
-  1642845: { hs:.95, tone:'d', hair:'twists', smile:1, beard:{ mus:.25 }, f:{ w:-.4, len:1.2, jaw:11.4, nose:4.8, lips:1.2, brow:2.2, eye:1.05 } }
+  1642845: { hs:.95, tone:'d', hair:'twists', smile:1, beard:{ mus:.25 }, f:{ w:-.4, len:1.2, jaw:11.4, nose:4.8, lips:1.2, brow:2.2, eye:1.05 } },
+  // Agentes libres más valiosos (27 dic 2026). f = R(anchura, largo, mandíbula, nariz, labios, párpado, ceja)
+  1630595: { hs:.99, tone:'c', hair:'twists', beard:BP, f:R(.2,2,12.2,4.7,1.2,.4,2.4) }, // Cunningham
+  202695: { hs:1.01, bw:1.05, tone:'c', hair:'trenzas', corta:1, beard:BG, f:R(-.4,3,12,5,1.25,.6,2.3) }, // Leonard
+  1631096: { hs:1.13, bw:.88, tone:'a', hair:'corto', hc:'#6e5138', eye:'#5d7a8c', f:R(-2,4.4,10,3.9,.8,.2,2) }, // Holmgren
+  1631105: { bw:1.13, tone:'d', hair:'fade', hi:1, beard:BC, f:R(1,1.4,13.6,5.2,1.3,.3,2.6) }, // Duren
+  1630552: { hs:1.03, tone:'c', hair:'locs', beard:BP, f:R(-.6,2.6,11.4,4.5,1.15,.3,2.2) }, // Jalen Johnson
+  1630178: { hs:.93, tone:'d', hair:'fade', hi:2, beard:BP, smile:1, f:R(-.4,1.2,11.6,4.7,1.2,0,2.4) }, // Maxey
+  1630567: { hs:1.03, bw:1.06, tone:'d', hair:'locs', beard:BL, smile:1, f:R(.4,1.8,12.6,5.2,1.3,.1,2.3) }, // Barnes
+  1630596: { hs:1.09, bw:.95, tone:'d', hair:'twists', beard:BL, f:R(-1.4,3.6,10.8,4.7,1.25,.4,2.1) }, // Mobley
+  1641708: { hs:1, tone:'c', hair:'twists', beard:BP, f:R(-.6,1.8,11.6,4.5,1.2,.2,2.4) }, // Amen Thompson
+  1628378: { hs:.94, bw:1.06, tone:'c', hair:'fade', beard:BC, f:R(.8,.6,13,4.7,1.15,.2,2.8) }, // Mitchell
+  1627750: { hs:.95, tone:'c', hair:'fade', hi:2, beard:BG, f:R(-.2,2,12,4.4,1,.5,2.6) }, // Murray
+  1627734: { bw:1.12, tone:'a', hair:'corto', hc:'#7b5a3a', bc:'#6d4d30', eye:'#5d7a8c', beard:BF, f:R(1.2,2,13.8,4.6,.8,.4,2.4) }, // Sabonis
+  1631114: { hs:.99, tone:'c', hair:'afro', beard:BP, f:R(-.4,1.6,11.8,4.8,1.2,.1,2.3) }, // Jalen Williams
+  1628401: { hs:.96, tone:'b', hair:'calvo', hc:'#2a1d16', beard:BC, f:R(-.2,2,12,4.3,.95,.2,2.4) }, // White
+  203954: { hs:1.08, bw:1.16, tone:'d', hair:'fade', hi:1, beard:BF, f:R(1.4,2.2,14,5.4,1.25,.5,2.8) }, // Embiid
+  203497: { hs:1.13, bw:1.05, tone:'b', hair:'fade', hi:2.2, hc:'#251a14', beard:BC, f:R(-.8,4.2,11.6,4.8,1.1,.3,2.7) }, // Gobert
+  1627759: { hs:1, bw:1.06, tone:'d', hair:'fade', hi:1.6, beard:BC, f:R(.4,1.4,12.8,4.9,1.25,.3,2.6) }, // Jaylen Brown
+  1628386: { hs:1.09, tone:'c', hair:'afro', beard:BG, f:R(-.8,2.6,11.4,4.7,1.2,.3,2.2) }, // Allen
+  1642270: { hs:1.14, bw:1.16, tone:'a', hair:'corto', hc:'#3a271c', beard:BS, f:R(1.4,2.4,14.2,4.7,.85,.3,2.8) }, // Clingan
+  1630162: { hs:.98, bw:1.07, tone:'d', hair:'fade', hi:1.4, beard:BL, smile:1, f:R(.4,1,12.6,5.1,1.25,.1,2.5) }, // Edwards
+  1628392: { hs:1.07, bw:1.08, tone:'a', hair:'moño', hc:'#7d5a38', bc:'#6d4d30', eye:'#5d7a8c', beard:BF, f:R(.2,2.6,12.8,4.4,.8,.2,2.4) }, // Hartenstein
+  1628384: { hs:1.01, bw:1.08, tone:'d', hair:'fade', beard:BL, f:R(.8,1.4,13,5.2,1.3,.5,2.4) }, // Anunoby
+  2544: { hs:1.03, bw:1.13, tone:'c', hair:'fade', hi:-.6, beard:BF, f:{ ...R(1,1.8,13.6,5.1,1.15,.3,2.7), hl:21 } }, // LeBron
+  1628973: { hs:.92, bw:1.06, tone:'c', hair:'fade', beard:BC, f:R(.8,.6,13,4.6,1.05,.3,2.8) }, // Brunson
+  1628368: { hs:.94, bw:.95, tone:'c', hair:'rizos', beard:BP, f:R(-1.2,1.8,11,4.5,1.15,.3,2.2) }, // Fox
+  1629674: { hs:1.1, bw:1.1, tone:'d', hair:'trenzas', beard:BC, f:R(.2,2.8,12.4,5.1,1.25,.3,2.5) }, // Queta
+  1630532: { hs:1.04, tone:'a', hair:'melena', hc:'#a98350', bc:'#8f6c41', eye:'#4d7596', beard:BS, f:R(-1,3.4,11.8,4,.8,.2,2) }, // Wagner
+  1629645: { hs:.95, tone:'c', hair:'locs', beard:BG, f:R(-.4,1.4,11.8,4.6,1.15,.5,2.3) }, // Porter Jr.
+  202331: { hs:1.01, tone:'c', hair:'fade', beard:BG, f:R(-.6,2.6,11.6,4.7,1.1,.4,2.3) }, // George
+  203944: { bw:1.13, tone:'d', hair:'fade', beard:BF, f:R(1.2,1.4,13.8,5.2,1.2,.4,2.7) }, // Randle
+  1630168: { bw:1.08, tone:'c', hair:'rizos', beard:BP, f:R(.6,1.2,13,4.9,1.2,.2,2.4) }, // Okongwu
+  204001: { hs:1.17, bw:.98, tone:'a', hair:'corto', hc:'#8a6a45', bc:'#7a5b3a', eye:'#4d7596', beard:BS, f:R(-1,4,11.8,4.2,.75,.3,2.2) }, // Porziņģis
+  1630166: { hs:1.02, bw:1.04, tone:'a', hair:'corto', hc:'#2f2019', beard:BM, f:R(.2,2.2,12.6,4.6,.85,.2,2.9) }, // Avdija
+  1628404: { hs:.97, bw:1.05, tone:'c', hair:'fade', beard:BF, f:R(.6,1,13,4.7,1.1,.2,2.6) }, // Hart
+  1629638: { hs:.97, tone:'c', hair:'twists', beard:BG, f:R(-.8,1.8,11.4,4.4,1.1,.3,2.4) }, // Alexander-Walker
+  1630169: { hs:.96, bw:.95, tone:'c', hair:'afro', beard:BL, smile:1, f:R(-1,2.4,11.2,4.4,1.05,0,2.2) }, // Haliburton
+  1628374: { hs:1.12, tone:'a', hair:'corto', hc:'#c3a067', bc:'#a78651', eye:'#4d7596', beard:BS, f:R(-.4,3,12.2,4.1,.8,.2,2.2) }, // Markkanen
+  1630163: { hs:.99, bw:.93, tone:'b', hair:'rizos', hc:'#5a3a24', beard:BL, f:R(-1,2.4,11.2,4.2,1.05,.5,2) }, // LaMelo
+  1630581: { hs:1, tone:'a', hair:'melena', hc:'#5c4130', beard:BS, f:R(-.4,2.4,12,4,.85,.2,2.4) }, // Giddey
+  1631094: { hs:1.04, bw:1.1, tone:'b', hair:'twists', hc:'#2a1d16', beard:BP, f:R(.8,1.8,13.2,4.7,1.15,.4,2.6) }, // Banchero
+  1630591: { hs:.97, tone:'c', hair:'locs', beard:BP, f:R(0,1.2,12.2,4.7,1.2,.2,2.4) }, // Suggs
+  1628969: { hs:.99, bw:.94, tone:'d', hair:'fade', beard:BG, smile:1, f:R(-1.2,2.8,11,4.6,1.15,.1,2.2) }, // Mikal Bridges
+  1631217: { hs:1.05, tone:'d', hair:'twists', beard:BL, f:R(-.6,2.4,11.6,4.9,1.3,.2,2.3) }, // Diabaté
+  1626164: { hs:.98, tone:'b', hair:'fade', hi:1.8, hc:'#241812', eye:'#5f6b43', beard:BC, f:R(-.4,2,12,4.1,1,.3,2.8) }, // Booker
+  1629027: { hs:.91, bw:.93, tone:'b', hair:'rizos', hc:'#4a3224', beard:BC, f:{ ...R(-1,2,11.2,4.2,.95,.2,2.1), hl:21.6 } }, // Trae Young
+  202681: { hs:.93, tone:'c', hair:'fade', beard:BF, f:R(0,1.2,12.4,4.5,1.1,.4,2.6) }, // Irving
+  1630530: { hs:1.02, bw:.95, tone:'c', hair:'fade', hi:2.4, beard:BL, f:R(-1,2.6,11.2,4.5,1.15,.2,2.2) }, // Murphy III
+  1641706: { hs:1.03, bw:.93, tone:'c', hair:'twists', beard:BL, f:R(-1.6,3.2,10.6,4.5,1.2,.5,2.1) }, // Brandon Miller
+  1627826: { hs:1.1, bw:1.14, tone:'a', hair:'corto', hc:'#2b1d17', beard:BM, f:R(1.2,2.4,13.8,4.8,.85,.3,2.9) }, // Zubac
+  1641717: { hs:.95, tone:'c', hair:'locs', beard:BL, f:R(-.2,1.2,12,4.7,1.2,.3,2.3) }, // Wallace
+  1629627: { bw:1.24, tone:'d', hair:'fade', hi:1, beard:BM, f:{ ...R(2.4,.4,15,5.4,1.3,.3,2.5), neck:3.4 } }, // Zion
+  1642349: { hs:.97, tone:'b', hair:'rizos', hc:'#2c1e17', beard:BL, f:R(-.6,1.8,11.8,4.3,1.05,.2,2.3) }, // Ajay Mitchell
+  1631109: { hs:1.13, tone:'d', hair:'fade', hi:1, beard:BL, f:R(-.8,3.2,11.4,5,1.3,.3,2.2) }, // Mark Williams
+  1630217: { hs:.97, bw:1.13, tone:'c', hair:'fade', beard:BF, f:R(1,.8,13.4,4.7,1.05,.2,2.7) }, // Bane
+  1642851: { hs:1, bw:1.04, tone:'a', hair:'corto', hc:'#8f6b42', bc:'#7a5a37', eye:'#4d7596', f:{ ...R(.4,1.8,12.8,4,.8,.1,2.2), blush:.7 } }, // Knueppel
+  1629639: { hs:.97, tone:'a', hair:'melena', hc:'#4a3224', beard:BS, f:R(-1,2,11.4,3.9,.85,.3,2.4) }, // Herro
+  1628991: { hs:1.07, tone:'c', hair:'twists', beard:BG, f:R(-.4,2.4,11.8,4.8,1.2,.1,2.4) }, // Jackson Jr.
+  1630193: { hs:.94, tone:'d', hair:'fade', hi:1, beard:BG, smile:1, f:R(-.8,1.6,11.4,4.7,1.15,.1,2.2) }, // Quickley
+  1631095: { hs:1.05, tone:'d', hair:'twists', beard:BP, f:R(-.6,2.4,11.6,4.8,1.25,.4,2.2) }, // Jabari Smith Jr.
+  202696: { hs:1.09, bw:1.12, tone:'a', hair:'corto', hc:'#33231b', beard:BM, f:R(1,2.6,13.6,4.9,.8,.5,2.7) }, // Vučević
+  1631157: { hs:.95, tone:'c', hair:'twists', beard:BP, f:R(-.2,1.4,12,4.5,1.15,.3,2.4) }, // Rollins
+  1643409: { hs:1.03, bw:1.1, tone:'c', hair:'fade', hi:1.2, beard:BL, f:R(1,1.4,13.2,4.8,1.2,.1,2.6) }, // Boozer
+  1643408: { hs:.97, tone:'c', hair:'twists', beard:BL, f:R(-.8,1.8,11.4,4.5,1.2,.2,2.3) }, // Peterson
+  1627832: { hs:.91, bw:1.08, tone:'c', hair:'fade', beard:BF, f:R(.8,.4,13,4.9,1.1,.5,2.6) }, // VanVleet
+  203994: { hs:1.09, bw:1.18, tone:'a', hair:'corto', hc:'#2b1d17', beard:BF, f:R(1.8,1.8,14.6,5,.85,.4,3) }, // Nurkić
+  1630202: { hs:.91, tone:'a', hair:'corto', hc:'#5a3f2b', beard:BS, f:R(-.2,1,12.2,3.9,.8,.1,2.5) }, // Pritchard
+  203932: { hs:1.02, bw:1.1, tone:'c', hair:'fade', hi:1.6, beard:BC, f:R(.6,1.4,13,4.8,1.15,.2,2.5) }, // Gordon
+  203952: { hs:1.01, tone:'c', hair:'fade', hi:1, beard:BG, f:R(-.6,2.4,11.6,4.7,1.2,.6,2.3) }, // Wiggins
+  1627751: { hs:1.11, bw:1.07, tone:'a', hair:'moño', hc:'#4a3426', beard:BS, f:R(.2,3,12.6,4.6,.8,.3,2.5) }, // Poeltl
+  1629628: { hs:1, bw:1.07, tone:'c', hair:'fade', beard:BM, f:R(.6,1.4,13,5,1.2,.4,2.6) }, // Barrett
+  1627742: { hs:1.04, bw:.9, tone:'d', hair:'locs', beard:BG, f:R(-2,4,10.4,4.6,1.2,.7,2.1) }, // Ingram
+  1641744: { hs:1.22, bw:1.18, tone:'a', hair:'corto', hc:'#1d1512', beard:BL, f:R(1.8,3,14.6,4.8,.95,.7,2.5) }, // Edey
+  201950: { hs:.96, bw:1.05, tone:'c', hair:'fade', beard:BM, f:R(.2,1.2,12.4,4.7,1.05,.2,2.4) }, // Holiday
+  1631212: { hs:1.01, bw:.95, tone:'c', hair:'trenzas', beard:BL, f:R(-1,2.2,11.2,4.5,1.2,.3,2.2) }, // Watson
+  1629011: { hs:1.1, bw:1.08, tone:'d', hair:'locs', beard:BC, f:R(0,2.6,12.4,5.1,1.25,.4,2.3) }, // Robinson
+  1642259: { hs:1.11, bw:.95, tone:'d', hair:'twists', beard:BL, f:R(-1.2,3.2,11,4.8,1.25,.2,2.2) }, // Sarr
+  1631128: { hs:.99, tone:'a', hair:'corto', hc:'#8a6540', bc:'#73532f', eye:'#4d7596', beard:BS, f:R(0,1.6,12.6,4,.8,.1,2.3) }, // Braun
+  1627749: { hs:.96, bw:.95, tone:'c', hair:'locs', beard:BG, f:R(-1.2,2.4,11,4.5,1.15,.5,2.2) }, // Dejounte Murray
+  1642263: { hs:.93, tone:'a', hair:'melena', hc:'#5e432d', f:R(-.8,1.4,11.6,3.8,.8,.1,2.2) }, // Sheppard
+  1628978: { hs:.96, tone:'a', hair:'corto', hc:'#7c4527', bc:'#6b3a20', beard:BM, f:R(-.2,2,12.2,4.2,.8,.1,2.4) }, // DiVincenzo
+  1642276: { hs:1.12, bw:.95, tone:'c', hair:'twists', beard:BL, f:R(-1,3,11.2,4.7,1.2,.5,2.2) }, // Ware
+  1629028: { hs:1.09, bw:1.1, tone:'d', hair:'fade', hi:1.2, beard:BM, smile:1, f:R(.4,2,12.8,5,1.25,.2,2.4) }, // Ayton
+  1628970: { hs:1, bw:1.07, tone:'c', hair:'fade', beard:BC, f:R(.6,1.2,13,4.8,1.15,.4,2.5) }, // Miles Bridges
+  202699: { hs:1.02, bw:1.07, tone:'c', hair:'fade', beard:BF, f:R(.4,1.6,12.8,4.8,1.05,.3,2.5) }, // Harris
+  1630170: { hs:.98, bw:.94, tone:'d', hair:'twists', beard:BP, f:R(-1,2.2,11.2,4.6,1.2,.3,2.3) }, // Vassell
+  1629675: { hs:1.05, bw:1.15, tone:'c', hair:'fade', beard:BF, f:R(1.4,1,14,4.9,1.15,.3,2.6) }, // Reid
+  1628976: { hs:1.05, bw:1.12, tone:'d', hair:'twists', beard:BM, f:R(1,1.4,13.4,5.1,1.25,.3,2.5) }, // Carter Jr.
+  1631221: { hs:.93, tone:'a', hair:'corto', hc:'#3a271c', beard:BM, f:R(-.4,1.8,12,4.1,.8,.2,2.6) }, // Gillespie
+  1629661: { hs:1.02, tone:'b', hair:'fade', hi:1.6, hc:'#2a1d16', beard:BC, f:R(-.4,2.2,12,4.3,1,.2,2.4) }, // Cameron Johnson
+  1630583: { hs:1.09, bw:.98, tone:'a', hair:'melena', hc:'#4d3625', beard:BS, f:R(-1,3.2,11.6,4.2,.85,.3,2.4) }, // Aldama
+  1630577: { hs:1.01, tone:'c', hair:'rizos', beard:BP, f:R(-.4,1.8,11.8,4.6,1.15,.2,2.3) }, // Champagnie
+  1629008: { hs:1.08, tone:'b', hair:'rizos', hc:'#33231a', beard:BL, f:R(-.8,2.8,11.4,4.3,1.05,.2,2.3) }, // Michael Porter Jr.
+  1631170: { hs:.99, bw:1.04, tone:'b', hair:'corto', hc:'#1f1612', beard:{ mus:.8, chin:.35, side:.25 }, f:R(.2,1.4,12.6,4.4,.95,.2,2.8) }, // Jaquez Jr.
+  1629636: { hs:.91, bw:.95, tone:'c', hair:'fade', hi:2, beard:BG, f:R(-.8,1.4,11.4,4.5,1.15,.2,2.3) }, // Garland
+  1641710: { hs:1, tone:'c', hair:'afro', beard:BL, f:R(-1,2.4,11.2,4.5,1.15,.3,2.2) }, // Black
+  1626181: { hs:.96, bw:1.06, tone:'c', hair:'fade', beard:BF, f:R(.4,1,12.8,4.6,1.05,.2,2.6) }, // Powell
+  1631099: { hs:1.02, tone:'b', hair:'rizos', hc:'#2a1d16', beard:BL, f:R(0,1.8,12.2,4.4,1.05,.3,2.4) }, // Keegan Murray
+  203081: { hs:.93, bw:1.05, tone:'c', hair:'fade', beard:BC, f:R(.4,1.4,12.6,4.8,1.15,.5,2.5) }, // Lillard
+  1641726: { hs:1.12, tone:'c', hair:'twists', beard:BC, f:R(-.6,2.8,11.6,4.8,1.2,.1,2.4) }, // Lively II
+  1642852: { hs:1.06, bw:1.15, tone:'d', hair:'twists', beard:BM, smile:1, f:R(1.2,1,13.8,5,1.25,.2,2.4) } // Queen
 };
 // Cuerpos del hero: el esqueleto de siempre con las caras nuevas
 const kit0 = kit; kit = (j, m) => { const K = kit0(j, m); if (j.tone) { K.skin = TONE[j.tone][0]; K.skinD = TONE[j.tone][1]; } return K; };
