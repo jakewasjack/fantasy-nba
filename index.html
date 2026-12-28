@@ -448,6 +448,14 @@ html .slc.ill .slg{font-size:11.5px!important;letter-spacing:-.02em}.slc.ill .sl
 .mkf .chips{display:flex;gap:3px}.mkf .fc{width:24px;height:22px;min-width:24px;font-size:11px;border-radius:6px}
 .mkf .fc.up{background:rgba(46,160,90,.15);border-color:rgba(46,160,90,.15);color:#1f7a44}.mkf .fc.down{background:rgba(211,51,51,.15);border-color:rgba(211,51,51,.15);color:#b42828}
 .mkr .b2.s{flex:none}
+.mkr.mi{display:grid!important;grid-template-columns:74px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;padding:14px 0 14px!important;align-items:center!important}
+.mi .mib{grid-column:1;grid-row:1/5;align-self:end;position:relative;margin-bottom:-14px;height:92px}.mi .mic{position:absolute;left:0;bottom:0;width:100%;height:100px;display:block;pointer-events:none}
+.mi>.mkr-h{grid-column:2/4}.mi>.mkr-m,.mi>.mkf{grid-column:2}.mi>.min{grid-column:2/4}.mi>.mibt{grid-column:3;grid-row:2/4;align-self:center}
+.mi .mkf{gap:5px}.mi .mkf .v{width:auto;min-width:22px;justify-content:flex-start}.mi .mkf .chips{gap:2px}.mi .mkf .fc{width:22px;min-width:22px}
+.mi.v1{grid-template-columns:66px minmax(0,1fr) auto;column-gap:8px}.mi.v1 .mkr-m{gap:6px}.mi.v1 .mkp{width:auto;padding:4px 6px}.mi.v1 .mkf .v{width:36px}.mi.v1 .mib{height:88px}.mi.v1 .mic{height:92px}
+.mi.v2{grid-template-columns:92px minmax(0,1fr) auto;column-gap:8px}.mi.v2 .mib{margin-left:-17px;width:109px;height:106px}.mi.v2 .mic{height:120px}
+.mi.v2 .mkp{position:absolute;right:4px;bottom:6px;background:#fff;box-shadow:0 1px 4px rgba(20,10,28,.28);font-size:13px;padding:2px 0;width:42px;border-radius:7px}
+@media(max-width:380px){.mi .mkf .fc,.mi.v1 .mkf .fc{width:20px;min-width:20px;font-size:10px}.mi .mkr-m{font-size:12.5px;gap:5px}.mi.v2{grid-template-columns:76px minmax(0,1fr) auto;column-gap:6px}.mi.v2 .mib{width:93px;height:92px}.mi.v2 .mic{height:104px}.mi.v1{grid-template-columns:56px minmax(0,1fr) auto;column-gap:6px}.mi.v1 .mkp{font-size:12px;padding:3px 4px}.mi.v1 .mkf .v{width:30px;font-size:12px}.mi.v1 .mkf .fc{width:19px;min-width:19px}.mi .mkf{gap:3px}.mi .b2.s{padding-left:9px!important;padding-right:9px!important}}
 .ivm{font:italic 700 13px/1 Georgia,'Times New Roman',serif;color:var(--text)}
 .ivbar{display:flex;align-items:center;gap:8px;background:var(--bg-surface,#fff);border-radius:var(--radius,12px);padding:8px 10px 8px 14px;margin:12px 0;cursor:pointer}
 .ivbar .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;letter-spacing:-.1px}.ivbar .ivm{font-size:14px}.ivbar .b2{flex:none}
@@ -1085,7 +1093,7 @@ function drawPista(){
 }
 // ---------- Ilustración de Plantilla (bustos y hero de jornada) ----------
 // Se dibuja en el dispositivo con assets/ilustra.js. Activa para toda la liga con leagues.ui.ilustra; mientras tanto, solo para el comisionado. ?ilustra=0/1 la fuerza.
-const IL_V = 8;
+const IL_V = 9;
 function ilOn(){ const m = /[?&]ilustra=([01])/.exec(location.search); if(m) return m[1] === '1'; return V2 && pistaOn() && !!S.league && (!!(S.league.ui && S.league.ui.ilustra) || isComm()); }
 let _ilP = null;
 function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/ilustra.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })
@@ -1830,6 +1838,10 @@ function negWarn(){ const T = S.td; if(!T || !T.week || T.bal >= 0) return '';
   const costly = T.mineLive.filter(t => ['pending','negotiating'].includes(t.status) && t.player_in != null && price(t.player_in) > (T.paid[t.player_out] || 0)).sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
   return `<div class="clock" style="background:var(--bad);color:#fff;margin-top:12px"><div style="font-weight:700">Saldo ${T.bal}M: cuadra antes del cierre</div>
     <div class="small" style="font-weight:400;margin-top:4px">${costly.length ? `Si cierras en negativo, se anula${costly.length > 1 ? 'n, empezando por el último,' : ''} tu fichaje${costly.length > 1 ? 's' : ''} de ${costly.map(t => pname(t.player_in)).join(', ')}.` : 'Si cierras en negativo, se anulan tus últimos fichajes.'} Suelta a alguien caro por otro más barato o retira un fichaje. Cierre: ${fmtLock(T.week)}.</div></div>`; }
+// Vista previa: bustos sin fondo en el mercado con ?busto=1 o ?busto=2. Cada uno se dibuja al acercarse a la pantalla
+let _micO = null;
+function micDraw(){ const cs = document.querySelectorAll('.mic'); if(_micO) _micO.disconnect(); if(!cs.length) return;
+  ilLoad().then(() => { _micO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ _micO.unobserve(e.target); ILU.recorte(e.target, ilPlayer(+e.target.dataset.p)); } }), { rootMargin:'500px' }); cs.forEach(c => _micO.observe(c)); }, () => {}); }
 function drawMarket(){
   const M = mkState(), T = S.td, me = S.user.id;
   if(!T.week){ $('#tab').innerHTML = '<div class="clock wait">La temporada ha terminado: mercado cerrado.</div>'; return; }
@@ -1898,6 +1910,7 @@ function drawMarket(){
           ${!blocked && p.price > maxPrice ? `<div class="small" style="color:var(--bad)">Te deja en negativo: tendrás que cuadrar antes del cierre</div>` : ''}`,
           `<button class="b2 s" ${blocked ? 'disabled' : ''} onclick="mkPick(${p.id})">${M.out && M.armed===p.id ? 'Confirmar' : 'Fichar'}</button>`)}).join('') || '<li class="muted">Nadie con ese filtro</li>'}
     </ul>`}`}`;
+  micDraw();
   if(chooser || M.mode === 'rivales' || M.mode === 'ranking') return;
   $('#mq').oninput = e => { M.q = e.target.value; const pos = e.target.selectionStart; drawMarket(); const i=$('#mq'); i.focus(); i.setSelectionRange(pos,pos); };
   $('#mteam').onchange = e => { M.team = e.target.value; drawMarket(); };
@@ -2359,6 +2372,9 @@ function mkRow(p, price, notes, btn, warn){ const T = S.td, g = T.games[p.team];
   const fc = v => v == null ? 'dnp' : p.fp == null ? '' : v >= p.fp*1.1 ? 'up' : v <= p.fp*.9 ? 'down' : '';
   const fs = avg == null || p.fp == null ? ['', ''] : avg >= p.fp*1.1 ? ['up','▲'] : avg <= p.fp*.9 ? ['down','▼'] : ['eq','='];
   const ir = S.inj[p.id];
+  const mv = ilOn() && (/[?&]busto=([12])/.exec(location.search) || [])[1]; if(mv){ const pr = `<span class="mkp">${price}M</span>`, nm = `<div class="mkr-h">${p.rkPos ? `<span class="mkrk">${p.rkPos}</span>` : ''}<div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}${warn ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(warn)}" aria-label="${esc(warn)}">${WARN_SVG}</button>` : ''}</div>`;
+    return `<li class="mkr mi v${mv}"><div class="mib"><canvas class="mic" data-p="${p.id}" aria-hidden="true"></canvas>${mv === '1' ? '' : pr}</div>${nm}<div class="mkr-m">${mv === '1' ? pr : ''}${posBadge(p.pos,1)}<span>${p.team||''}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}</span></div>
+      ${fg.length ? `<div class="mkf"><span class="v ${fs[0]}">${avg ?? '–'}${fs[1] ? `<i>${fs[1]}</i>` : ''}</span><span class="chips">${fg.map(x => `<span class="fc ${fc(x.fp)}">${x.fp == null ? '–' : x.fp}</span>`).join('')}</span></div>` : ''}${notes.trim() || !g ? `<div class="min">${g ? '' : '<div class="small" style="color:var(--bad);font-weight:600">Sin partidos esta jornada</div>'}${notes}</div>` : ''}<div class="mibt">${btn}</div></li>`; }
   return `<li class="mkr">
     <div class="mkr-l"><div class="mkr-h">${p.rkPos ? `<span class="mkrk">${p.rkPos}</span>` : ''}<div class="mkr-n">${esc(p.name||'')}</div>${ir ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(injText(ir))}" aria-label="${esc(injText(ir))}">${injIcon(p.id)}</button>` : ''}${warn ? `<button class="mki" onclick="event.stopPropagation();toast(this.dataset.t)" data-t="${esc(warn)}" aria-label="${esc(warn)}">${WARN_SVG}</button>` : ''}</div>
       <div class="mkr-m"><span class="mkp">${price}M</span>${posBadge(p.pos,1)}<span>${p.team||''}${p.fp!=null?' · '+Math.round(p.fp)+' FPPG':''}${p.rookie?' · rookie':''}${g ? '' : ' · <b style="color:var(--bad);font-weight:600">sin partidos</b>'}</span></div>

@@ -266,6 +266,8 @@ function fondo(c, W, H, L, dpr) {
   for (const [x, y, r] of [[.12, .1, 2.2], [.83, .07, 2.6], [.94, .2, 1.4], [.3, .05, 1.3]]) { const X = W * x, Y = H * y, R = r * W / 40, g = c.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, '#fff'); g.addColorStop(.2, L.claro); g.addColorStop(1, L.neon + '00'); c.fillStyle = g; c.fillRect(X - R, Y - R, 2 * R, 2 * R); }
 }
 function bust(cv, p) { const [c, W, H, d] = setup(cv, 3); if (!W) return; const j = look(p), L = luces(j.col); fondo(c, W, H, L, d); const s = H / 190; c.translate(W / 2, H * (j.hair === 'moño' || j.palmera ? .5 : j.vol && j.vol[0] > 73 ? .455 : .425)); c.scale(s, s); [VIO, RIM] = [L.negro, L.claro]; try { figure(c, j); } finally { [VIO, RIM] = LILA; } }
+// Busto recortado, sin fondo: se apoya en el borde inferior del canvas. Los hombros se cierran en curva para que no parezca cortado
+function recorte(cv, p) { const [c, W, H] = setup(cv, 3); if (!W) return; const j = look(p), L = luces(j.col); c.clearRect(0, 0, W, H); const s = W / 172; c.translate(W / 2, H - 104 * s); c.scale(s, s); c.save(); c.beginPath(); c.moveTo(-140, -170); c.lineTo(140, -170); c.lineTo(140, 40); c.lineTo(84, 62); c.bezierCurveTo(86, 78, 85, 92, 83, 105); c.lineTo(-83, 105); c.bezierCurveTo(-85, 92, -86, 78, -84, 62); c.lineTo(-140, 40); c.closePath(); c.clip(); [VIO, RIM] = [L.negro, L.claro]; try { figure(c, j); } finally { [VIO, RIM] = LILA; } c.restore(); }
 // ---------- Hero de jornada ----------
 const lineup = (ps, sexto, banco) => { const js = ps.map(p => ({ ...look(p), p })), c = js.filter(j => j.cap), r = js.filter(j => !j.cap).sort((a, b) => a.hs - b.hs); const out = c.length ? [...r.slice(0, Math.floor(r.length / 2)), ...c, ...r.slice(Math.floor(r.length / 2))] : r; const mas = p => ({ ...look(p), p }); if (sexto) out.sexto = mas(sexto); out.banco = (banco || []).map(mas); return out; };
 const clamp = v => Math.max(0, Math.min(1, v)), ease = u => u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2, back = u => { u = clamp(u); return 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2; };
@@ -309,5 +311,5 @@ function hero(cv, js, t) { const [c, W, H, d] = setup(cv, 2); if (!W || !js.leng
     c.globalAlpha = f.plano < 2 ? u : 1; c.drawImage(f.img, f.x - 145 * k, f.y - 104 * k + (1 - e) * (f.plano < 2 ? 26 : 190) + Math.sin(t * 1.8 + i * .9) * (f.plano + 1) * .3, 290 * k, 400 * k); c.globalAlpha = 1; }
   // La foto: destello general y, después, flashes sueltos en la grada
   if (t > 2.66 && t < 3.06) { c.fillStyle = `rgba(248,236,255,${.85 * (1 - Math.abs(t - 2.78) / (t < 2.78 ? .12 : .28))})`; c.fillRect(0, 0, W, H); } }
-return { bust, lineup, hero, look, has: id => !!FACE[id] };
+return { bust, recorte, lineup, hero, look, has: id => !!FACE[id] };
 })();
