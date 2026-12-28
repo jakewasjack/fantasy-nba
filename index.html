@@ -420,7 +420,7 @@ button.tg.sl{min-width:40px;height:36px;padding:0 10px!important;font-size:14px!
 .bst{position:absolute;right:0;top:0;width:92px;height:100px;border-radius:0 16px 0 18px;pointer-events:none}
 .slc.ill .slname,.slc.ill .slmeta,.slc.ill .slg{max-width:calc(100% - 80px)}.slc.ill .slname{line-height:27px}.slc.ill .slmeta{gap:6px}
 html .slc.ill .slg{font-size:11.5px!important;letter-spacing:-.02em}.slc.ill .slx{top:auto;bottom:27px}
-.jhero{position:relative;height:320px;margin:0 calc(-1 * var(--space-20));overflow:hidden;background:#0b100f;cursor:pointer}.jhero.comic{height:380px}.jhero canvas{width:100%;height:100%;display:block}
+.jhero{position:relative;height:380px;margin:0 calc(-1 * var(--space-20));overflow:hidden;background:#0b100f;cursor:pointer}.jhero canvas{width:100%;height:100%;display:block}
 .jhero .tx{position:absolute;left:0;right:0;top:20px;text-align:center;color:#fff;pointer-events:none}
 .jhero .tx b{display:block;font:400 38px/1 'Anton SC',Impact,sans-serif;text-transform:uppercase;text-shadow:0 2px 0 #17120f}
 .jhero .tx span{display:inline-block;margin-top:6px;padding:0 20px;font-size:15px;line-height:1.35;text-shadow:0 0 6px #0b100f,0 0 2px #0b100f}
@@ -1085,10 +1085,10 @@ function drawPista(){
 }
 // ---------- Ilustración de Plantilla (bustos y hero de jornada) ----------
 // Se dibuja en el dispositivo con assets/ilustra.js. Activa para toda la liga con leagues.ui.ilustra; mientras tanto, solo para el comisionado. ?ilustra=0/1 la fuerza.
-const IL_V = 5, COMIC = /[?&]comic=1/.test(location.search);   // ?comic=1: vista previa del estilo cómic (assets/comic.js) antes de activarlo para todos
+const IL_V = 6;
 function ilOn(){ const m = /[?&]ilustra=([01])/.exec(location.search); if(m) return m[1] === '1'; return V2 && pistaOn() && !!S.league && (!!(S.league.ui && S.league.ui.ilustra) || isComm()); }
 let _ilP = null;
-function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/' + (COMIC ? 'comic' : 'ilustra') + '.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })
+function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/ilustra.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })
   .then(() => document.fonts ? document.fonts.load("24px 'Anton SC'").catch(() => {}) : null)); }
 const ilPlayer = (id, cap) => { const p = S.byId[id] || {}; return { id, pos:p.pos, no:p.num, col:NBA_COL[p.team] || ['#595959', '#ACACAC'], cap }; };
 // Bustos: se dibujan una vez y los repintados reutilizan el canvas
@@ -1097,7 +1097,7 @@ function ilBusts(old){ if(!ilOn()) return;
   ilLoad().then(() => document.querySelectorAll('.bst:not([data-on])').forEach(c => { ILU.bust(c, ilPlayer(+c.dataset.p)); c.dataset.on = 1; }), () => {}); }
 // Hero: el quinteto de la jornada en juego, desde el cierre de alineaciones hasta que la jornada es final
 const JH = { t0:0, seen:0, raf:0, js:null, key:'' };
-function jheroHTML(){ return ilOn() ? `<div id="jhero" class="jhero${COMIC ? ' comic' : ''}" ${localGet('jhero') === '0' ? 'hidden' : ''} onclick="jheroPlay(true)"><canvas role="img" aria-label="Tu equipo de la jornada, ilustrado"></canvas><div class="tx"></div></div><div id="jmbar"></div>` : ''; }
+function jheroHTML(){ return ilOn() ? `<div id="jhero" class="jhero" ${localGet('jhero') === '0' ? 'hidden' : ''} onclick="jheroPlay(true)"><canvas role="img" aria-label="Tu equipo de la jornada, ilustrado"></canvas><div class="tx"></div></div><div id="jmbar"></div>` : ''; }
 function jheroText(P, ids){
   const now = Date.now(), teams = {}; ids.forEach(id => { const t = S.byId[id]?.team; if(t) (teams[t] = teams[t] || []).push(id); });
   const gs = (P.tips || []).flatMap(g => [g.home_team, g.away_team].flatMap(t => (teams[t] || []).map(id => ({ id, at:+new Date(g.tipoff) })))).sort((a, b) => a.at - b.at);
