@@ -1094,7 +1094,7 @@ function drawPista(){
 }
 // ---------- Ilustración de Plantilla (bustos y hero de jornada) ----------
 // Se dibuja en el dispositivo con assets/ilustra.js. Activa para toda la liga con leagues.ui.ilustra; mientras tanto, solo para el comisionado. ?ilustra=0/1 la fuerza.
-const IL_V = 11;
+const IL_V = 12;
 function ilOn(){ const m = /[?&]ilustra=([01])/.exec(location.search); if(m) return m[1] === '1'; return V2 && pistaOn() && !!S.league && (!!(S.league.ui && S.league.ui.ilustra) || isComm()); }
 let _ilP = null;
 function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/ilustra.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })
@@ -1119,8 +1119,21 @@ function jheroText(P, ids){
   const f = l.filter(g => g.at === l[0].at), w = who(f), d = new Date(l[0].at), hr = d.getHours(), day = x => new Date(x - 288e5).toDateString();
   const when = `${day(d) === day(now) ? (hr < 8 ? 'esta noche' : 'hoy') : 'el ' + d.toLocaleDateString('es-ES', { weekday:'long' })} a ${hr % 12 === 1 && hr < 12 ? 'la' : 'las'} ${hr}:${String(d.getMinutes()).padStart(2, '0')}`;
   return next.length === gs.length ? `${pt(gs.length)} para tu quinteto<br>${w.n > 1 ? 'Abren' : 'Abre'} ${w.t}, ${when}` : `${next.length === 1 ? 'Queda' : 'Quedan'} ${pt(next.length)}<br>${next.length === 1 ? 'Juega' : w.n > 1 ? 'Siguen' : 'Sigue'} ${w.t}, ${when}`; }
+// Vista previa (?gm=1, 2 o 3): entre jornadas, los GM preparan la siguiente con tu plantilla
+const GM_N = +((/[?&]gm=([123])/.exec(location.search) || [])[1] || 0);
+async function gmHero(el){ const T = S.td, L = S.lu; if(!T || !T.week || !L){ el.hidden = true; return; }
+  try { await ilLoad(); if(!window.GMS) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/gm.js?v=' + IL_V; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); } catch(e){ el.hidden = true; return; }
+  const st = (L.starters || []).filter(id => id > 0), all = [...st, ...(L.bench || [])].filter(id => id > 0), por = all.filter(id => f5(id) != null && !T.outs.has(id)).sort((a, b) => f5(b) - f5(a)), top = por[0] || st[0], flojo = por[por.length - 1] || st[1], nom = id => lastName(id);
+  const ps = st.map(id => ({ ...ilPlayer(id), nom:nom(id) })), de = id => ({ ...ilPlayer(id), nom:nom(id) });
+  const lib = S.players.filter(p => !T.owner[p.id] && !T.ins.has(p.id) && ILU.has(p.id) && p.price <= T.bal + (T.paid[flojo] || 0) && !(S.inj[p.id] && injOut(S.inj[p.id]))).sort((a, b) => (f5(b.id) ?? -1) - (f5(a.id) ?? -1))[0];
+  const dt = { ps, cambio:[flojo, lib && lib.id].filter(Boolean).map(de), txt:[`¿Y si movemos a ${nom(flojo)}?`, `Por ${nom(top)}, ni hablar.`, T.bal < 0 ? 'Estamos en negativo: toca cuadrar.' : `Tenemos ${T.bal}M. Busquemos.`], txt2:[`¿Y si suelto a ${nom(flojo)}?`, '¿Por quién?', lib ? `Me gusta ${nom(lib.id)}` : 'Aún no lo sé', 'Hablemos.'] };
+  const d = new Date(T.week.locks_at), hr = d.getHours(), dia = x => new Date(x - 288e5).toDateString();
+  el.querySelector('.tx').innerHTML = `<b>Mercado abierto</b><span>Jornada ${T.week.week_no}, cierra ${dia(d) === dia(Date.now()) ? (hr < 8 ? 'esta noche' : 'hoy') : 'el ' + d.toLocaleDateString('es-ES', { weekday:'long' })} a las ${hr}:${String(d.getMinutes()).padStart(2, '0')}</span>`;
+  el.hidden = false; el.onclick = () => goTab('mercado');
+  JH.gm = dt; JH.js = JH.js || []; jheroPlay(true); }
 function jheroDraw(){ const el = $('#jhero'); if(!el) return; const P = S.pista, d = P && P.wk && P.me && P.me.detail;
   const ids = d && d.slots && !d.closed ? d.slots.filter(s => s.slot === 'titular' && s.player > 0).map(s => s.player) : [];
+  if(!ids.length && GM_N) return gmHero(el);
   el.hidden = !ids.length; localSet('jhero', ids.length ? '1' : '0'); if(!ids.length) return;
   const key = S.league.id + '|' + P.wk + '|' + ids + '|' + d.captain + '|' + [...d.slots, ...(d.bench_slots || [])].map(s => s.player);
   el.querySelector('.tx').innerHTML = `<b>Jornada ${P.wk}</b><span>${jheroText(P, ids)}</span>`;
@@ -1131,7 +1144,7 @@ function jheroPlay(again){ const el = $('#jhero'); if(!el || el.hidden || !JH.js
   if(!JH.raf) JH.raf = requestAnimationFrame(jheroTick); }
 function jheroTick(now){ JH.raf = 0; const el = $('#jhero'), cv = el && el.querySelector('canvas'); if(!cv || el.hidden || !JH.js) return;
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, t = calm ? 4 : Math.max(0, (now - JH.t0) / 1000);
-  if(!cv._at || now - cv._at > (t < 3 ? 30 : 75)){ if(!cv._at || el.getBoundingClientRect().bottom > 0) ILU.hero(cv, JH.js, t); cv._at = now; }
+  if(!cv._at || now - cv._at > (t < 3 ? 30 : 75)){ if(!cv._at || el.getBoundingClientRect().bottom > 0) JH.gm ? GMS.draw(cv, GM_N, JH.gm, t) : ILU.hero(cv, JH.js, t); cv._at = now; }
   JH.seen = now; if(!calm && t < 24) JH.raf = requestAnimationFrame(jheroTick); }
 function pistaEdit(){ const el = $('#luEd'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
 function pistaTap(id){ if(!S.pista) return; S.pj = id; openView('jugador'); }
