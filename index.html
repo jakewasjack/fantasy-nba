@@ -364,7 +364,7 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .navm button:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
 .navm svg{width:28px;height:28px;fill:none;stroke:#767676;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .navm .l{fill:#767676;stroke:none}
-.navm [aria-current] svg{stroke:#1d1d1d}.navm [aria-current] .f{fill:#1d1d1d}.navm [aria-current] .a{fill:var(--accent-default)}.navm [aria-current] .l{fill:var(--status-alert)}.navm [aria-current] .w{stroke:#fff}
+.navm [aria-current] svg{stroke:#1d1d1d}.navm [aria-current] .f{fill:#1d1d1d}.navm [aria-current] .l{fill:#1d1d1d}.navm [aria-current] .w{stroke:#f4f4f4}
 @media (prefers-reduced-motion:reduce){html.navon .navm{transition:none}}
 /* Cabecera + DeadlineBanner */
 .h2wrap{position:sticky;top:0;z-index:12;margin:0 calc(-1 * var(--space-20));background:var(--bg-surface)}
@@ -4356,14 +4356,14 @@ function menu2(open){ const old = $('#h2m'); if(old) old.remove(); document.remo
   document.body.appendChild(m); document.addEventListener('keydown', menu2Esc); }
 function menu2Esc(e){ if(e.key === 'Escape') menu2(false); }
 // ---------- Menú inferior (mobile) ----------
-// En pruebas: ?nav=1 lo enciende en ese navegador y ?nav=0 lo apaga. Para lanzarlo a todos, NAVM_ALL = true
-const NAVM_ALL = false;
+// Activo para todos desde el 30 dic 2026. ?nav=0 lo apaga en ese navegador y ?nav=1 lo recupera
+const NAVM_ALL = true;
 const NAVM = V2 && (() => { let q = null; try{ q = new URLSearchParams(location.search).get('nav'); }catch(e){} if(q === '1' || q === '0') localSet('nav', q); const v = q === '1' || q === '0' ? q : localGet('nav'); return v ? v === '1' : NAVM_ALL; })();
 const NAVM_IT = [
   ['hoy', 'Hoy', '<circle cx="12" cy="12" r="2.7" class="l"/><path d="M8.1 8.1a5.5 5.5 0 0 0 0 7.8M15.9 8.1a5.5 5.5 0 0 1 0 7.8M5.1 5.1a9.75 9.75 0 0 0 0 13.8M18.9 5.1a9.75 9.75 0 0 1 0 13.8"/>'],
-  ['equipo', 'Plantilla', '<circle class="f" cx="8.8" cy="6.4" r="3.6"/><path class="f" d="M9.8 20.6H2.4v-1.9a5.4 5.4 0 0 1 5.4-5.4h1.8c-1 2.3-1 5 .2 7.3z" stroke="none"/><path d="M2.4 20.6v-1.9a5.4 5.4 0 0 1 5.4-5.4h1.8M2.4 20.6h7.4"/><circle class="a" cx="16.6" cy="15.9" r="5.2"/><path stroke-width="1.2" d="M16.6 10.7v10.4M11.4 15.9h10.4M13.1 12.1c1.7 2.2 1.7 5.4 0 7.6M20.1 12.1c-1.7 2.2-1.7 5.4 0 7.6"/>'],
-  ['mercado', 'Mercado', '<rect class="f" x="2.2" y="4" width="19.6" height="10.6" rx="1.8"/><circle class="a" cx="12" cy="9.3" r="2.6"/><path class="w" d="M5.4 9.3h.01M18.6 9.3h.01"/><path d="M3.6 17.5h16.8M5.2 20.4h13.6"/>'],
-  ['pred', 'Playground', '<path d="M12 8.8v5.6"/><circle class="a" cx="12" cy="5.4" r="3.4"/><path class="f" d="M5.4 14.4h13.2a2 2 0 0 1 2 2v2.2a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2v-2.2a2 2 0 0 1 2-2zM16.2 14.2v-1.5h2.4v1.7"/><path class="w" d="M6.9 17.5h3"/>']];
+  ['equipo', 'Plantilla', '<circle class="f" cx="8.8" cy="6.4" r="3.6"/><path class="f" d="M9.8 20.6H2.4v-1.9a5.4 5.4 0 0 1 5.4-5.4h1.8c-1 2.3-1 5 .2 7.3z" stroke="none"/><path d="M2.4 20.6v-1.9a5.4 5.4 0 0 1 5.4-5.4h1.8M2.4 20.6h7.4"/><circle class="f" cx="16.6" cy="15.9" r="5.2"/><path class="w" stroke-width="1.2" d="M16.6 10.7v10.4M11.4 15.9h10.4M13.1 12.1c1.7 2.2 1.7 5.4 0 7.6M20.1 12.1c-1.7 2.2-1.7 5.4 0 7.6"/>'],
+  ['mercado', 'Mercado', '<rect class="f" x="2.2" y="4" width="19.6" height="10.6" rx="1.8"/><circle class="w" cx="12" cy="9.3" r="2.6"/><path class="w" d="M5.4 9.3h.01M18.6 9.3h.01"/><path d="M3.6 17.5h16.8M5.2 20.4h13.6"/>'],
+  ['pred', 'Playground', '<path d="M12 8.8v5.6"/><circle class="f" cx="12" cy="5.4" r="3.4"/><path class="f" d="M5.4 14.4h13.2a2 2 0 0 1 2 2v2.2a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2v-2.2a2 2 0 0 1 2-2zM16.2 14.2v-1.5h2.4v1.7"/><path class="w" d="M6.9 17.5h3"/>']];
 // Sin menú donde estorba o donde un toque perdería lo que llevas a medias: salas con chat, BILL, entrevista y cuadro de la Copa
 const navmOn = () => !!(NAVM && S.user && S.league && S.league.draft_status === 'cerrado' && document.querySelector('#app > main#tab')
   && !['qh','entrevista','copa'].includes(S.view) && (S.view || S.tab !== 'mercado' || !(S.room || S.trade)));
