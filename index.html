@@ -636,7 +636,33 @@ html.skin2 .wall .pill.accent{background:var(--greyscale-black100);border-color:
 </style>
 </head>
 <body>
-<div id="app"><p class="muted" style="margin-top:40px">Cargando…</p></div>
+<!-- Pantalla de arranque (homenaje a Game Boy): en cada carga real de la página y al terminar la sesión. Un toque la salta; ?boot=0 la quita (capturas y pruebas) -->
+<style>
+html.gbon, html.gbon body{background:#F4F4F4!important}
+#gb{position:fixed;inset:0;z-index:9999;background:#F4F4F4;overflow:hidden;touch-action:none;cursor:pointer}
+#gb svg{position:absolute;display:block;animation:gbdrop 1.5s steps(var(--n)) both}
+@keyframes gbdrop{from{transform:translateY(var(--y))}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#gb svg{animation:none}}
+</style>
+<script>
+function gbBoot(){
+  if(/[?&]boot=0\b/.test(location.search) || document.getElementById('gb')) return;
+  const W = 181, H = 28, R = document.documentElement, dpr = window.devicePixelRatio || 1, vw = R.clientWidth, vh = window.innerHeight, t0 = Date.now();
+  const snap = v => Math.round(v * dpr) / dpr, c = Math.max(1, Math.floor(Math.min(4, vw * .86 / W) * dpr)) / dpr;   // cada píxel del logo = un número entero de píxeles reales
+  const top = snap((vh - H * c) / 2), n = Math.ceil(top / c) + H, g = document.createElement('div');
+  g.id = 'gb'; g.setAttribute('role', 'img'); g.setAttribute('aria-label', 'Jack Games');
+  g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W * c}" height="${H * c}" shape-rendering="crispEdges" style="left:${snap((vw - W * c) / 2)}px;top:${top}px;--n:${n};--y:${-n * c}px"><path fill="#303030" d="M2 0h9v1h-9zM17 0h4v1h-4zM22 0h4v1h-4zM1 1h11v1h-11zM16 1h1v1h-1zM18 1h3v1h-3zM22 1h3v1h-3zM26 1h1v1h-1zM0 2h3v1h-3zM10 2h3v1h-3zM15 2h2v1h-2zM18 2h3v1h-3zM22 2h3v1h-3zM26 2h2v1h-2zM0 3h2v1h-2zM11 3h2v1h-2zM15 3h3v1h-3zM19 3h2v1h-2zM22 3h2v1h-2zM25 3h3v1h-3zM0 4h2v1h-2zM11 4h2v1h-2zM15 4h3v1h-3zM19 4h2v1h-2zM22 4h2v1h-2zM25 4h3v1h-3zM175 4h4v1h-4zM0 5h2v1h-2zM11 5h2v1h-2zM15 5h3v1h-3zM19 5h2v1h-2zM22 5h2v1h-2zM25 5h3v1h-3zM174 5h1v1h-1zM179 5h1v1h-1zM0 6h2v1h-2zM11 6h2v1h-2zM45 6h4v1h-4zM77 6h4v1h-4zM98 6h10v1h-10zM173 6h1v1h-1zM176 6h2v1h-2zM180 6h1v1h-1zM0 7h2v1h-2zM11 7h2v1h-2zM15 7h3v1h-3zM19 7h2v1h-2zM22 7h2v1h-2zM25 7h3v1h-3zM45 7h4v1h-4zM77 7h4v1h-4zM98 7h10v1h-10zM173 7h1v1h-1zM175 7h1v1h-1zM180 7h1v1h-1zM0 8h2v1h-2zM11 8h2v1h-2zM15 8h3v1h-3zM19 8h2v1h-2zM22 8h2v1h-2zM25 8h3v1h-3zM45 8h4v1h-4zM77 8h4v1h-4zM96 8h4v1h-4zM106 8h4v1h-4zM173 8h1v1h-1zM175 8h1v1h-1zM180 8h1v1h-1zM0 9h2v1h-2zM11 9h2v1h-2zM15 9h3v1h-3zM19 9h2v1h-2zM22 9h2v1h-2zM25 9h3v1h-3zM45 9h4v1h-4zM77 9h4v1h-4zM96 9h4v1h-4zM106 9h4v1h-4zM173 9h1v1h-1zM176 9h2v1h-2zM180 9h1v1h-1zM0 10h3v1h-3zM10 10h3v1h-3zM15 10h2v1h-2zM18 10h3v1h-3zM22 10h3v1h-3zM26 10h2v1h-2zM45 10h4v1h-4zM77 10h4v1h-4zM96 10h4v1h-4zM174 10h1v1h-1zM179 10h1v1h-1zM1 11h11v1h-11zM16 11h1v1h-1zM18 11h3v1h-3zM22 11h3v1h-3zM26 11h1v1h-1zM45 11h4v1h-4zM77 11h4v1h-4zM96 11h4v1h-4zM175 11h4v1h-4zM2 12h9v1h-9zM17 12h4v1h-4zM22 12h4v1h-4zM45 12h4v1h-4zM53 12h8v1h-8zM67 12h8v1h-8zM77 12h4v1h-4zM85 12h4v1h-4zM96 12h4v1h-4zM114 12h8v1h-8zM126 12h14v1h-14zM146 12h8v1h-8zM160 12h10v1h-10zM45 13h4v1h-4zM53 13h8v1h-8zM67 13h8v1h-8zM77 13h4v1h-4zM85 13h4v1h-4zM96 13h4v1h-4zM114 13h8v1h-8zM126 13h14v1h-14zM146 13h8v1h-8zM160 13h10v1h-10zM45 14h4v1h-4zM59 14h4v1h-4zM65 14h4v1h-4zM77 14h4v1h-4zM83 14h4v1h-4zM96 14h4v1h-4zM104 14h6v1h-6zM120 14h4v1h-4zM126 14h4v1h-4zM132 14h4v1h-4zM138 14h4v1h-4zM144 14h4v1h-4zM152 14h4v1h-4zM158 14h4v1h-4zM2 15h9v1h-9zM17 15h9v1h-9zM45 15h4v1h-4zM59 15h4v1h-4zM65 15h4v1h-4zM77 15h4v1h-4zM83 15h4v1h-4zM96 15h4v1h-4zM104 15h6v1h-6zM120 15h4v1h-4zM126 15h4v1h-4zM132 15h4v1h-4zM138 15h4v1h-4zM144 15h4v1h-4zM152 15h4v1h-4zM158 15h4v1h-4zM1 16h11v1h-11zM16 16h11v1h-11zM37 16h4v1h-4zM45 16h4v1h-4zM53 16h10v1h-10zM65 16h4v1h-4zM77 16h8v1h-8zM96 16h4v1h-4zM106 16h4v1h-4zM114 16h10v1h-10zM126 16h4v1h-4zM132 16h4v1h-4zM138 16h4v1h-4zM144 16h12v1h-12zM160 16h8v1h-8zM0 17h3v1h-3zM10 17h3v1h-3zM15 17h3v1h-3zM25 17h3v1h-3zM37 17h4v1h-4zM45 17h4v1h-4zM53 17h10v1h-10zM65 17h4v1h-4zM77 17h8v1h-8zM96 17h4v1h-4zM106 17h4v1h-4zM114 17h10v1h-10zM126 17h4v1h-4zM132 17h4v1h-4zM138 17h4v1h-4zM144 17h12v1h-12zM160 17h8v1h-8zM0 18h2v1h-2zM11 18h2v1h-2zM15 18h2v1h-2zM26 18h2v1h-2zM37 18h4v1h-4zM45 18h4v1h-4zM51 18h4v1h-4zM59 18h4v1h-4zM65 18h4v1h-4zM77 18h4v1h-4zM83 18h4v1h-4zM96 18h4v1h-4zM106 18h4v1h-4zM112 18h4v1h-4zM120 18h4v1h-4zM126 18h4v1h-4zM132 18h4v1h-4zM138 18h4v1h-4zM144 18h4v1h-4zM166 18h4v1h-4zM0 19h2v1h-2zM11 19h2v1h-2zM15 19h2v1h-2zM26 19h2v1h-2zM37 19h4v1h-4zM45 19h4v1h-4zM51 19h4v1h-4zM59 19h4v1h-4zM65 19h4v1h-4zM77 19h4v1h-4zM83 19h4v1h-4zM96 19h4v1h-4zM106 19h4v1h-4zM112 19h4v1h-4zM120 19h4v1h-4zM126 19h4v1h-4zM132 19h4v1h-4zM138 19h4v1h-4zM144 19h4v1h-4zM166 19h4v1h-4zM0 20h2v1h-2zM11 20h2v1h-2zM15 20h2v1h-2zM26 20h2v1h-2zM39 20h8v1h-8zM53 20h10v1h-10zM67 20h8v1h-8zM77 20h4v1h-4zM85 20h4v1h-4zM98 20h12v1h-12zM114 20h10v1h-10zM126 20h4v1h-4zM132 20h4v1h-4zM138 20h4v1h-4zM146 20h10v1h-10zM158 20h10v1h-10zM0 21h2v1h-2zM11 21h2v1h-2zM15 21h2v1h-2zM26 21h2v1h-2zM39 21h8v1h-8zM53 21h10v1h-10zM67 21h8v1h-8zM77 21h4v1h-4zM85 21h4v1h-4zM98 21h12v1h-12zM114 21h10v1h-10zM126 21h4v1h-4zM132 21h4v1h-4zM138 21h4v1h-4zM146 21h10v1h-10zM158 21h10v1h-10zM0 22h2v1h-2zM11 22h2v1h-2zM15 22h2v1h-2zM26 22h2v1h-2zM0 23h2v1h-2zM11 23h2v1h-2zM15 23h2v1h-2zM26 23h2v1h-2zM0 24h2v1h-2zM11 24h2v1h-2zM15 24h2v1h-2zM26 24h2v1h-2zM0 25h3v1h-3zM10 25h3v1h-3zM15 25h3v1h-3zM25 25h3v1h-3zM1 26h11v1h-11zM16 26h11v1h-11zM2 27h9v1h-9zM17 27h9v1h-9z"/></svg>`;
+  const tc = document.querySelector('meta[name=theme-color]'); tc.content = '#F4F4F4';
+  R.classList.add('gbon'); document.body.appendChild(g);
+  const off = () => { if(!g.isConnected) return; g.remove(); R.classList.remove('gbon'); tc.content = R.classList.contains('skin2') ? '#ffffff' : '#0f1115'; };
+  g.onclick = off;
+  // baja en 1,5 s y se queda quieto 0,9 s; si la app aún no ha pintado nada, espera hasta 4 s en total
+  const end = () => document.getElementById('cargando') && Date.now() - t0 < 4000 ? setTimeout(end, 100) : off();
+  setTimeout(end, 2400);
+}
+gbBoot();
+</script>
+<div id="app"><p id="cargando" class="muted" style="margin-top:40px">Cargando…</p></div>
 <nav id="navm" class="navm" aria-label="Navegación principal"></nav>
 <div id="msg" class="msg hidden"></div>
 
@@ -650,7 +676,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const V2 = (() => { let q = null; try{ q = new URLSearchParams(location.search).get('skin'); }catch(e){}
   try{ if(q === 'v2') localStorage.removeItem('skin'); else if(q === 'v1') localStorage.setItem('skin', 'v1'); return localStorage.getItem('skin') !== 'v1'; }catch(e){ return q !== 'v1'; } })();
 if(V2){ document.documentElement.classList.add('skin2');
-  const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.content = '#ffffff'; }
+  const tc = document.querySelector('meta[name=theme-color]'); if(tc && !document.getElementById('gb')) tc.content = '#ffffff'; }
 
 const AWARDS = [
   ['mvp','MVP'],['roy','Rookie del año'],['dpoy','Mejor defensor'],
@@ -4811,6 +4837,7 @@ sb.auth.onAuthStateChange((ev, session) => {
   }
   const u = session?.user || null;
   if(u?.id === S.user?.id && S.booted) return;
+  if(S.user && !u) gbBoot();   // la sesión se ha cerrado o ha caducado con la app abierta
   S.booted = true;
   S.user = u; S.league = null;
   if(u) setTimeout(loadHome, 0); else { stopPoll(); viewAuth(); }
