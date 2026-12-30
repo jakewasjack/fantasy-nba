@@ -518,6 +518,12 @@ html .qho button.ko{background:var(--bad)!important;border-color:var(--bad)!impo
 .wonum button{min-width:34px;height:34px;padding:0 4px!important;border-radius:6px!important;background:#1b1f2a!important;color:#eef0f4!important;border:1px solid #2b303b!important;font:700 14px ui-monospace,Menlo,monospace!important}.wonum button.on{background:#f28c28!important;color:#0b0d12!important;border-color:#f28c28!important}
 .wogo{min-width:150px;font:800 16px ui-monospace,Menlo,monospace!important;letter-spacing:.1em}
 .gms{--gx:16px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--gx)) 6px;padding:2px var(--gx) 8px;scroll-padding-inline:var(--gx);scrollbar-width:none}html.skin2 .gms{--gx:var(--space-20,20px)}
+.rt{background:#16181d;color:#fff;border-radius:16px;padding:16px;margin:16px 0;cursor:pointer}.rt .rth{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#b9bec9}.rt .rth b{color:var(--accent-default,#F8B538);font-weight:700}
+.rt .rtm{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:6px}.rt .rtt{font:400 34px/1.05 'Anton SC','Anton',Impact,sans-serif;text-transform:uppercase;white-space:nowrap}.rt .rtl{font-size:13px;line-height:1.4;margin-top:6px;color:#e4e6eb}.rt .rtl b{color:#fff}.rt .b2{flex:none}
+.rt ol{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid rgba(255,255,255,.14);font-size:14px}.rt ol li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;padding:4px 0}.rt ol li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rt ol li.me{color:var(--accent-default,#F8B538)}.rt .rtp{font-size:12px;line-height:1.45;color:#b9bec9;margin:10px 0 0}
+.lvc{display:flex;align-items:center;gap:12px;border:1px solid var(--accent-default,#F8B538);border-radius:16px;padding:12px 14px;margin:14px 0;background:var(--bg-surface,#fff)}.lvc>div{flex:1;min-width:0}.lvc .b2{flex:none}
+.lvl{list-style:none;margin:8px 0 0;padding:0}.lvl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.lvl li>div{flex:1;min-width:0}.lvl li.no{opacity:.45}.lvl .b2{flex:none}.lvl .lvp{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lvx{border-radius:16px;background:var(--greyscale-white100,#F4F4F4);padding:14px;margin:12px 0}.lvx p{margin:0 0 6px}
 .mbar.pgbar{padding-right:12px}.gms::-webkit-scrollbar{display:none}
 .gmc{flex:none;scroll-snap-align:start;width:150px;height:173px;box-sizing:border-box;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg-surface,#fff);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
 .gmk{font-size:14px;line-height:20px;color:var(--text-primary)}.gmk i{font-style:normal;font-size:12px;margin-right:2px}
@@ -1050,14 +1056,14 @@ function pistaToken(id, o = {}){
   const cap = o.cap ? `<i class="cap">${o.cap}</i>` : o.six ? '<i class="six">6º</i>' : '';
   const f = S.form[id], last = f && f.length ? f[f.length - 1] : null, fp = p.fp;
   const trend = last && last.fp != null && fp ? (last.fp >= fp * 1.1 ? ' <span class="up" title="Anoche ' + fmtP(last.fp) + '">▲</span>' : last.fp <= fp * 0.9 ? ' <span class="dn" title="Anoche ' + fmtP(last.fp) + '">▼</span>' : '') : '';
-  const line = o.games == null ? `${p.team || ''}`
+  const line = o.lv === 'cambiado' ? 'no suma' : o.games == null ? `${p.team || ''}`
     : o.games > 0 ? `<b>${fmtP(o.mult === 2 ? o.avg * 2 : o.avg)}</b>${o.mult === 2 ? ' <span class="x2">×2</span>' : ''} · ${o.games}${o.total ? '/' + o.total : ''}${trend}`
     : o.total ? (o.left ? `${o.left} por jugar` : `0/${o.total} part.`) : 'sin partidos';
   const po = o.k && id > 0 ? pendingOut(id) : null;
   const isSel = false;
   return `<button class="tk ${o.sm ? 'sm' : ''} ${o.off ? 'off' : ''} ${isSel ? 'sel' : ''} ${o.cls || ''}" style="${o.pos || ''}" onclick="pistaTap(${id}, ${o.k || 0})" aria-label="${esc(p.name || '')}">
     <span class="tkc" style="--tc:${col[0]};--tr:${col[1]}">${esc(p.num ?? '')}${cap}${inj}</span>
-    <span class="tkn">${lastName(id)}</span><span class="tkp">${line}</span>${o.by ? `<span class="by">por ${lastName(o.by)}</span>` : ''}${po ? `<span class="by out">${po.kind === 'despido' ? 'despedido' : '→ ' + lastName(po.to)}</span>` : ''}</button>`;
+    <span class="tkn">${lastName(id)}</span><span class="tkp">${line}</span>${o.lv ? `<span class="by">${o.lv}</span>` : ''}${o.by ? `<span class="by">por ${lastName(o.by)}</span>` : ''}${po ? `<span class="by out">${po.kind === 'despido' ? 'despedido' : '→ ' + lastName(po.to)}</span>` : ''}</button>`;
 }
 // Las filas dejan sitio a la cuarta línea de la ficha («→ quien llega», «por quien sale») sin tapar la de abajo
 // Puntos de la pista: dos exteriores arriba, dos aleros en las alas y el pívot en la zona
@@ -1070,8 +1076,8 @@ const PISTA_SVG = `<svg viewBox="0 0 360 350" preserveAspectRatio="none" aria-hi
   <path d="M152 330 A28 28 0 0 1 208 330"/>
   <line x1="160" y1="332" x2="200" y2="332"/><circle cx="180" cy="324" r="6"/>
   <path d="M130 6 A50 50 0 0 0 230 6"/></svg>`;
-async function loadPista(force){
-  const box = $('#pista'); if(!box) return;
+async function loadPista(force, silent){
+  const box = $('#pista'); if(!box && !silent) return;
   if(!force && S.pista && S.pista.league === S.league.id && Date.now() - S.pista.at < 120000) return drawPista();
   try {
     if(!S.sw){ const { data } = await sb.from('season_weeks').select('week_no,starts_on,ends_on,locks_at').eq('season', SEASON).gt('week_no', 0).order('week_no'); S.sw = data || []; }
@@ -1085,7 +1091,7 @@ async function loadPista(force){
     const rows = (ws.data || []).slice().sort((a,b) => (a.rank ?? 99) - (b.rank ?? 99));
     const games = {}; (wg.data || []).forEach(x => games[x.team] = x.n);
     S.pista = { league:S.league.id, at:Date.now(), wk, rows, me: rows.find(r => r.user_id === S.user.id), games, left, tips:gl.data || [], sel:null };
-  } catch(e){ S.pista = null; jheroDraw(); box.innerHTML = ''; return; }
+  } catch(e){ S.pista = null; jheroDraw(); if(box) box.innerHTML = ''; return; }
   drawPista();
 }
 function drawPista(){
@@ -1095,7 +1101,9 @@ function drawPista(){
   const x = P.me, d = x && x.detail;
   if(!d || !d.slots){ box.innerHTML = `<div class="pista-card"><div class="pista-h"><div><div class="t">En pista · J${P.wk}</div><div class="sub">No tienes alineación en esta jornada.</div></div></div></div>`; return; }
   const closed = !!d.closed, n = P.rows.length;
-  const tot = id => P.games[S.byId[id]?.team] || 0;
+  const lv = d.live_swap, lf = id => (P.left || {})[S.byId[id]?.team] || 0;
+  // Quien entra en directo solo cuenta los partidos posteriores
+  const tot = id => lv && lv.in === id ? ((d.slots.concat(d.bench_slots || []).find(s => s.player === id) || {}).games || 0) + lf(id) : P.games[S.byId[id]?.team] || 0;
   // Quién lleva el ×2: el que tiene mult 2; si aún no ha jugado nadie, el capitán elegido
   const x2 = (d.slots.find(s => s.mult === 2) || {}).player ?? d.captain;
   const capOf = id => id === x2 ? 'C' : (id === d.vice && x2 !== d.vice ? 'V' : '');
@@ -1103,9 +1111,9 @@ function drawPista(){
   const order = st.slice().sort((a, b) => posRank(a.player) - posRank(b.player));
   const tok = (s, i, extra = {}) => { const who = s.by || s.player;
     return pistaToken(s.player < 0 ? null : who, { ...extra, pos: extra.pos ?? PISTA_POS[i], games: s.by ? undefined : s.games, avg: s.avg, total: tot(who),
-      cap: capOf(s.player), mult: s.mult, by: s.by ? s.player : null, off: !s.by && s.games === 0 && closed, left: closed ? 0 : (P.left || {})[S.byId[who]?.team] || 0, k: 1, hole: 'pistaEdit()' }); };
+      cap: capOf(s.player), mult: s.mult, by: s.by ? s.player : null, lv: lv && lv.in === who ? 'entró' : lv && lv.out === who ? 'cambiado' : '', off: (lv && lv.out === who) || !s.by && s.games === 0 && closed, left: closed ? 0 : (P.left || {})[S.byId[who]?.team] || 0, k: 1, hole: 'pistaEdit()' }); };
   const subTok = (s) => { const t = tot(s.by); return pistaToken(s.by, { pos: '', games: undefined, cap: capOf(s.player), by: s.player, k: 1 }); };
-  const bench = (d.bench_slots || []).map(b => pistaToken(b.player < 0 ? null : b.player, { sm:true, games: b.games, avg: b.used ? b.avg : b.points, total: tot(b.player), off: b.used || (closed && !b.games), left: closed ? 0 : (P.left || {})[S.byId[b.player]?.team] || 0, cls: b.used ? 'used' : '', k: 2 })).join('');
+  const bench = (d.bench_slots || []).map(b => pistaToken(b.player < 0 ? null : b.player, { sm:true, games: b.games, avg: b.used ? b.avg : b.points, total: tot(b.player), lv: lv && lv.in === b.player ? 'entró' : lv && lv.out === b.player ? 'cambiado' : '', off: (lv && lv.out === b.player) || b.used || (closed && !b.games), left: closed ? 0 : (P.left || {})[S.byId[b.player]?.team] || 0, cls: b.used ? 'used' : '', k: 2 })).join('');
   box.innerHTML = `<div class="pista-card">
     <div class="pista-h"><div><div class="t">En pista · Jornada ${P.wk}</div><div class="sub">${closed ? 'Final' : 'En juego'}${d.pending_hustle ? ' · ' + d.pending_hustle + ' por confirmar' : ''} · puntos que suma · partidos</div></div>
       <div class="tot"><b>${fmtP(x.total)}</b><span>${x.rank ? x.rank + 'º de ' + n : ''}</span></div></div>
@@ -1251,13 +1259,69 @@ function cupHome(){
     <div class="cupz" style="margin-top:6px"><span>⚡ Capitán ×2 extra</span><span>+2M</span><span>+5M si lo clavas</span></div>
     <div class="row" style="margin-top:12px"><button class="b2 s ${mine ? 'sec' : ''}" style="flex:none" onclick="event.stopPropagation();openView('copa')">${mine ? 'Revisar cuadro' : 'Rellenar cuadro'}</button></div></div>`;
 }
+// ---------- Reto semanal del Arcade: un juego por jornada, marcas desde cero y un cambio en directo de premio ----------
+async function loadReto(){ try{ const { data, error } = await sb.rpc('reto_state', { p_league:S.league.id }); S.reto = error ? null : data || null; }catch(e){ S.reto = null; } return S.reto; }
+const retoCur = () => { const c = S.reto && S.reto.cur; return c && new Date(c.closes) > new Date() ? c : null; };
+const retoOn = () => !!(S.reto && (S.reto.cur || S.reto.next || S.reto.last));
+function goReto(){ const c = retoCur(); if(!c) return goTab('pred'); ARC.game = c.game; openView('arcade'); }
+const retoLeft = t => { const m = Math.max(1, Math.floor((new Date(t) - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} d ${h} h` : h ? `${h} h ${m % 60} min` : `${m} min`; };
+function retoCard(full){ const R = S.reto, c = retoCur(), me = S.user.id, tm = u => esc(member(u).team);
+  if(!c){ const l = R && R.last; if(!l || !l.winner || Date.now() - new Date(l.at) > 3 * 864e5) return '';
+    return `<div class="rt" onclick="goTab('pred')"><div class="rth"><b>Reto de la J${l.week}</b><span>Terminado</span></div><div class="rtm"><div class="rtt">${esc(ARCG[l.game].name)}</div></div>
+      <div class="rtl">Gana <b>${tm(l.winner)}</b> con ${arcFmt(l.rows[0].score, l.game)}.${l.prize_user && l.prize_user !== l.winner ? ` El cambio en directo es para <b>${tm(l.prize_user)}</b>, que queda segundo.` : ' Se lleva un cambio en directo.'}</div></div>`; }
+  const g = c.game, rows = c.rows || [], top = rows[0], mine = rows.find(x => x.u === me);
+  const line = !top ? 'Nadie ha jugado todavía. <b>Pon tú la marca.</b>' : top.u === me ? `Lideras con <b>${arcFmt(top.score, g)}</b>.${rows[1] ? ` ${tm(rows[1].u)} te sigue con ${arcFmt(rows[1].score, g)}.` : ''}`
+    : `A batir: <b>${arcFmt(top.score, g)}</b> de ${tm(top.u)}.${mine ? ` Tú llevas ${arcFmt(mine.score, g)}.` : ' Tú aún no has jugado.'}`;
+  return `<div class="rt" onclick="goReto()"><div class="rth"><b>Reto de la semana</b><span>Quedan ${retoLeft(c.closes)}</span></div>
+    <div class="rtm"><div class="rtt">${esc(ARCG[g].name)}</div><button class="b2 s" onclick="event.stopPropagation();goReto()">Jugar</button></div><div class="rtl">${line}</div>
+    ${full ? `${rows.length ? retoList(c) : ''}<p class="rtp">Premio: un cambio o fichaje inmediato con la J${c.week + 1} en juego. Tienen que jugar al menos dos equipos.${c.sit ? ` ${c.sit === me ? 'Ganaste el anterior, así que esta semana el premio pasa al siguiente.' : tm(c.sit) + ' ganó el anterior: si repite, el premio pasa al siguiente.'}` : ''}</p>` : ''}</div>`; }
+const retoList = c => `<ol>${c.rows.map((x, i) => `<li class="${x.u === S.user.id ? 'me' : ''}"><span>${i + 1}</span><span>${esc(member(x.u).team)}</span><b>${arcFmt(x.score, c.game)}</b></li>`).join('')}</ol>`;
+// Premio: cambio en directo. Lo usa quien lo tenga, con la jornada en juego
+function liveCard(){ const z = S.reto && S.reto.prize; if(!z) return '';
+  return `<div class="lvc"><div><div class="name">Cambio en directo</div><div class="small muted" style="white-space:normal">${z.ready ? `Un cambio o fichaje inmediato. Vale solo para la J${z.week}.` : `Podrás usarlo cuando empiece la J${z.week}: ${fmtLock({ locks_at:z.locks })}.`}</div></div>${z.ready ? `<button class="b2 s" onclick="S.lv={};openView('cambio')">Usar</button>` : ''}</div>`; }
+const lvDet = () => (S.pista && S.pista.me && S.pista.me.detail) || {};
+// Cambio en directo que afecta a un jugador en la jornada que se está mirando (cualquier equipo)
+function lvFind(pid, wk){ const src = [[S.jdata && S.jdata.wk, S.jdata && S.jdata.rows], [S.pista && S.pista.wk, S.pista && S.pista.rows], [S.wsWeek, S.ws]];
+  for(const [w, rows] of src) if(w === wk) for(const x of rows || []){ const l = x.detail && x.detail.live_swap; if(l && (l.in === pid || l.out === pid)) return { ...l, isIn:l.in === pid }; } return null; }
+const lvDay = l => new Date(l.at).toLocaleString('es-ES', { weekday:'long', hour:'2-digit', minute:'2-digit' });
+async function viewCambio(){
+  const V = S.lv || (S.lv = {}), back = `<p style="margin-top:14px"><a href="#" onclick="${V.inn ? 'S.lv.inn=null;viewCambio()' : V.out ? 'S.lv={};viewCambio()' : 'closeView()'};return false">← ${V.out ? 'Atrás' : 'Volver a Plantilla'}</a></p><h1 style="margin-bottom:4px">Cambio en directo</h1>`;
+  if(!V.ok){ $('#tab').innerHTML = back + '<p class="muted">Cargando…</p>'; S.pista = null; await Promise.all([loadReto(), loadTD(true), loadIntel(), loadPista(true, true)]); V.ok = 1; if(S.view !== 'cambio') return; }
+  const z = S.reto && S.reto.prize, P = S.pista, d = lvDet(), T = S.td;
+  if(!z || !z.ready || !P || P.wk !== z.week || !d.slots){ $('#tab').innerHTML = back + '<p class="muted">Ahora mismo no tienes un cambio disponible.</p>'; return; }
+  const left = id => (P.left || {})[S.byId[id]?.team] || 0, qd = n => n === 1 ? 'le queda 1 partido' : n ? `le quedan ${n} partidos` : 'no le quedan partidos';
+  const info = id => `${posBadge(posOf(id), 1)} ${S.byId[id]?.team || ''}${S.byId[id]?.fp != null ? ' · ' + Math.round(S.byId[id].fp) + ' FPPG' : ''} · ${qd(left(id))}`;
+  const li = (id, extra, btn, no) => `<li class="${no ? 'no' : ''}"><div><div class="name">${pname(id)}${injIcon(id)}</div><div class="small muted" style="white-space:normal">${info(id)}${extra || ''}</div></div>${btn}</li>`;
+  const st = d.slots.filter(s => s.slot === 'titular'), six = d.slots.find(s => s.slot === 'sexto'), bn = d.bench_slots || [];
+  const boosted = new Set(d.slots.filter(s => s.boost).map(s => s.player));
+  if(!V.out){ const row = (s, role) => { const id = s.player; if(id < 0) return ''; const cap = id === d.captain, no = cap || boosted.has(id);
+      return li(id, ` · ${role}`, `<span class="lvp">${s.games ? fmtP(s.points) : '–'}</span>${no ? `<span class="small muted">${cap ? 'Capitán' : 'Booster'}</span>` : `<button class="b2 s sec" onclick="S.lv.out=${id};viewCambio()">Sale</button>`}`, no); };
+    $('#tab').innerHTML = back + `<p class="small muted" style="margin-top:0">¿Quién sale? Pierdes lo que ha sumado en la J${z.week}. Tu capitán no se puede cambiar.</p><ul class="lvl">${st.map(s => row(s, 'titular')).join('')}${six ? row(six, 'sexto') : ''}${bn.map(s => row(s, 'suplente')).join('')}</ul>`; return; }
+  const inLu = d.slots.some(s => s.player === V.out), o = d.slots.concat(bn).find(s => s.player === V.out), tit = st.some(s => s.player === V.out);
+  const okPos = id => !tit || posOk(st.map(s => s.player === V.out ? id : s.player)), cash = T.bal + (T.paid[V.out] || 0);
+  if(!V.inn){ if(!inLu) V.tab = 'libres'; else V.tab = V.tab || 'banco'; const q = (V.q || '').toLowerCase(), by = (a, b) => (f5(b) ?? S.byId[b]?.fp ?? -1) - (f5(a) ?? S.byId[a]?.fp ?? -1);
+    const banco = bn.map(b => b.player).filter(id => id > 0).sort(by), libres = S.players.filter(p => !T.owner[p.id] && !T.ins.has(p.id) && left(p.id) && p.price <= cash && okPos(p.id) && (!q || p.name.toLowerCase().includes(q))).map(p => p.id).sort(by).slice(0, 40);
+    const pick = id => `<button class="b2 s" onclick="S.lv.inn=${id};viewCambio()">Entra</button>`, ml = id => f5(id) == null ? '' : ` · ${Math.round(f5(id))} últimos 5`;
+    $('#tab').innerHTML = back + `<p class="small muted" style="margin-top:0">Sale <b>${pname(V.out)}</b>. ¿Quién entra? Solo contarán los partidos que juegue a partir de ahora.</p>
+      ${inLu ? `<div class="seg"><button class="${V.tab === 'banco' ? 'on' : ''}" onclick="S.lv.tab='banco';viewCambio()">Tu banquillo</button><button class="${V.tab === 'libres' ? 'on' : ''}" onclick="S.lv.tab='libres';viewCambio()">Agentes libres</button></div>` : ''}
+      ${V.tab === 'libres' ? `<input id="lvq" placeholder="Buscar jugador" value="${esc(V.q || '')}" style="margin-top:12px"><p class="small muted" style="margin:0">Puedes pagar hasta ${Math.max(0, cash)}M. ${pname(V.out)} deja tu plantilla.</p><ul class="lvl">${libres.map(id => li(id, ml(id), `<span class="lvp">${S.byId[id].price}M</span>${pick(id)}`)).join('') || '<li class="muted">Nadie disponible con ese filtro.</li>'}</ul>`
+        : `<ul class="lvl">${banco.map(id => { const why = !left(id) ? 'Sin partidos' : !okPos(id) ? 'No encaja' : ''; return li(id, ml(id), why ? `<span class="small muted">${why}</span>` : pick(id), !!why); }).join('')}</ul>`}`;
+    const i = $('#lvq'); if(i) i.oninput = () => { V.q = i.value; clearTimeout(V.t); V.t = setTimeout(async () => { await viewCambio(); const n = $('#lvq'); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); }; return; }
+  const own = bn.some(b => b.player === V.inn), n = left(V.inn);
+  $('#tab').innerHTML = back + `<div class="lvx"><p><b>Sale ${pname(V.out)}.</b> ${o.games ? `Pierdes los ${fmtP(o.points)} puntos que te suma ahora` : 'Aún no te había sumado nada'} y ya no contará en la J${z.week}.${own ? ' Sigue en tu plantilla.' : ' Deja tu plantilla y pasa a ser agente libre.'}</p>
+    <p style="margin:0"><b>Entra ${pname(V.inn)}${own ? '' : ` por ${S.byId[V.inn].price}M`}.</b> Contará su media en ${n === 1 ? 'el partido que le queda' : `los ${n} partidos que le quedan`}, no lo que haya hecho antes.</p></div>
+    <button class="b2" id="lvgo" style="width:100%" onclick="lvDo()">Confirmar cambio</button><p class="small muted">No se puede deshacer. Lo verá toda la liga.</p>`;
+}
+async function lvDo(){ const V = S.lv, b = $('#lvgo'); if(!b || b.disabled) return; b.disabled = true;
+  const { error } = await sb.rpc('live_swap', { p_insignia:S.reto.prize.id, p_out:V.out, p_in:V.inn }); if(error){ b.disabled = false; return fail(error); }
+  const who = rawName(V.inn); S.lv = null; S.td = null; S.lu = null; S.pista = null; S.bd = {}; await loadReto(); S.view = null; S.tab = 'equipo'; render(); window.scrollTo(0, 0); toast(who + ' ya juega para ti'); }
 // ---------- Playground: juegos en slider (tarjeta de medidas fijas) ----------
 function gamesSlider(){
   if(!ARC.recs) return '';
   const short = { triples:"3'N BRICK", air:'AIR', wideopen:'AMARRAS', quehacemos:'BILL' };
   const cards = arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g], b = G.laps && (S.billTop || [])[0];
     return `<div class="gmc"><div class="gmk"><i>${G.icon}</i>${G.kind === 'quiz' ? 'QUIZ' : 'ARCADE'}</div><div class="gmt">${short[g] || esc(G.name)}</div>
-      <div class="gml">${G.laps ? (b ? 'Más vueltas' : 'Nadie ha corrido aún') : r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${G.laps ? (b ? b.laps + ' · ' + esc(member(b.u).team.slice(0, 3).toUpperCase()) : 'Estrénalo') : r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
+      <div class="gml">${G.laps ? (b ? 'Más vueltas' : 'Nadie ha corrido aún') : r && (retoCur() || {}).game === g ? 'Récord histórico' : r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${G.laps ? (b ? b.laps + ' · ' + esc(member(b.u).team.slice(0, 3).toUpperCase()) : 'Estrénalo') : r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
       <button class="b2 s" onclick="${G.kind === 'quiz' ? "openView('qh')" : `ARC.game='${g}';openView('arcade')`}">Jugar</button></div>`; });
   cards.push(`<div class="gmc"><div class="gmk"><i>🎛️</i>BEATS</div><div class="gmt">DROP</div><div class="gml">16 pads · 4 kits</div><div class="gmv">Feel Dilla</div>
       <button class="b2 s" onclick="openDrop()">Abrir</button></div>`);
@@ -1451,12 +1515,13 @@ async function viewPlayer(){
     S.td ? null : loadTD() ]);
   if(bd.error) return fail(bd.error); S.bd[key] = bd.data || [];
   if(S.view !== 'jugador' || S.pj !== id) return;
-  const w = (ws.data || [])[0] || {}, tot = P.games[p.team] || 0, games = s ? (s.by ? (w.games || 0) : s.games) : b ? b.games : 0;
+  const w = (ws.data || [])[0] || {}, tot0 = P.games[p.team] || 0, games = s ? (s.by ? (w.games || 0) : s.games) : b ? b.games : 0;
   const role = s ? (s.mult === 2 ? 'Capitán ×2' : s.by ? 'Entra por ' + pname(s.player) : s.slot === 'sexto' ? 'Sexto hombre' : 'Titular') : (b && b.used ? 'Banquillo · entra por un titular' : 'Banquillo · suma el ' + Math.round((d.bench_rate || .2) * 100) + '%');
+  const lv = lvFind(id, wk);
   const pts = s ? s.points : b ? b.points : 0, avg = s ? s.avg : b ? b.avg : w.fp;
   const ds = s ? { p:id, sub: s.by ? s.player : '', m: s.mult, b:0, k:'st', pts: s.points } : { p:id, m:1, b:0, k:'bench', pts: b ? b.points : 0 };
   const col = NBA_COL[p.team] || ['#595959', '#ACACAC'], f1 = n => n == null ? '–' : fmtP(n);
-  const avgRow = w.games ? `<div class="card" style="padding:10px 6px;margin:10px 0 4px"><div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center">${[['min','Min'],['pts','Pts'],['reb','Reb'],['ast','Ast'],['stl','Rob'],['blk','Tap'],['tov','Pérd']].map(([k, t]) => `<div><b style="font-size:15px">${f1(w[k])}</b><div class="small muted">${t}</div></div>`).join('')}</div></div><p class="small muted" style="margin:0">Medias por partido en la jornada ${wk}.</p>` : '';
+  const tot = lv ? 0 : tot0, avgRow = w.games && !lv ? `<div class="card" style="padding:10px 6px;margin:10px 0 4px"><div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center">${[['min','Min'],['pts','Pts'],['reb','Reb'],['ast','Ast'],['stl','Rob'],['blk','Tap'],['tov','Pérd']].map(([k, t]) => `<div><b style="font-size:15px">${f1(w[k])}</b><div class="small muted">${t}</div></div>`).join('')}</div></div><p class="small muted" style="margin:0">Medias por partido en la jornada ${wk}.</p>` : '';
   S.wsWeek = wk;
   const left = (gs.data || []).filter(g => new Date(g.tipoff) > new Date());
   const gTxt = g => { const d = new Date(g.tipoff), home = g.home_team === p.team; return `${d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})} ${home ? 'vs ' + g.away_team : '@' + g.home_team} · ${d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}`; };
@@ -1468,7 +1533,7 @@ async function viewPlayer(){
   $('#tab').innerHTML = back + `
     <div style="display:flex;gap:12px;align-items:center;margin:20px 0 20px">
       <span class="tkc" style="--tc:${col[0]};--tr:${col[1]};flex:0 0 auto;width:46px;height:46px;font-size:20px">${esc(p.num ?? '')}</span>
-      <div><h1 class="pjh" style="margin:0">${esc(p.name || '')}${posBadge(posOf(id), true)}${S.inj[id] ? `<button class="mki pjinj" onclick="toast(this.dataset.t)" data-t="${esc(injText(S.inj[id]))}" aria-label="${esc(injText(S.inj[id]))}">${injIcon(id)}</button>` : ''}</h1><div class="small muted">${p.team || ''}${p.num ? ' · #' + esc(p.num) : ''} · ${role}</div></div></div>
+      <div><h1 class="pjh" style="margin:0">${esc(p.name || '')}${posBadge(posOf(id), true)}${S.inj[id] ? `<button class="mki pjinj" onclick="toast(this.dataset.t)" data-t="${esc(injText(S.inj[id]))}" aria-label="${esc(injText(S.inj[id]))}">${injIcon(id)}</button>` : ''}</h1><div class="small muted">${p.team || ''}${p.num ? ' · #' + esc(p.num) : ''} · ${lv ? (lv.isIn ? 'Entró en directo' : 'Cambiado en directo · no suma') : role}</div></div></div>
     <div class="stats" style="margin:0 0 4px">
       <div class="stat"><b>${fmtP(pts)}</b><span>suma al equipo</span></div>
       <div class="stat"><b>${games ? fmtP(avg) : '–'}</b><span>media de la jornada</span></div>
@@ -1569,7 +1634,7 @@ async function renderTeam(){
   }
   if(!S.lu || S.lu.league !== S.league.id || !S.td){
     $('#tab').innerHTML = '<p class="muted">Cargando…</p>';
-    const T = await loadTD(); if(!T) return;
+    const [T] = await Promise.all([loadTD(), loadReto()]); if(!T) return;
     const saved = T.lineup, ids = T.eff.concat(T.holes || []);
     let lu;
     if(saved && saved.starters.length + saved.bench_order.length === ids.length && [...saved.starters, ...saved.bench_order].every(id=>ids.includes(id)))
@@ -1743,7 +1808,7 @@ function drawTeam(){
   const tIds = L.starters.concat(L.bench.slice(0, 1)).filter(id => id > 0), tAv = tIds.map(avgOf).filter(v => v != null), tFp = tIds.map(id => S.byId[id]?.fp).filter(v => v != null);
   const teamAvg = tAv.length ? Math.round(tAv.reduce((a, b) => a + b, 0) / tAv.length) : null, teamFp = tFp.length ? tFp.reduce((a, b) => a + b, 0) / tFp.length : null;
   const teamTrend = teamAvg == null || !teamFp ? '' : teamAvg >= teamFp * 1.05 ? '<b class="ok">▲</b>' : teamAvg <= teamFp * .95 ? '<b class="ko">▼</b>' : '<b class="eq">=</b>';
-  $('#tab').innerHTML = `${jheroHTML()}${negWarn()}
+  $('#tab').innerHTML = `${jheroHTML()}${negWarn()}<div id="lvSlot">${liveCard()}</div>
     ${pistaOn() ? `<div id="pista">${S.pista && S.pista.league === S.league.id ? '' : '<div class="pista-card"><span class="small muted">Cargando la pista…</span></div>'}</div>` : ''}
     ${slOn ? `<div id="luEd" class="slsec">
       <div class="pista-h" style="margin:0"><div class="t" style="white-space:nowrap">${T.week ? 'Alineación · Jornada ' + T.week.week_no : 'Temporada terminada'}</div></div>
@@ -2147,7 +2212,7 @@ async function boosterOff(id){
   S.td = null; S.lu = null; await loadTD(); toast('Booster quitado: vuelve a estar disponible'); renderTeam();
 }
 // ---------- Challenge: monedero de insignias y catálogo ----------
-const INS = { money:['💰','Millones'], captain2:['⚡','Segundo capitán'], rookie2:['🌟','Rookie ×2'], bench50:['🛡️','Banquillo al 50 %'], preference:['🎟️','Preferencia'], mention:['🏅','Mención'] };
+const INS = { money:['💰','Millones'], captain2:['⚡','Segundo capitán'], rookie2:['🌟','Rookie ×2'], bench50:['🛡️','Banquillo al 50 %'], live1:['🔁','Cambio en directo'], preference:['🎟️','Preferencia'], mention:['🏅','Mención'] };
 async function walletCard(){
   const { data } = await sb.from('insignias').select('*').eq('league_id', S.league.id).order('created_at', { ascending:false });
   const all = data || [], mine = all.filter(x => x.user_id === S.user.id);
@@ -2163,6 +2228,7 @@ async function walletCard(){
 function challengesCard(){
   const mesC = new Date().toLocaleDateString('es-ES', { month:'long', timeZone:'Europe/Madrid' }).replace(/^./, c => c.toUpperCase());
   const rows = [
+    ...(retoOn() ? [['🎮','Reto semanal','Cada jornada, un juego del Arcade','🔁 La mejor marca gana un cambio o fichaje inmediato. Quien lo gana no opta al de la semana siguiente', retoCur() ? 'Activo' : 'En breve']] : []),
     ['🏀','Quinteto Drafteados','Cada lunes','+1M por cada jugador del quinteto que tuvieras alineado','Activo'],
     ['🆕','Rookie del mes','Fin de mes','🌟 Uno de tus rookies puntúa ×2 una jornada',mesC],
     ['📈','Mánager del mes','Fin de mes','🏅 Mención',mesC],
@@ -2307,11 +2373,13 @@ function jRoles(x){ const d = x.detail || {}, sl = d.slots || [];
 }
 const n1 = v => v == null ? '–' : Number(v).toLocaleString('es-ES', { maximumFractionDigits:1, minimumFractionDigits:1 });
 function boxRow(pid, role, s, extra){
-  const st = S.jdata.st[pid] || {}, played = !!st.games;
+  const lv = lvFind(pid, S.jdata.wk), sl = lv && S.jdata.rows.flatMap(x => (x.detail?.slots || []).concat(x.detail?.bench_slots || [])).find(x => x.player === pid) || {};
+  if(lv) extra = { ...extra, note: lv.isIn ? 'Entró en directo' : 'Cambiado en directo · no suma' };
+  const st = lv ? { games:sl.games || 0, fp:sl.avg } : S.jdata.st[pid] || {}, played = !!st.games;
   const ds = `data-p="${extra.src || pid}" data-k="${extra.kind || 'slot'}" data-m="${extra.m || 1}" data-b="${extra.b || 0}" data-pts="${extra.pts || 0}" data-sub="${extra.sub || ''}"`;
   return `<tr class="bx" onclick="bdToggleTr(this)" ${ds}><th><div class="bxn">${posBadge(posOf(pid),1)} <span>${pname(pid)}</span>${injIcon(pid)}${role ? ` <span class="pill ${role==='×2'?'accent':''}" style="padding:0 6px;font-size:11px">${role}</span>` : ''}</div>${extra.note ? `<div class="small muted bxnote">${extra.note}</div>` : ''}</th>
     <td>${st.games || 0}</td><td>${played ? n1(st.fp) : '–'}</td><td class="bxa">${extra.aporta == null ? '–' : n1(extra.aporta)}</td>
-    <td>${played ? Math.round(st.min) : '–'}</td>${BOXC.map(c => `<td class="${c[2]||''}">${n1(played ? st[c[0]] : null)}</td>`).join('')}</tr>`;
+    <td>${played && st.min != null ? Math.round(st.min) : '–'}</td>${BOXC.map(c => `<td class="${c[2]||''}">${n1(played ? st[c[0]] : null)}</td>`).join('')}</tr>`;
 }
 // Columnas por partido (media de la semana): [campo, cabecera, clase]
 const BOXC = [['pts','PTS'],['reb','REB'],['ast','AST'],['stl','ROB'],['blk','TAP'],['tov','PÉRD','neg'],['fgx','TC FALL','neg'],['ftx','TL FALL','neg'],['pf','FALTAS','neg'],
@@ -2634,6 +2702,7 @@ async function openLink(k){
   if(String(k).startsWith('post:')){ S.postFocus = +k.slice(5); return goTab('hoy'); }
   if(String(k).startsWith('trade:')){ if(!S.td) await loadTD(); return openTrade(k.slice(6)); }
   if(String(k).startsWith('view:')){ S.prensaId = null; return openView(k.slice(5)); }
+  if(k === 'reto'){ await loadReto(); return goReto(); }
   if(k !== 'chronicle') return goTab(k);
   S.chronOpen = true; await goTab('hoy');
 }
@@ -2650,7 +2719,8 @@ const ARCG = {
 const arcFmt = (v, g) => ARCG[g || ARC.game].fmt(v);
 const arcGames = () => Object.keys(ARCG).filter(g => (g !== 'wideopen' || woOn()) && (g !== 'quehacemos' || qhOn()));
 async function arcLoad(){
-  const { data:all } = await sb.from('arcade_scores').select('id,user_id,score,initials,created_at,game').eq('league_id', S.league.id).order('score', { ascending:false }).range(0, 499);
+  await loadReto();
+  const { data:all } = await sb.from('arcade_scores').select('id,user_id,score,initials,created_at,game').eq('league_id', S.league.id).order('score', { ascending:false }).range(0, 999);
   ARC.recs = {}; (all || []).forEach(r => { if(!ARC.recs[r.game]) ARC.recs[r.game] = r; });
   await billLoad();
   // Arcade del mes: en cada juego, 3 puntos al mejor récord del mes y 1 al segundo; desempata quien más partidas juega
@@ -2668,6 +2738,10 @@ async function arcLoad(){
   ARC.record = rows[0] || null;
   ARC.mine = best[S.user.id]?.score || 0;
   ARC.king = month[0] || null;
+  ARC.mineAll = ARC.mine;
+  // En el juego del reto, el récord y tu marca son los de la semana
+  const rc = retoCur(); ARC.reto = rc && rc.game === ARC.game ? rc : null;
+  if(ARC.reto){ const t = rc.rows[0], m = rc.rows.find(x => x.u === S.user.id); ARC.record = t ? { score:t.score, user_id:t.u } : null; ARC.mine = m ? m.score : 0; }
   ARC.monthName = now.toLocaleDateString('es-ES', { month:'long', timeZone:'Europe/Madrid' });
 }
 const tag3 = r => r.initials || (member(r.user_id).team || '???').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'').slice(0,3).toUpperCase();
@@ -2689,14 +2763,15 @@ async function viewArcade(){
     <h1 style="margin-bottom:2px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em">${ARCG[ARC.game].name}</h1>
     <p class="small muted" style="margin-top:0">${ARCG[ARC.game].how}</p>
     <button style="width:100%;font-size:18px;padding:14px" onclick="arcOpen()">▶ Jugar</button>
-    <p class="small muted" style="margin:8px 0 0">Tu récord: <b style="color:var(--text)">${ARC.mine ? arcFmt(ARC.mine) : '—'}</b></p>
+    <p class="small muted" style="margin:8px 0 0">${ARC.reto ? `Tu marca de la semana: <b style="color:var(--text)">${ARC.mine ? arcFmt(ARC.mine) : '—'}</b> · ` : ''}Tu récord: <b style="color:var(--text)">${ARC.mineAll ? arcFmt(ARC.mineAll) : '—'}</b></p>
+    ${ARC.reto ? `<h2>Reto de la semana</h2><div class="rt" style="margin:0;cursor:default"><div class="rth"><b>Jornada ${ARC.reto.week}</b><span>Quedan ${retoLeft(ARC.reto.closes)}</span></div>${ARC.reto.rows.length ? retoList(ARC.reto) : '<div class="rtl">Nadie ha jugado todavía. Todos partís de cero.</div>'}</div>` : ''}
     <h2>Arcade del mes · ${ARC.monthName}</h2>
     <div class="card small">${(ARC.month || []).length ? `<ul class="list">${ARC.month.map((x, i) => `<li><span class="pill">${i ? i + 1 : '👑'}</span><div class="grow">${esc(member(x.u).team)}<div class="small muted">${x.plays} ${x.plays === 1 ? 'partida' : 'partidas'}</div></div><span class="price">${x.pts} pts</span></li>`).join('')}</ul>` : 'Este mes nadie ha jugado todavía.'}
       <p class="muted" style="margin:6px 0 0">Cuentan todos los juegos: en cada uno, 3 puntos al mejor récord del mes y 1 al segundo. Si hay empate, gana quien más ha jugado. Premio honorífico, no suma puntos en la liga.</p></div>
-    <h2>Récords de la liga</h2>
+    <h2>Ranking histórico</h2>
     <div class="card" style="padding:4px 14px"><ul class="list">${(ARC.top || []).map((r,i) => `<li><span class="pill">${i+1}</span>
       <b style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em;min-width:44px">${esc(tag3(r))}</b>
-      <div class="grow"><div class="small muted">${esc(member(r.user_id).team)}</div></div><span class="price">${arcFmt(r.score)}</span></li>`).join('') || '<li class="muted">Sin partidas aún.</li>'}</ul></div>`;
+      <div class="grow"><div class="small muted">${esc(member(r.user_id).team)} · ${new Date(r.created_at).toLocaleDateString('es-ES', { day:'numeric', month:'short' })}</div></div><span class="price">${arcFmt(r.score)}</span></li>`).join('') || '<li class="muted">Sin partidas aún.</li>'}</ul></div>`;
 }
 // La partida se juega en una capa fija a pantalla completa: sin scroll y sin el resto de contenido
 function arcOpen(){
@@ -2709,7 +2784,7 @@ function arcOpen(){
         <canvas id="arc" width="320" height="220" style="width:100%;image-rendering:pixelated;border-radius:12px;border:1px solid var(--line);background:#0b0d12;touch-action:none;display:block"></canvas>
         <div id="arcOver" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,12,16,.82);border-radius:12px"></div>
       </div>
-      <div class="between" style="margin-top:10px"><span class="small muted">Tu récord: <b id="arcMine" style="color:var(--text)">${ARC.mine ? arcFmt(ARC.mine) : '—'}</b></span>
+      <div class="between" style="margin-top:10px"><span class="small muted">${ARC.reto ? 'Tu marca de la semana' : 'Tu récord'}: <b id="arcMine" style="color:var(--text)">${ARC.mine ? arcFmt(ARC.mine) : '—'}</b></span>
         <button class="ghost sm" id="arcSnd">${arcMuted() ? '🔇 Sonido' : '🔊 Sonido'}</button></div>
     </div>`;
   document.body.appendChild(m); document.documentElement.classList.add('arclock');
@@ -3291,7 +3366,8 @@ async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) retur
   const { data, error } = await sb.rpc('arcade_submit', { p_league:S.league.id, p_score:g.score, p_game:ARC.game });
   if(error){ ov.innerHTML = `<div style="text-align:center"><p>No se pudo guardar la partida.</p><button onclick="arcRestart()">Otra</button></div>`; return; }
   const diff = prevMine - g.score;
-  const line = data.league_record ? '<b style="color:var(--accent)">¡NUEVO RÉCORD DE LA LIGA!</b>' : data.personal_best ? '<b style="color:var(--ok)">¡Nuevo récord personal!</b>' :
+  const rt = data.reto, top = rt && rt.top - g.score;
+  const line = rt && !data.league_record ? (rt.lead ? '<b style="color:var(--accent)">¡LIDERAS EL RETO DE LA SEMANA!</b>' : `${rt.best ? '<b style="color:var(--ok)">Tu mejor marca de la semana.</b> ' : ''}Te faltan <b>${arcFmt(top)}</b> para liderar.`) : data.league_record ? '<b style="color:var(--accent)">¡NUEVO RÉCORD DE LA LIGA!</b>' : data.personal_best ? '<b style="color:var(--ok)">¡Nuevo récord personal!</b>' :
     (ARC.game === 'air' ? diff <= 30 : diff <= 15) ? `Te has quedado a <b>${ARC.game === 'air' ? arcFmt(diff) : diff}</b> de tu récord. Una más.` : prevMine ? `Tu récord: ${arcFmt(prevMine)}` : '';
   ov.innerHTML = `<div style="text-align:center;padding:12px;width:100%">
     <div style="font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--muted)">GAME OVER</div>
@@ -3307,8 +3383,8 @@ async function arcGameOver(){ const g = ARC.g, ov = $('#arcOver'); if(!ov) retur
       const r = await sb.rpc('arcade_initials', { p_id:data.id, p_initials:i.value }); if(r.error) return fail(r.error);
       f.outerHTML = `<p class="small">Firmado: <b style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.2em">${esc(i.value)}</b>. Lo verá toda la liga.</p>`; await arcLoad(); };
   }
-  if(data.personal_best) ARC.mine = g.score;
-  if(data.league_record) ARC.record = { score:g.score, user_id:S.user.id, initials:null };
+  if(rt ? rt.best : data.personal_best) ARC.mine = g.score;
+  if(rt ? rt.lead : data.league_record) ARC.record = { score:g.score, user_id:S.user.id, initials:null };
   const m = $('#arcMine'); if(m) m.textContent = ARC.mine ? arcFmt(ARC.mine) : '—';
   $('#arcAgain').onclick = () => arcRestart();
 }
@@ -3864,7 +3940,7 @@ async function beatPlay(id){
 }
 
 function renderView(){
-  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa, qh:viewQH, entrevista:viewEntrevista, prensa:viewPrensa })[S.view]();
+  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa, qh:viewQH, entrevista:viewEntrevista, prensa:viewPrensa, cambio:viewCambio })[S.view]();
 }
 function viewProfile(){
   const me = member(S.user.id), cur = me.avatar || '';
@@ -3933,7 +4009,9 @@ function viewRules(){
     <h2>Clasificación</h2>
     <div class="card small"><p>Estilo Fórmula 1: cada jornada reparte puntos de liga según el puesto. Con 3 equipos: <b>3 · 1 · 0</b>. Con 10: <b>25 · 18 · 15 · 12 · 10 · 8 · 6 · 4 · 2 · 1</b>. Si dos equipos empatan en una jornada, ambos se llevan los puntos del puesto más alto.</p>
       <p><b>La liga se decide solo por jornadas.</b> Todo lo demás está en <b>Playground</b> y no suma puntos de liga: da <b>insignias</b> que se gastan durante la temporada regular.</p>
-      <p><b>Quinteto Drafteados</b> (cada lunes): +1M de saldo por cada jugador del quinteto que tuvieras alineado. <b>Rookie del mes</b>: 🌟 uno de tus rookies puntúa ×2 una jornada. <b>Mánager del mes</b>: 🏅 mención. <b>Pupas del mes</b>: 🏅 mención y +1M. <b>Copa NBA</b>: ⚡ segundo capitán y millones. <b>All-Star</b>: 🛡️ banquillo al 50 % una jornada y millones. <b>Pedradas</b>: ventaja para el draft de la temporada siguiente.</p></div>
+      <p><b>Quinteto Drafteados</b> (cada lunes): +1M de saldo por cada jugador del quinteto que tuvieras alineado. <b>Rookie del mes</b>: 🌟 uno de tus rookies puntúa ×2 una jornada. <b>Mánager del mes</b>: 🏅 mención. <b>Pupas del mes</b>: 🏅 mención y +1M. <b>Copa NBA</b>: ⚡ segundo capitán y millones. <b>All-Star</b>: 🛡️ banquillo al 50 % una jornada y millones. <b>Pedradas</b>: ventaja para el draft de la temporada siguiente.</p>
+      ${retoOn() ? `<p><b>Reto semanal:</b> cada jornada, un juego del Arcade, desde el cierre de alineaciones hasta el domingo a las 22:00. Todos empiezan de cero y la mejor marca gana un <b>cambio en directo</b>; en caso de empate, gana quien la hizo antes. Tienen que jugar al menos dos equipos. Quien se lleva el premio no opta al de la semana siguiente: si vuelve a ganar, pasa al segundo.</p>
+      <p><b>Cambio en directo:</b> con la jornada siguiente en juego, metes a un suplente o fichas a un agente libre por cualquiera de los tuyos menos el capitán. Pierdes lo que haya sumado quien sale y, de quien entra, cuenta la media de los partidos que empiecen después. Un fichaje se paga al momento y no puede dejarte en negativo. Vale solo para esa jornada.</p>` : ''}</div>
     <h2>Mercado</h2>
     <div class="card small">
       <p><b>Agentes libres.</b> Cada fichaje es un cambio uno por uno: sueltas a uno de los tuyos y recuperas lo que pagaste. Precios fijos toda la temporada y sin límite de cambios. Puedes fichar aunque el saldo quede en negativo, pero tienes que cuadrarlo antes del cierre: si cierras en negativo, se anulan tus fichajes pendientes empezando por el último (y si estabas en una mesa, sales de ella).</p>
@@ -4109,6 +4187,8 @@ function postHTML(p){
   else if(p.kind === 'frozen') txt = `<b>Negociación rota:</b> ${pname(d.player)} queda congelado y ${+d.week >= 3 ? 'paga 1M quien lo pidió primero y 3M el segundo' : 'cada implicado paga 3M'}.`;
   else if(p.kind === 'arcade'){ const gm = ARCG[d.game || 'triples'] || ARCG.triples, f = v => gm.fmt(v);
     txt = `${gm.icon} <b>${esc(d.initials)}</b> (${team(p.user_id)}) bate el récord de ${gm.name}: <b>${f(d.score)}</b>${d.prev_score ? ` · adiós al ${f(d.prev_score)} de ${d.prev_initials ? esc(d.prev_initials) : team(d.prev_user)}` : ''}.`; }
+  else if(p.kind === 'live_swap') txt = `🔁 <b>Cambio en directo:</b> ${team(d.user)} mete a <b>${pname(d.in)}</b> por ${pname(d.out)} con la jornada ${d.week} en juego${d.kind === 'fichaje' ? '. Es un fichaje' : ''}.`;
+  else if(p.kind === 'reto_final') txt = `🎮 <b>Reto de la J${d.week} · ${esc((ARCG[d.game] || {}).name || '')}</b><br>Gana <b>${team(d.winner)}</b> con ${arcFmt((d.rows || [{}])[0].score, d.game)}. ${d.prize && d.prize !== d.winner ? `El cambio en directo es para <b>${team(d.prize)}</b>.` : 'Se lleva un cambio en directo.'}`;
   else if(p.kind === 'signing') txt = `<b>Fichaje:</b> ${team(d.user)} incorpora a <b>${pname(d.player)}</b>${d.out ? ' y suelta a ' + pname(d.out) : ' para un puesto libre'}.`;
   else if(p.kind === 'release') txt = `👋 <b>Despido:</b> ${team(d.user)} despide a <b>${pname(d.player)}</b> y se queda con un puesto libre.`;
   else if(p.kind === 'trade_offer') txt = `🔁 <b>${team(d.from)}</b> hace una oferta a <b>${team(d.to)}</b> por <b>${pname(d.player)}</b>.${[d.from,d.to].includes(S.user.id) ? ` <a href="#" onclick="openTrade('${d.thread}');return false">Ver</a>` : ''}`;
@@ -4228,10 +4308,11 @@ async function loadWeekGames(wk){
 }
 function gamesInfo(pid){ const tm = S.byId?.[pid]?.team; return tm && S.wg[S.wsWeek]?.t[tm]?.n || 0; }
 function slotRow(sl, closed){
-  const name = id => pname(id), tot = gamesInfo(sl.player), g = sl.games || 0;
+  const name = id => pname(id), lv = lvFind(sl.player, S.wsWeek), tot = lv ? 0 : gamesInfo(sl.player), g = sl.games || 0;
   const of = tot && !closed ? ` de ${tot}` : '';
   let sub;
-  if(g) sub = `${g}${of} ${(tot||g)===1?'partido':'partidos'} · media ${fmtP(sl.avg)}`;
+  if(lv && !g) sub = lv.isIn ? 'entró en directo · aún no ha jugado' + (sl.by ? ` · de momento entra <b style="color:var(--text)">${name(sl.by)}</b>` : '') : 'cambiado en directo · no suma';
+  else if(g) sub = `${lv ? 'entró en directo · ' : ''}${g}${of} ${(tot||g)===1?'partido':'partidos'} · media ${fmtP(sl.avg)}`;
   else if(!closed && tot) sub = `sin partidos confirmados · ${tot} ${tot===1?'partido':'partidos'} esta semana${sl.by ? ` · de momento entra <b style="color:var(--text)">${name(sl.by)}</b>` : ''}`;
   else sub = sl.by ? `no jugó · entra <b style="color:var(--text)">${name(sl.by)}</b>` : 'no jugó · sin suplente válido';
   const src = !g && sl.by ? sl.by : sl.player;
@@ -4240,9 +4321,9 @@ function slotRow(sl, closed){
     <span class="price">${fmtP(sl.points + (sl.bonus||0))}</span></li>`;
 }
 function benchRow(b, closed){
-  const tot = gamesInfo(b.player), g = b.games || 0, of = tot && !closed ? ` de ${tot}` : '';
+  const lv = lvFind(b.player, S.wsWeek), tot = lv ? 0 : gamesInfo(b.player), g = b.games || 0, of = tot && !closed ? ` de ${tot}` : '';
   return `<li class="bdrow" style="padding:6px 0;opacity:.8" onclick="bdToggle(this)" data-p="${b.player}" data-k="bench" data-m="1" data-b="0" data-pts="${b.points||0}" data-sub="">${posBadge(posOf(b.player),1)}<div class="grow"><div class="name" style="font-size:14px">${pname(b.player)}${injIcon(b.player)} <span class="pill">banquillo</span></div>
-    <div class="small muted">${g ? `${g}${of} ${(tot||g)===1?'partido':'partidos'} · media ${fmtP(b.avg)} · suma el 20%` : (!closed && tot ? `sin partidos confirmados · ${tot} ${tot===1?'partido':'partidos'} esta semana` : 'no jugó')}</div></div><span class="price">${fmtP(b.points)}</span></li>`;
+    <div class="small muted">${lv && !lv.isIn ? 'cambiado en directo · no suma' : g ? `${g}${of} ${(tot||g)===1?'partido':'partidos'} · media ${fmtP(b.avg)} · suma el 20%` : (!closed && tot ? `sin partidos confirmados · ${tot} ${tot===1?'partido':'partidos'} esta semana` : 'no jugó')}</div></div><span class="price">${fmtP(b.points)}</span></li>`;
 }
 // Desglose de la media de un jugador en la jornada (se abre al tocar su fila)
 S.bd = {};
@@ -4255,6 +4336,12 @@ async function bdToggle(li){
   box.innerHTML = bdHTML(S.bd[k], li.dataset, live);
 }
 function bdHTML(allGames, ds, live){
+  const lv = lvFind(+ds.p, S.wsWeek);
+  if(lv && !lv.isIn) return `<p class="small muted" style="margin:0">Cambiado en directo el ${lvDay(lv)} por ${pname(lv.in)}: ya no suma en esta jornada.</p>`;
+  if(lv) return `<p class="small" style="margin:0 0 6px">Entró en directo el ${lvDay(lv)}: solo cuentan sus partidos posteriores.</p>` + bdBody(allGames.filter(g => g.tip ? new Date(g.tip) > new Date(lv.at) : g.d > lv.at.slice(0, 10)), ds, live);
+  return bdBody(allGames, ds, live);
+}
+function bdBody(allGames, ds, live){
   const games = live ? allGames : allGames.filter(g => g.official !== false), pend = live ? [] : allGames.filter(g => g.official === false);
   const f = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmtP(Math.abs(n));
   const dia = d => new Date(d + 'T12:00').toLocaleDateString('es-ES', { weekday:'short', day:'numeric' });
@@ -4401,7 +4488,7 @@ async function renderHome(){
     sb.from('nba_transactions').select('*').order('happened_at', { ascending:false }).range(0, 79),
     sb.from('predictions').select('award').eq('league_id', lid).eq('user_id', me),
     sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null).order('created_at', { ascending:false }).range(0, 49),
-    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadChronicle(), loadCup(), loadIv(), loadRace(), (S.weekView = null, loadScores())
+    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadChronicle(), loadCup(), loadIv(), loadRace(), loadReto(), (S.weekView = null, loadScores())
   ]);
   const posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
   const draftMsg = $('#wmsg')?.value || '', wallTop = document.querySelector('.wall')?.scrollTop || 0;
@@ -4424,7 +4511,7 @@ async function renderHome(){
       ${mineP ? `<li><span>📝</span><div class="grow"><div style="white-space:normal">Tienes ${mineP} ${mineP===1?'fichaje pendiente':'fichajes pendientes'}</div><div class="small muted">Nadie más lo sabe</div></div><button class="b2 s sec" onclick="goTab('mercado')">Ver</button></li>` : ''}
       ${!Object.keys(rooms).length && !deals.length && !mineP && !tForMe.length && !(S.rum || []).length ? '<li class="muted">Sin movimientos todavía. El primero que fiche abre la veda.</li>' : ''}`;
   if(V2){ $('#tab').innerHTML = `
-    ${negWarn()}${ivCard()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${ivCard()}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${gameTime2()}
     ${chronicleCard()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
@@ -4439,7 +4526,7 @@ async function renderHome(){
         <div class="small">${new Date(x.happened_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${x.tags.length ? ' · ' + x.tags.map(t => `<b class="${t.tag==='tuyo'?'mine':''}">${pname(t.id)}: ${t.tag}</b>`).join(' · ') : ''}</div></div></li>`).join('') || '<li class="muted">Sin movimientos relevantes.</li>'}
     </ul></section>`; dlbPaint(); }
   else $('#tab').innerHTML = `
-    ${negWarn()}${ivCard()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${ivCard()}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${T.week && S.liveWeek && new Date(T.week.locks_at) - Date.now() > 864e5 ? `<div class="clock mini wait" style="margin-top:12px">
       <div class="between" style="gap:10px"><div><div class="small muted">Cierre jornada ${T.week.week_no} · ${fmtLock(T.week)}</div>
         <div class="cdl">faltan <span id="cd">${countdown(new Date(T.week.locks_at) - Date.now())}</span></div></div>
@@ -4521,7 +4608,7 @@ async function renderPred(){
   const mine = Object.fromEntries(data.filter(d=>d.user_id===S.user.id).map(d=>[d.award,d]));
   const opts = (rookie) => S.players.filter(p=>!rookie||p.rookie).map(p=>`<option value="${esc(p.name)} · ${p.team}">`).join('');
   // Las pedradas originales quedan ocultas (copia en predictions_backup_2026) hasta lanzar las nuevas
-  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div style="height:16px"></div>${gamesSlider()}${challengesCard()}<div id="cupSlot"></div><div id="raceSlot"></div>`; fitGm(); cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); pgSumLoad(); return; }
+  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div style="height:16px"></div>${retoCard(true)}${gamesSlider()}${challengesCard()}<div id="cupSlot"></div><div id="raceSlot"></div>`; fitGm(); cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); pgSumLoad(); return; }
   $('#tab').innerHTML = `
     ${S.league.draft_status === 'cerrado' ? `${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}<h2>Pedradas de temporada</h2>` : ''}
     <p class="muted small">${closed ? 'Pedradas cerradas.' : 'Se cierran el ' + (closeAt ? closeAt.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '—') + '. Ya no suman puntos de liga: darán ventaja para el draft de la temporada que viene (se ampliarán con más categorías). Podéis repetir jugador.'}</p>
