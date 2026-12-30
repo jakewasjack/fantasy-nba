@@ -384,6 +384,9 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .h2av{border:1px solid var(--greyscale-black100) !important;border-radius:50% !important;overflow:hidden}
 .h2av img, .h2av span{width:25px !important;height:25px !important;font-size:9px !important}
 .h2act .bellN{top:-6px;right:-8px}
+.chd{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}.chd.hidden{display:none}
+.h2act .chd{position:absolute;top:-2px;right:-4px;width:9px;height:9px;box-shadow:0 0 0 2px var(--bg-surface)}
+.h2sub .chd{display:inline-block;margin-left:8px;vertical-align:middle}.h2sub .chd.hidden{display:none}
 .dlb{display:flex;justify-content:center;padding:var(--space-12) var(--space-20);background:var(--accent-subtle);color:var(--text-primary);cursor:pointer}
 .dlb.ready{background:var(--accent-default)}
 .lr2{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:16px 0!important;align-items:stretch!important}
@@ -567,7 +570,8 @@ html .qho button.ko{background:var(--bad)!important;border-color:var(--bad)!impo
 @media (prefers-reduced-motion:reduce){.tag2.live::before{animation:none}}
 /* Terminado: gris neutro, sin peso */
 .tag2.done{background:rgba(48,48,48,.08)!important;color:var(--greyscale-black80,#595959)!important}
-.gt2{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.gtc{background:var(--bg-surface);border-radius:16px;box-shadow:0 4px 32px rgba(32,32,32,.13);padding:20px 16px;margin:16px 0 0}.gtc .t2{margin:0 0 16px}
+.gt2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .gt2 .col{display:flex;flex-direction:column;gap:12px;min-width:0;align-items:flex-start}
 .gt2 .rows{display:flex;flex-direction:column;gap:10px;width:100%}
 .fr2{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;background:none;border:0;padding:0;border-radius:0;text-align:left}
@@ -765,7 +769,7 @@ async function openLeague(id){
   if(!S.players) await loadPlayers();
   await refreshLeague();
   S.tab = l.draft_status === 'cerrado' ? 'hoy' : 'draft';
-  render(); startPoll(); loadNotis();
+  render(); startPoll(); loadNotis(); loadChronicle();
 }
 async function loadPlayers(){
   const all = []; let from = 0;
@@ -2225,14 +2229,24 @@ function specialHTML(sp, open){ const d = sp.data || {};
       ${d.declined ? `<p><b>${esc(d.declined)}</b>${d.declined2 ? ' ' + esc(d.declined2) : ''}</p>` : ''}
       <p><a href="#" onclick="openView('prensa');return false">🎙️ Entrevistas completas en la Sala de prensa</a></p></div>
       <div class="by">Redacción Drafteados</div></details></div>`; }
+// Última crónica (y especial reciente) y si la he leído: enciende el puntito del menú
 async function loadChronicle(){
-  S.chron = null; S.special = null;
-  try { const sp = (await loadSpecials())[0]; if(sp && Date.now() - new Date(sp.created_at) < 3*864e5) S.special = sp; } catch(e){}
+  if(!S.league || !S.user) return;
   try {
-    const { data } = await sb.from('chronicles').select('*').eq('league_id', S.league.id).order('game_date', { ascending:false }).limit(1);
-    const c = data && data[0]; if(c && Date.now() - new Date(c.created_at) < 4*864e5) S.chron = c;
+    const { data } = await sb.from('chronicles').select('id').eq('league_id', S.league.id).order('game_date', { ascending:false }).limit(1);
+    const id = data && data[0] ? data[0].id : null;
+    if(id !== S.chronId){
+      if(id){ const { data:rd, error } = await sb.from('chronicle_reads').select('chronicle_id').eq('chronicle_id', id).eq('user_id', S.user.id).limit(1); if(error) return;
+        if(rd && rd.length) (S.chronRead = S.chronRead || {})[id] = 1; }
+      S.chronId = id;
+    }
+    const sp = (await loadSpecials())[0]; S.special = sp && Date.now() - new Date(sp.created_at) < 7*864e5 ? sp : null;
   } catch(e){}
+  chronDot();
 }
+const chronNew = () => !!(S.chronId && !(S.chronRead || {})[S.chronId]) || !!(S.special && localGet('chronsp') !== String(S.special.id));
+function chronDot(){ const on = chronNew(); document.querySelectorAll('.chd').forEach(d => d.classList.toggle('hidden', !on));
+  const b = $('#burger'); if(b) b.setAttribute('aria-label', on ? 'Abrir menú, hay una crónica sin leer' : 'Abrir menú'); }
 const chronDate = d => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
 const chronBody = t => esc(String(t || '').replace(/\\n/g, '\n')).split(/\n\s*\n/).map(x => `<p>${x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>')}</p>`).join('');
 function chronArticle(c, open){
@@ -2242,27 +2256,23 @@ function chronArticle(c, open){
       <div class="bd">${chronBody(c.body)}</div>
       <div class="by">${esc(c.byline || 'Redacción Drafteados')}</div></details>`;
 }
-function chronicleCard(){
-  const c = S.chron, sp = S.special; if(!c && !sp) return '';
-  return `<div class="card chron" id="chron" style="margin-top:12px">
-    <div class="mast"><b>The Chronicle</b><span class="small muted">${c ? chronDate(c.game_date) : ''}</span></div>
-    ${sp ? specialHTML(sp, false) : ''}${sp && c ? '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">' : ''}${c ? chronArticle(c, false) : ''}
-    <p style="margin:10px 0 0"><a href="#" onclick="openView('hemeroteca');return false" class="small">📚 Hemeroteca</a></p>
-  </div>`;
-}
-async function chronRead(id){ S.chronRead = S.chronRead || {}; if(S.chronRead[id]) return; S.chronRead[id] = 1; try { await sb.rpc('chronicle_read', { p_id:id }); } catch(e){} }
+async function chronRead(id){ S.chronRead = S.chronRead || {}; if(S.chronRead[id]) return; S.chronRead[id] = 1; chronDot(); try { await sb.rpc('chronicle_read', { p_id:id }); } catch(e){} }
+const spCard = sp => `<div class="card chron"><div class="mast"><span class="small muted">${new Date(sp.created_at).toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' })}</span></div>${specialHTML(sp, false)}</div>`;
 async function viewHemeroteca(){
   $('#tab').innerHTML = '<p class="muted" style="margin-top:14px">Cargando…</p>';
   const [{ data, error }, sps] = await Promise.all([sb.from('chronicles').select('id,game_date,week_no,headline,lead,body,byline').eq('league_id', S.league.id).order('game_date', { ascending:false }), loadSpecials().catch(() => [])]);
+  const last = (data || [])[0], spNew = sps[0] && Date.now() - new Date(sps[0].created_at) < 7*864e5 ? sps[0] : null;
   if(S.view !== 'hemeroteca') return; if(error) return fail(error);
   const byW = {}; (data || []).forEach(c => (byW[c.week_no] = byW[c.week_no] || []).push(c));
   $('#tab').innerHTML = `<p style="margin-top:14px"><a href="#" onclick="closeView();return false">← Volver</a></p>
     <h1 style="font-family:Georgia,'Times New Roman',serif;font-style:italic">The Chronicle</h1>
     <p class="small muted" style="margin-top:0">Hemeroteca · todas las crónicas de Redacción Drafteados</p>
+    ${spNew ? spCard(spNew) : ''}
     ${Object.keys(byW).sort((a,b) => b - a).map(w => `<h2>Jornada ${w}</h2>${byW[w].map(c => `<div class="card chron">
-      <div class="mast"><span class="small muted">${chronDate(c.game_date)}</span></div>${chronArticle(c, false)}</div>`).join('')}`).join('')
+      <div class="mast"><span class="small muted">${chronDate(c.game_date)}</span></div>${chronArticle(c, c === last)}</div>`).join('')}`).join('')
       || '<div class="card muted">Todavía no se ha publicado ninguna crónica.</div>'}
-    ${sps.length ? `<h2>Especiales</h2>${sps.map(sp => `<div class="card chron"><div class="mast"><span class="small muted">${new Date(sp.created_at).toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' })}</span></div>${specialHTML(sp, false)}</div>`).join('')}` : ''}`;
+    ${sps.some(x => x !== spNew) ? `<h2>Especiales</h2>${sps.filter(x => x !== spNew).map(spCard).join('')}` : ''}`;
+  if(spNew) localSet('chronsp', String(spNew.id)); if(last) chronRead(last.id); chronDot();
 }
 // Al volver a la app, Hoy se refresca sola si lleva un rato sin actualizarse
 document.addEventListener('visibilitychange', () => { if(!document.hidden && S.league && S.tab === 'hoy' && !S.view && Date.now() - (S.homeAt || 0) > 120000) renderHome(); });
@@ -2628,14 +2638,14 @@ async function viewNotis(){
       ${x.link ? `<button class="sm ghost" onclick="S.view=null;openLink('${x.link}')">Ver</button>` : ''}</li>`).join('') || '<li class="muted">Nada por aquí todavía.</li>'}</ul></div>`;
   await sb.rpc('notif_mark_seen'); S.unread = 0;
 }
-setInterval(() => { if(S.league && !document.hidden) loadNotis(); }, 60000);
-document.addEventListener('visibilitychange', () => { if(!document.hidden && S.league) loadNotis(); });
+setInterval(() => { if(S.league && !document.hidden){ loadNotis(); loadChronicle(); } }, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && S.league){ loadNotis(); loadChronicle(); } });
 async function openLink(k){
   if(String(k).startsWith('post:')){ S.postFocus = +k.slice(5); return goTab('hoy'); }
   if(String(k).startsWith('trade:')){ if(!S.td) await loadTD(); return openTrade(k.slice(6)); }
   if(String(k).startsWith('view:')){ S.prensaId = null; return openView(k.slice(5)); }
   if(k !== 'chronicle') return goTab(k);
-  S.chronOpen = true; await goTab('hoy');
+  openView('hemeroteca');
 }
 function closeView(){ const back = S.view === 'arcade' || S.view === 'qh' ? 'pred' : null; arcClose(true); arcStop(); S.view = null; if(back) S.tab = back; render(); }
 // ---------- Arcade: «Piedras desde el triple» ----------
@@ -4316,7 +4326,7 @@ function header2(tabs){ S.tabs2 = tabs; const me = member(S.user.id);
   return `<div class="h2wrap"><header class="h2bar"><button class="h2logo" onclick="menu2(false);S.view=null;goTab('hoy');window.scrollTo(0,0)" aria-label="Ir a Hoy"><img src="assets/logo-jack-games.svg" alt="Jack Games"></button><div class="h2id"><div class="h2team">${esc(me.team)}</div><div class="h2league">${esc(S.league.name)}</div></div>
     <div class="h2act"><button class="h2av" onclick="openView('perfil')" aria-label="Perfil y ajustes">${avatar(S.user.id, 25)}</button>
       <button onclick="openView('notis')" aria-label="Notificaciones"><img src="assets/icon-bell.svg" alt=""><span id="bellN" class="bellN ${S.unread?'':'hidden'}">${S.unread > 9 ? '9+' : (S.unread || '')}</span></button>
-      <button onclick="menu2(true)" aria-label="Abrir menú" aria-haspopup="dialog"><img src="assets/icon-burger.svg" alt=""></button></div></header>
+      <button id="burger" onclick="menu2(true)" aria-label="Abrir menú${chronNew() ? ', hay una crónica sin leer' : ''}" aria-haspopup="dialog"><img src="assets/icon-burger.svg" alt=""><span class="chd${chronNew() ? '' : ' hidden'}"></span></button></div></header>
     <div id="dlb"></div></div>`; }
 function fitHeader(){ const t = document.querySelector('.h2team'), l = document.querySelector('.h2bar .h2league'), lg = document.querySelector('.h2logo'); if(!t || !l) return;
   // Siempre parte del mismo estado (logo por defecto) y converge en pocas pasadas: el resultado no depende de la llamada anterior
@@ -4350,7 +4360,7 @@ function menu2(open){ const old = $('#h2m'); if(old) old.remove(); document.remo
   const tabs = S.tabs2 || [], m = document.createElement('div'); m.id = 'h2m'; m.className = 'h2menu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menú');
   m.innerHTML = `<nav class="h2panel"><div class="top"><div class="h2league">${esc(S.league.name)}</div><button class="x" onclick="menu2(false)" aria-label="Cerrar menú">✕</button></div>
     <div class="h2nav">${tabs.map(([k, t]) => `<button class="${S.tab === k && !S.view ? 'on' : ''}" onclick="menu2(false);S.view=null;${k === 'mercado' ? "if(mkState().mode==='ranking')mkState().mode='libres';" : ''}goTab('${k}');window.scrollTo(0,0)">${t}</button>`).join('')}</div>
-    <div class="h2sub"><button onclick="menu2(false);openView('hemeroteca')">The Chronicle · hemeroteca</button><button onclick="menu2(false);S.prensaId=null;openView('prensa')">Sala de prensa</button><button onclick="menu2(false);openView('reglas')">Reglas y puntuación</button>
+    <div class="h2sub"><button onclick="menu2(false);openView('hemeroteca')">The Chronicle<span class="chd${chronNew() ? '' : ' hidden'}"></span></button><button onclick="menu2(false);S.prensaId=null;openView('prensa')">Sala de prensa</button><button onclick="menu2(false);openView('reglas')">Reglas y puntuación</button>
       ${isComm() ? `<button onclick="menu2(false);openView('comi')">Panel del comisionado</button>` : ''}<button onclick="menu2(false);openView('perfil')">Perfil y ajustes</button></div></nav>`;
   m.onclick = e => { if(e.target === m) menu2(false); };
   document.body.appendChild(m); document.addEventListener('keydown', menu2Esc); }
@@ -4391,9 +4401,9 @@ function gameTime2(){ const me = S.user.id;
   const ws = S.liveWeek ? (S.ws || []).slice().sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)) : [], closed = ws.some(x => x.detail?.closed), lt = S.lt || [];
   const jCol = ws.length ? `<div class="col"><span class="tag2 ${closed ? 'done' : 'live'}">J${S.wsWeek}: ${closed ? 'Final' : 'En juego'}</span><div class="rows">${ws.map((x, i) => `<button class="fr2 ${rk(i, ws.length)}" onclick="openJornada('box','${x.user_id}')"><span class="n">#${x.rank ?? i + 1} ${esc(x.team_name)}</span><span class="m"><b>${x.total == null ? 'oculto' : fmtP(x.total)}</b><span>${x.rank && x.league_pts != null ? '+' + x.league_pts + 'p' : ''}</span></span></button>`).join('')}</div></div>` : '';
   const gCol = `<div class="col"><span class="tag2 gen">General</span><div class="rows">${lt.map((r, i) => `<div class="fr2 ${rk(i, lt.length)}"><span class="n">#${i + 1} ${esc(r.team_name)}</span><span class="m"><b>${r.league_pts}p</b><span>${fmtP(r.fantasy_total)}</span></span></div>`).join('') || '<span class="small muted">Empieza con la jornada 1</span>'}</div></div>`;
-  return `<h2 class="t2">Game Time!</h2><div class="gt2">${jCol || ''}${gCol}</div>
+  return `<section class="gtc"><h2 class="t2">Game Time!</h2><div class="gt2">${jCol || ''}${gCol}</div>
     ${ws.length > 1 ? `<div class="brow"><button class="b2" onclick="openJornada('box')">Box score</button><button class="b2 sec" onclick="openJornada('h2h')">Cara a cara</button></div>` : ''}
-    ${ws.length && !closed ? `<p class="note2">Puntos <b>confirmados</b>${S.confUntil ? ' hasta el ' + new Date(S.confUntil + 'T12:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric' }) : ''}. Se actualizan una vez al día, por la mañana, cuando se carga el esfuerzo de los partidos de la noche anterior. Toca un equipo para ver su box score.</p>` : ''}`; }
+    ${ws.length && !closed ? `<p class="note2">Puntos <b>confirmados</b>${S.confUntil ? ' hasta el ' + new Date(S.confUntil + 'T12:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric' }) : ''}. Se actualizan una vez al día, por la mañana, cuando se carga el esfuerzo de los partidos de la noche anterior. Toca un equipo para ver su box score.</p>` : ''}</section>`; }
 async function renderHome(){
   if(!S.td){ $('#tab').innerHTML = '<p class="muted">Cargando…</p>'; if(!await loadTD()) return; }
   const T = S.td, me = S.user.id, lid = S.league.id;
@@ -4401,7 +4411,7 @@ async function renderHome(){
     sb.from('nba_transactions').select('*').order('happened_at', { ascending:false }).range(0, 79),
     sb.from('predictions').select('award').eq('league_id', lid).eq('user_id', me),
     sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null).order('created_at', { ascending:false }).range(0, 49),
-    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadChronicle(), loadCup(), loadIv(), loadRace(), (S.weekView = null, loadScores())
+    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadCup(), loadIv(), loadRace(), (S.weekView = null, loadScores())
   ]);
   const posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
   const draftMsg = $('#wmsg')?.value || '', wallTop = document.querySelector('.wall')?.scrollTop || 0;
@@ -4426,7 +4436,6 @@ async function renderHome(){
   if(V2){ $('#tab').innerHTML = `
     ${negWarn()}${ivCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${gameTime2()}
-    ${chronicleCard()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
     <section class="tt2"><h2 class="t2">Trash Talk</h2>
       ${mentChips()}<form id="wform"><input id="wmsg" enterkeyhint="send" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draftMsg)}"><button class="b2" style="flex:none">Enviar</button></form>
@@ -4451,7 +4460,6 @@ async function renderHome(){
       <button class="sm ${lineupSaved?'ghost':''}" style="${lineupSaved?'':'background:var(--accent-ink);color:var(--accent)'}" onclick="S.tab='equipo';render()">${lineupSaved ? 'Revisar' : 'Alinear'}</button></div>
     </div>` : '<div class="clock wait" style="margin-top:12px">Temporada terminada.</div>'}
     ${jornadaCard()}
-    ${chronicleCard()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="sm" onclick="S.tab='pred';render()">Completar</button></div>` : ''}
     <h2>Trash Talk</h2>
     <div class="card" style="padding:10px 14px">
@@ -4478,7 +4486,6 @@ async function renderHome(){
   $('#wform').onsubmit = wallSend;
   const wEl = document.querySelector('.wall'); if(wEl) wEl.scrollTop = wallTop;
   if(S.postFocus){ const el = $('#post-' + S.postFocus); S.postFocus = null; if(el){ el.scrollIntoView({ behavior:'smooth', block:'center' }); el.classList.add('flash'); } }
-  if(S.chronOpen){ S.chronOpen = false; const ch = $('#chron'); if(ch){ const d = ch.querySelector('details'); if(d) d.open = true; ch.scrollIntoView({ behavior:'smooth', block:'start' }); } }
   stopTick();
   if(T.week) S.tick = setInterval(() => { const el = $('#cd'); if(!el || S.tab !== 'hoy') return stopTick(); el.textContent = countdown(new Date(T.week.locks_at) - Date.now()); }, 1000);
 }
