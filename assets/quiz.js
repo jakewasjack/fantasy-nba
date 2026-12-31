@@ -37,7 +37,12 @@ const BSQ = (() => {
   function lobby(){ const s = st(), c = retoCur(), hoyReto = c && c.game === 'boxscore';
     put(back + `<div class="qh"><h2 class="t2" style="margin:6px 0 6px">Box Score</h2>
       <p class="qhi">Diez preguntas de estadísticas y palmarés de la NBA, de fácil a difícil y con el reloj en marcha. Gana quien suma más puntos.</p>
-      ${s.play ? `<p class="qhi"><b>Tienes una partida a medias y el reloj sigue corriendo.</b></p><button class="b2 qhw" onclick="BSQ.resume()">Seguir jugando</button>`
+      ${bsSoon() ? `<p class="qhi"><b>Se abre el ${bsWhen()}.</b></p>
+      <h2 class="t2">Cómo se juega</h2><div class="card" style="padding:4px 14px"><ul class="list">
+      <li><div class="grow"><div class="name">Duelos</div><div class="small muted" style="white-space:normal">Retas a un rival y juegas tú primero. Tiene 24 horas para responder a las mismas preguntas.</div></div></li>
+      <li><div class="grow"><div class="name">Apuesta</div><div class="small muted" style="white-space:normal">Sin dinero o 1M cada uno. Quien gana se lleva los dos. Un duelo con dinero por equipo y jornada.</div></div></li>
+      <li><div class="grow"><div class="name">Reto de la semana</div><div class="small muted" style="white-space:normal">Una sola partida, con las mismas preguntas para todos. De premio, un cambio en directo.</div></div></li></ul></div>`
+      : s.play ? `<p class="qhi"><b>Tienes una partida a medias y el reloj sigue corriendo.</b></p><button class="b2 qhw" onclick="BSQ.resume()">Seguir jugando</button>`
       : `${hoyReto && s.reto === 'abierto' ? '<button class="b2 qhw" onclick="BSQ.start(\'reto\')">Jugar el reto de la semana</button><p class="small muted" style="text-align:center;margin:8px 0 14px">Una sola partida. El reloj empieza al tocar.</p>' : ''}
       ${hoyReto && s.reto === 'hecho' ? '<p class="qhi">Ya has jugado el reto de esta semana.</p>' : ''}
       <button class="b2 ${hoyReto && s.reto === 'abierto' ? 'sec ' : ''}qhw" onclick="BSQ.sheet()">Retar a un rival</button><button class="b2 sec qhw" onclick="BSQ.start('entrena')" style="margin-top:8px">Entrenar</button>`}

@@ -1198,7 +1198,7 @@ function drawPista(){
 }
 // ---------- Ilustración de Plantilla (bustos y hero de jornada) ----------
 // Se dibuja en el dispositivo con assets/ilustra.js. Activa para toda la liga con leagues.ui.ilustra; mientras tanto, solo para el comisionado. ?ilustra=0/1 la fuerza.
-const IL_V = 15;
+const IL_V = 16;
 function ilOn(){ const m = /[?&]ilustra=([01])/.exec(location.search); if(m) return m[1] === '1'; return V2 && pistaOn() && !!S.league && (!!(S.league.ui && S.league.ui.ilustra) || isComm()); }
 let _ilP = null;
 function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/ilustra.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })
@@ -1339,10 +1339,16 @@ const retoCur = () => { const c = S.reto && S.reto.cur; return c && new Date(c.c
 const retoOn = () => !!(S.reto && (S.reto.cur || S.reto.next || S.reto.last));
 // Box Score: abierto desde ui.bs_from. El estado y las tarjetas (assets/quiz.js) se cargan a la vez
 const bsDue = () => { const t = S.league && S.league.ui && S.league.ui.bs_from; return !!t && S.league.draft_status === 'cerrado' && new Date(t) <= new Date(); };
+// Antes de abrir se enseña un avance: tarjeta en Playground y portada con las reglas
+const bsSoon = () => { const t = S.league && S.league.ui && S.league.ui.bs_from; return t && S.league.draft_status === 'cerrado' && new Date(t) > new Date() ? new Date(t) : null; };
+const bsWhen = () => bsSoon().toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', timeZone:'Europe/Madrid' }).replace(',', '') + ' a las ' + bsSoon().toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', timeZone:'Europe/Madrid' });
+const bsTeaser = () => !bsSoon() ? '' : `<div class="rt" onclick="openView('bs')"><div class="rth"><b>Próximamente</b><span>Se abre en ${retoLeft(bsSoon())}</span></div>
+    <div class="rtm"><div class="rtt">BOX SCORE</div><button class="b2 s" onclick="event.stopPropagation();openView('bs')">Cómo va</button></div><div class="rtl">Diez preguntas de la NBA contra el reloj. Reta a un rival y juégate 1M.</div></div>`;
 async function loadBS(){ if(!bsDue()) return S.bs = null; try{ const [{ data, error }] = await Promise.all([sb.rpc('bs_state', { p_league:S.league.id }), typeof BSQ === 'undefined' ? jsLoad('quiz') : 0]); if(error) throw error; S.bs = data; }catch(e){ if(typeof BSQ === 'undefined') S.bs = null; } return S.bs; }
 const bsOn = () => !!(S.bs && S.bs.on && typeof BSQ !== 'undefined');
 async function openBS(){ if(!bsOn()) await loadBS(); if(!bsOn()) return toast('No se ha podido cargar Box Score. Vuelve a intentarlo.', true); BSQ.lobby(); }
-async function viewBS(){ if(!bsOn()) await loadBS(); if(S.view !== 'bs') return; if(!bsOn()) return closeView(); BSQ.draw(); }
+async function viewBS(){ if(bsSoon()){ if(typeof BSQ === 'undefined'){ $('#tab').innerHTML = '<p class="muted" style="margin-top:14px">Cargando…</p>'; try{ await jsLoad('quiz'); }catch(e){ fail(e); return closeView(); } } return S.view === 'bs' ? BSQ.draw() : 0; }
+  if(!bsOn()) await loadBS(); if(S.view !== 'bs') return; if(!bsOn()) return closeView(); BSQ.draw(); }
 function goReto(){ const c = retoCur(); if(!c) return goTab('pred'); if(c.game === 'boxscore') return S.bs && S.bs.reto === 'hecho' ? goTab('pred') : openBS(); ARC.game = c.game; openView('arcade'); }
 const retoLeft = t => { const m = Math.max(1, Math.floor((new Date(t) - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} d ${h} h` : h ? `${h} h ${m % 60} min` : `${m} min`; };
 function retoCard(full){ const R = S.reto, c = retoCur(), me = S.user.id, tm = u => esc(member(u).team);
@@ -4774,7 +4780,7 @@ async function renderPred(){
   const mine = Object.fromEntries(data.filter(d=>d.user_id===S.user.id).map(d=>[d.award,d]));
   const opts = (rookie) => S.players.filter(p=>!rookie||p.rookie).map(p=>`<option value="${esc(p.name)} · ${p.team}">`).join('');
   // Las pedradas originales quedan ocultas (copia en predictions_backup_2026) hasta lanzar las nuevas
-  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div style="height:16px"></div>${retoCard(true)}${gamesSlider()}${bsOn() ? BSQ.slot() : ''}${challengesCard()}<div id="cupSlot"></div><div id="raceSlot"></div>`; fitGm(); cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); pgSumLoad(); return; }
+  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div style="height:16px"></div>${retoCard(true)}${bsTeaser()}${gamesSlider()}${bsOn() ? BSQ.slot() : ''}${challengesCard()}<div id="cupSlot"></div><div id="raceSlot"></div>`; fitGm(); cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); pgSumLoad(); return; }
   $('#tab').innerHTML = `
     ${S.league.draft_status === 'cerrado' ? `${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}<h2>Pedradas de temporada</h2>` : ''}
     <p class="muted small">${closed ? 'Pedradas cerradas.' : 'Se cierran el ' + (closeAt ? closeAt.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '—') + '. Ya no suman puntos de liga: darán ventaja para el draft de la temporada que viene (se ampliarán con más categorías). Podéis repetir jugador.'}</p>
