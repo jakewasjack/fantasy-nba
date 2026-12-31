@@ -537,6 +537,8 @@ html .dnh h2{font:400 26px/1.1 'Anton SC',Impact,sans-serif!important;text-trans
 .dnh .pb{list-style:none;margin:8px 0 0;padding:0}.dnh .pb li{padding:0;border:0}html .dnh .pb button{display:flex;width:100%;min-height:54px;align-items:center;gap:10px;text-align:left;background:none!important;color:var(--text-primary,#303030)!important;border:0!important;border-top:1px solid #e2e2e2!important;border-radius:0!important;padding:4px 0!important;font-size:15px;font-weight:600}.dnh .pb canvas{width:40px;height:44px;border-radius:8px;flex:none}.dnh .pb span{flex:1;min-width:0}.dnh .pb small{display:block;font-size:13px;font-weight:400;color:#6d6d6d}.dnh .pb i{width:22px;height:22px;border-radius:11px;border:2px solid #acacac;flex:none;box-sizing:border-box}.dnh .pb [aria-pressed=true] i{border:7px solid #F8B538}.dnh input{margin:10px 0 0}
 .dnh>.b2{width:100%;height:50px;font-size:16px;font-weight:600;margin-top:14px}.dnh>.b2.sec{margin-top:8px}.dnh>[data-ok]{position:sticky;bottom:-6px;z-index:1;box-shadow:0 0 0 12px #fff,0 40px 0 12px #fff}.dnh>[data-no]{position:relative;z-index:2}.dnh:focus{outline:0}.dnv button:focus-visible{outline:3px solid #303030;outline-offset:2px}
 /* Box Score: lo que no cubre ya el estilo de BILL, del reto y de Deadline Night */
+.bshero{position:relative;height:356px;margin:0 calc(-1 * var(--space-20)) 16px;overflow:hidden;background:linear-gradient(#1b0c52,#5b1c86 55%,#c23a78)}.bshero canvas{width:100%;height:100%;display:block}
+.bshero a{position:absolute;left:var(--space-20);top:0;padding:12px 0;color:#fff!important;font-size:15px}.bshero h1{position:absolute;left:0;right:0;top:58px;height:50px;margin:0!important;text-align:center;font:400 38px/50px 'Anton SC',Impact,sans-serif!important;text-transform:uppercase;letter-spacing:.02em;color:#ffd98a!important;text-shadow:0 0 14px rgba(248,181,56,.6);pointer-events:none}
 .bsbar{height:8px;border-radius:4px;background:rgba(48,48,48,.1);overflow:hidden;margin:0 0 12px}
 .bsbar i{display:block;height:100%;width:100%;border-radius:4px;background:var(--accent-default);transform-origin:left}
 .bsbar.fin i{background:var(--status-alert)}
@@ -1198,7 +1200,7 @@ function drawPista(){
 }
 // ---------- Ilustración de Plantilla (bustos y hero de jornada) ----------
 // Se dibuja en el dispositivo con assets/ilustra.js. Activa para toda la liga con leagues.ui.ilustra; mientras tanto, solo para el comisionado. ?ilustra=0/1 la fuerza.
-const IL_V = 16;
+const IL_V = 17;
 function ilOn(){ const m = /[?&]ilustra=([01])/.exec(location.search); if(m) return m[1] === '1'; return V2 && pistaOn() && !!S.league && (!!(S.league.ui && S.league.ui.ilustra) || isComm()); }
 let _ilP = null;
 function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/ilustra.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })

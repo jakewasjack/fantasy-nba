@@ -1,5 +1,5 @@
 // Deadline Night: onboarding de cuatro pantallas. Se abre desde el aviso y desde el mercado.
-// Usa assets/ilustra.js (ILU) y assets/gm.js (GMS). DN.open({ jornada, estrella, planB, gm, alTerminar })
+// Usa assets/ilustra.js (ILU) y assets/gm.js (GMS). DN.tira es el carrusel, que también usa Box Score (assets/plato.js). DN.open({ jornada, estrella, planB, gm, alTerminar })
 window.DN = (() => {
   const CSS = `
 .dnon{position:fixed;inset:0;z-index:60;background:var(--bg-canvas,#F4F4F4);color:var(--text-primary,#303030);display:flex;flex-direction:column;font:16px/1.45 var(--font-body,system-ui);overflow:hidden}
@@ -43,40 +43,51 @@ window.DN = (() => {
 @media(prefers-reduced-motion:reduce){.dnon *{transition:none!important}}`;
   const RIVAL = 1; let raf = 0;
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function open(o){
+  // Carrusel a pantalla completa, común a los onboardings: DN.tira({ nombre, secciones, fin, alTerminar, alCerrar, en })
+  function tira(o){
+    if(document.querySelector('.dnon')) return null;
     if(!document.getElementById('dn-css')){ const s = document.createElement('style'); s.id = 'dn-css'; s.textContent = CSS; document.head.append(s); }
-    const E = o.estrella, B = o.planB, el = document.createElement('div'), antes = document.activeElement; let n = 0, puja = 2;
-    el.className = 'dnon'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Cómo funciona Deadline Night');
+    const el = document.createElement('div'), antes = document.activeElement, N = o.secciones.length; let n = 0;
+    el.className = 'dnon'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', o.nombre);
     el.innerHTML = `<button class="x" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-    <div class="dn-t">
-      <section aria-label="1 de 4"><div class="esc"><canvas role="img" aria-label="Dos directivos negocian un fichaje por teléfono"></canvas></div>
+    <div class="dn-t">${o.secciones.map((h, i) => `<section aria-label="${i + 1} de ${N}">${h}</section>`).join('')}</div><div class="pie"><div class="pu2" aria-hidden="true">${'<i></i>'.repeat(N)}</div><button class="sg"></button></div>`;
+    (o.en || document.body).append(el);
+    const $ = s => el.querySelector(s), tr = $('.dn-t'), sg = $('.sg');
+    const cerrar = fin => { removeEventListener('keydown', tecla); removeEventListener('resize', ajusta); el.remove(); if(antes && antes.isConnected) antes.focus({ preventScroll:true }); if(fin && o.alTerminar) o.alTerminar(); else if(o.alCerrar) o.alCerrar(); };
+    const ir = k => tr.scrollTo({ left:k * tr.clientWidth, behavior:quieto() ? 'auto' : 'smooth' });
+    const pinta = () => { el.querySelectorAll('.pu2 i').forEach((x, i) => x.classList.toggle('on', i === n)); sg.textContent = n === N - 1 ? o.fin : 'Siguiente'; el.querySelectorAll('section').forEach((s, i) => s.inert = i !== n); };
+    const tecla = e => { if(e.key === 'Escape') cerrar(); else if(e.key === 'ArrowRight' && n < N - 1) ir(n + 1); else if(e.key === 'ArrowLeft' && n) ir(n - 1); };
+    const ajusta = () => { tr.scrollLeft = n * tr.clientWidth; };
+    tr.addEventListener('scroll', () => { const k = Math.round(tr.scrollLeft / tr.clientWidth); if(k !== n){ n = k; pinta(); } }, { passive:true });
+    sg.onclick = () => n === N - 1 ? cerrar(true) : ir(n + 1); $('.x').onclick = () => cerrar();
+    addEventListener('keydown', tecla); addEventListener('resize', ajusta); pinta(); sg.focus({ preventScroll:true });
+    return { el, cerrar, ir, paso:() => n };
+  }
+  function open(o){
+    const E = o.estrella, B = o.planB; let puja = 2;
+    const T = tira({ nombre:'Cómo funciona Deadline Night', fin:'Ir al mercado', alTerminar:o.alTerminar, alCerrar:o.alCerrar, en:o.en, secciones:[
+      `<div class="esc"><canvas role="img" aria-label="Dos directivos negocian un fichaje por teléfono"></canvas></div>
         <div class="in"><h2>El lunes es Deadline Night</h2><p>Casi todos los fichajes llegan el último día. Desde la J${o.jornada}, ese día tiene sus propias reglas.</p>
           <div class="sem">${['mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map(x => `<span>${x}</span>`).join('')}<span class="l">lun</span><i>Salas de negociación</i><i class="d">Deadline Night</i></div>
-          <p>El fichaje que nadie te haya disputado al llegar el lunes <b>ya es tuyo</b>.</p></div></section>
-      <section aria-label="2 de 4"><div class="in fill"><h2>Ficha, puja y elige un plan B</h2><p>El lunes, cada fichaje lleva dos respuestas que solo ves tú.</p>
+          <p>El fichaje que nadie te haya disputado al llegar el lunes <b>ya es tuyo</b>.</p></div>`,
+      `<div class="in fill"><h2>Ficha, puja y elige un plan B</h2><p>El lunes, cada fichaje lleva dos respuestas que solo ves tú.</p>
           <div class="fi"><div class="cab"><canvas data-b="E" aria-hidden="true"></canvas><b>${E.nom}</b></div><ul>
             <li><b>Tu puja secreta</b><span>Lo que pagarías al rival si también lo quiere</span><em>2M</em></li>
             <li><b>Tu plan B</b><span>${B.nom} entra en su hueco si lo pierdes</span><canvas data-b="B" aria-hidden="true"></canvas></li></ul></div>
-          <p>Mientras tanto, ${E.nom} ya sale en tu plantilla y <b>lo puedes alinear</b>.</p></div></section>
-      <section aria-label="3 de 4"><div class="in fill"><h2>A las 22:00 gana la puja más alta</h2><p>Otro equipo también quiere a ${E.nom} y puja ${RIVAL}M. Prueba con la tuya:</p>
+          <p>Mientras tanto, ${E.nom} ya sale en tu plantilla y <b>lo puedes alinear</b>.</p></div>`,
+      `<div class="in fill"><h2>A las 22:00 gana la puja más alta</h2><p>Otro equipo también quiere a ${E.nom} y puja ${RIVAL}M. Prueba con la tuya:</p>
           <div class="pj" role="group" aria-label="Tu puja">${[0, 1, 2, 3].map(x => `<button data-p="${x}">${x}M</button>`).join('')}</div>
           <div class="du"><div class="eq"><div class="hu" data-h="yo"><canvas aria-hidden="true"></canvas></div><div class="ba"><i></i></div>Tú</div><div class="eq"><div class="hu" data-h="el"><canvas aria-hidden="true"></canvas></div><div class="ba"><i></i></div>Otro equipo</div></div>
-          <div class="re" aria-live="polite"></div><p>Si nadie más lo pide, es tuyo y <b>no pagas nada extra</b>.</p></div></section>
-      <section aria-label="4 de 4"><div class="in fill"><h2>Tu lunes, hora a hora</h2>
+          <div class="re" aria-live="polite"></div><p>Si nadie más lo pide, es tuyo y <b>no pagas nada extra</b>.</p></div>`,
+      `<div class="in fill"><h2>Tu lunes, hora a hora</h2>
           <ol class="ho"><li class="pu"><time>00:00</time><b>Empieza la puja</b>Las salas sin acuerdo también pasan a puja.</li>
             <li class="pu"><time></time><b>¿Alguien más lo quiere?</b>Verás «Disputado». No sabrás quién es, pero puedes subir tu puja.</li>
             <li class="k"><time>22:00</time><b>Se resuelve solo</b>Te avisamos de si es tuyo o entra tu plan B.</li>
             <li><time>22:01</time><b>Últimos retoques</b>Aquí ya no hay puja: ficha quien llega primero.</li>
             <li><time>00:00</time><b>Cierre de la jornada</b>Alineaciones cerradas.</li></ol>
-          <p style="font-size:14px">Si una jornada cierra a otra hora, la puja se resuelve siempre 2 horas antes.</p></div></section>
-    </div><div class="pie"><div class="pu2" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button class="sg"></button></div>`;
-    (o.en || document.body).append(el);
-    const $ = s => el.querySelector(s), tira = $('.dn-t'), sg = $('.sg'), cv = $('.esc canvas'), t0 = performance.now();
-    const cerrar = fin => { cancelAnimationFrame(raf); removeEventListener('keydown', tecla); removeEventListener('resize', ajusta); el.remove(); if(antes && antes.isConnected) antes.focus({ preventScroll:true }); if(fin && o.alTerminar) o.alTerminar(); else if(o.alCerrar) o.alCerrar(); };
-    const ir = k => tira.scrollTo({ left:k * tira.clientWidth, behavior:quieto() ? 'auto' : 'smooth' });
-    const pinta = () => { el.querySelectorAll('.pu2 i').forEach((x, i) => x.classList.toggle('on', i === n)); sg.textContent = n === 3 ? 'Ir al mercado' : 'Siguiente'; el.querySelectorAll('section').forEach((s, i) => s.inert = i !== n); };
-    const tecla = e => { if(e.key === 'Escape') cerrar(); else if(e.key === 'ArrowRight' && n < 3) ir(n + 1); else if(e.key === 'ArrowLeft' && n) ir(n - 1); };
-    const ajusta = () => { tira.scrollLeft = n * tira.clientWidth; };
+          <p style="font-size:14px">Si una jornada cierra a otra hora, la puja se resuelve siempre 2 horas antes.</p></div>`] });
+    if(!T) return; const { el, cerrar, ir } = T;
+    const $ = s => el.querySelector(s), cv = $('.esc canvas'), t0 = performance.now();
     const duelo = () => { const gano = puja >= RIVAL, emp = puja === RIVAL, [yo, ot] = ['yo', 'el'].map(k => el.querySelector(`[data-h=${k}]`)), [by, bo] = el.querySelectorAll('.ba i');
       yo.className = 'hu ' + (gano ? 'on' : 'pb'); ot.className = 'hu ' + (gano ? '' : 'on'); ILU.bust(yo.firstChild, gano ? E : B); if(!gano) ILU.bust(ot.firstChild, E);
       const h = x => 34 + x * 22 + '%'; by.style.height = h(puja); bo.style.height = h(RIVAL); by.textContent = puja + 'M'; bo.textContent = RIVAL + 'M'; by.className = gano ? 'g' : ''; bo.className = gano ? '' : 'g';
@@ -84,11 +95,9 @@ window.DN = (() => {
       $('.re').innerHTML = emp ? `<b>Empate: decide quién llegó antes</b>Si lo pediste primero, ${E.nom} es tuyo y pagas ${puja}M al otro equipo.` : gano ? `<b>${E.nom} es tuyo</b>Pagas su precio, como siempre, y ${puja}M al otro equipo.` : `<b>Se lo queda el otro equipo</b>Cobras su ${RIVAL}M y entra ${B.nom}, tu plan B.`; };
     el.querySelectorAll('[data-b]').forEach(c => ILU.bust(c, c.dataset.b === 'E' ? E : B));
     el.querySelectorAll('.pj button').forEach(b => b.onclick = () => { puja = +b.dataset.p; duelo(); });
-    tira.addEventListener('scroll', () => { const k = Math.round(tira.scrollLeft / tira.clientWidth); if(k !== n){ n = k; pinta(); } }, { passive:true });
-    sg.onclick = () => n === 3 ? cerrar(true) : ir(n + 1); $('.x').onclick = () => cerrar();
-    addEventListener('keydown', tecla); addEventListener('resize', ajusta); pinta(); duelo(); sg.focus({ preventScroll:true });
-    const cuadro = now => { const t = quieto() ? 6 : (now - t0) / 1000; if(n === 0 || t < .1) GMS.draw(cv, 3, o.gm, t); if(!quieto() && t < 40) raf = requestAnimationFrame(cuadro); }; raf = requestAnimationFrame(cuadro);
+    duelo();
+    const cuadro = now => { if(!el.isConnected) return; const n = T.paso(), t = quieto() ? 6 : (now - t0) / 1000; if(n === 0 || t < .1) GMS.draw(cv, 3, o.gm, t); if(!quieto() && t < 40) raf = requestAnimationFrame(cuadro); }; raf = requestAnimationFrame(cuadro);
     return { cerrar, ir };
   }
-  return { open };
+  return { open, tira };
 })();

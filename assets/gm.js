@@ -87,5 +87,5 @@ function escPrensa(cv, d, c, W, H, dt, t) { const z = .92, gx = W / 2, gy = 200,
   const e = ease(clamp(t / .5)); c.drawImage(o.g, gx - 145 * z, gy - 104 * z + (1 - e) * 140 + resp(t, 0), 290 * z, 330 * z); c.drawImage(o.frente, 0, 0, W, H);
   if (tu) { const q = tu.i % 2 === 0, m = tu.i === 0 ? -1 : 1; q ? bocata(c, W, dt.txt6[tu.i], W / 2 + m * W * .3, 268, W / 2 + m * W * .33, H - 26, tu.u) : bocata(c, W, dt.txt6[tu.i], W / 2 + (tu.i === 1 ? 1 : -1) * W * .3, 104, gx + (tu.i === 1 ? 1 : -1) * 46, gy - 6, tu.u); } }
 const ESC = { 1:escMesa, 2:escPizarra, 3:escLlamada, 4:escAvion, 5:escVideo, 6:escPrensa };
-return { total:6, draw(cv, n, dt, t) { const [c, W, H, d] = setup(cv, 2); if (!W) return; if (cv._gk !== n + '|' + W + '|' + d || cv._gd !== dt) { cv._gk = n + '|' + W + '|' + d; cv._gd = dt; cv._c = null; } c.clearRect(0, 0, W, H); ESC[n](cv, d, c, W, H, dt, t); } };
+return { kit:{ persona, bocata, lin, rr, F, GM }, total:6, draw(cv, n, dt, t) { const [c, W, H, d] = setup(cv, 2); if (!W) return; if (cv._gk !== n + '|' + W + '|' + d || cv._gd !== dt) { cv._gk = n + '|' + W + '|' + d; cv._gd = dt; cv._c = null; } c.clearRect(0, 0, W, H); ESC[n](cv, d, c, W, H, dt, t); } };
 })();

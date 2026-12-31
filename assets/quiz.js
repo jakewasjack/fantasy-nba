@@ -35,23 +35,25 @@ const BSQ = (() => {
 
   // ---------- Portada del juego
   function lobby(){ const s = st(), c = retoCur(), hoyReto = c && c.game === 'boxscore';
-    put(back + `<div class="qh"><h2 class="t2" style="margin:6px 0 6px">Box Score</h2>
+    const guia = c => `<button class="b2 ${c}qhw" onclick="BSQ.guide()"${c ? ' style="margin-top:8px"' : ''}>Cómo funcionan los duelos</button>`;
+    put(`<div class="bshero"><canvas role="img" aria-label="Un presentador de concurso lanza una pregunta con dos respuestas"></canvas><a href="#" onclick="BSQ.out();return false">← Volver a Playground</a><h1>Box Score</h1></div><div class="qh">
       <p class="qhi">Diez preguntas de estadísticas y palmarés de la NBA, de fácil a difícil y con el reloj en marcha. Gana quien suma más puntos.</p>
-      ${bsSoon() ? `<p class="qhi"><b>Se abre el ${bsWhen()}.</b></p>
-      <h2 class="t2">Cómo se juega</h2><div class="card" style="padding:4px 14px"><ul class="list">
-      <li><div class="grow"><div class="name">Duelos</div><div class="small muted" style="white-space:normal">Retas a un rival y juegas tú primero. Tiene 24 horas para responder a las mismas preguntas.</div></div></li>
-      <li><div class="grow"><div class="name">Apuesta</div><div class="small muted" style="white-space:normal">Sin dinero o 1M cada uno. Quien gana se lleva los dos. Un duelo con dinero por equipo y jornada.</div></div></li>
-      <li><div class="grow"><div class="name">Reto de la semana</div><div class="small muted" style="white-space:normal">Una sola partida, con las mismas preguntas para todos. De premio, un cambio en directo.</div></div></li></ul></div>`
+      ${bsSoon() ? `<p class="qhi"><b>Se abre el ${bsWhen()}.</b></p>${guia('')}`
       : s.play ? `<p class="qhi"><b>Tienes una partida a medias y el reloj sigue corriendo.</b></p><button class="b2 qhw" onclick="BSQ.resume()">Seguir jugando</button>`
       : `${hoyReto && s.reto === 'abierto' ? '<button class="b2 qhw" onclick="BSQ.start(\'reto\')">Jugar el reto de la semana</button><p class="small muted" style="text-align:center;margin:8px 0 14px">Una sola partida. El reloj empieza al tocar.</p>' : ''}
       ${hoyReto && s.reto === 'hecho' ? '<p class="qhi">Ya has jugado el reto de esta semana.</p>' : ''}
-      <button class="b2 ${hoyReto && s.reto === 'abierto' ? 'sec ' : ''}qhw" onclick="BSQ.sheet()">Retar a un rival</button><button class="b2 sec qhw" onclick="BSQ.start('entrena')" style="margin-top:8px">Entrenar</button>`}
+      <button class="b2 ${hoyReto && s.reto === 'abierto' ? 'sec ' : ''}qhw" onclick="BSQ.sheet()">Retar a un rival</button><button class="b2 sec qhw" onclick="BSQ.start('entrena')" style="margin-top:8px">Entrenar</button>${guia('sec ')}`}
       <h2 class="t2">Cómo se puntúa</h2><div class="card" style="padding:4px 14px"><ul class="list">
       <li><div class="grow"><div class="name">A o B</div><div class="small muted">12 segundos</div></div><span class="price">100</span></li>
       <li><div class="grow"><div class="name">Uno de cuatro</div><div class="small muted">15 segundos</div></div><span class="price">150</span></li>
       <li><div class="grow"><div class="name">Ordena cinco</div><div class="small muted" style="white-space:normal">30 segundos. Si casi lo clavas, también suma.</div></div><span class="price">200</span></li>
       <li><div class="grow"><div class="name">Rapidez</div><div class="small muted">Solo si aciertas del todo</div></div><span class="price">+50</span></li></ul></div>
-      <p class="small muted">En un duelo empatado a puntos gana quien haya tardado menos.</p></div>`); }
+      <p class="small muted">En un duelo empatado a puntos gana quien haya tardado menos.</p></div>`);
+    const cv = $('.bshero canvas'); plato().then(() => cv.isConnected && PLATO.cabecera(cv), () => {}); }
+  // Presentador y onboarding: si no cargan, la portada funciona igual
+  const plato = async () => { await ilLoad(); for(const [f, g] of [['gm', 'GMS'], ['deadline', 'DN'], ['plato', 'PLATO']]) if(!window[g]) await jsLoad(f); };
+  async function guide(){ if(busy) return; busy = true; try { await plato(); } catch(e){ return fail(e); } finally { busy = false; } const r = S.members.find(m => m.id !== me()) || { id:me() };
+    PLATO.onboarding({ abierto:bsOn(), cuando:bsSoon() ? bsWhen() : '', yo:{ av:avatar(me(), 56) }, rival:{ n:tm(r.id), av:avatar(r.id, 56) }, alTerminar:() => bsOn() && sheet() }); }
 
   // ---------- Retar: la misma hoja que la puja de Deadline Night
   function sheet(){ dnClose(); if(st().play) return toast('Tienes una partida a medias: termínala antes', true);
@@ -133,5 +135,5 @@ const BSQ = (() => {
 
   function draw(top){ if(P) return play(top); if(V.v === 'duel') return duelView(V.id); if(V.v === 'end') end(V); else lobby(); if(top) window.scrollTo(0, 0); }
   const out = () => { P = null; V = { v:'lobby' }; closeView(); };
-  return { draw, hoy, slot, sheet, start, resume, accept, reject, tap, order:() => send([...P.ord]), next, out, duel:id => { P = null; go({ v:'duel', id }); }, lobby:() => { if(P && P.r && P.r.done) P = null; if(!P) V = { v:'lobby' }; openView('bs'); }, playing:() => !!P };
+  return { draw, hoy, slot, sheet, guide, start, resume, accept, reject, tap, order:() => send([...P.ord]), next, out, duel:id => { P = null; go({ v:'duel', id }); }, lobby:() => { if(P && P.r && P.r.done) P = null; if(!P) V = { v:'lobby' }; openView('bs'); }, playing:() => !!P };
 })();
