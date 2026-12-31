@@ -536,6 +536,27 @@ html .dnh h2{font:400 26px/1.1 'Anton SC',Impact,sans-serif!important;text-trans
 .dnh .nu{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:8px;margin-top:10px}html .dnh .nu button{height:50px;padding:0!important;background:#fff!important;color:var(--text-primary,#303030)!important;border:1px solid #acacac!important;border-radius:10px!important;font-size:18px;font-weight:700}html .dnh .nu button[aria-pressed=true]{background:#F8B538!important;border-color:#F8B538!important}html .dnh .nu button:disabled{opacity:.35}.dnh .nu output{display:grid;place-items:center;font:400 32px/1 'Anton SC',Impact,sans-serif}
 .dnh .pb{list-style:none;margin:8px 0 0;padding:0}.dnh .pb li{padding:0;border:0}html .dnh .pb button{display:flex;width:100%;min-height:54px;align-items:center;gap:10px;text-align:left;background:none!important;color:var(--text-primary,#303030)!important;border:0!important;border-top:1px solid #e2e2e2!important;border-radius:0!important;padding:4px 0!important;font-size:15px;font-weight:600}.dnh .pb canvas{width:40px;height:44px;border-radius:8px;flex:none}.dnh .pb span{flex:1;min-width:0}.dnh .pb small{display:block;font-size:13px;font-weight:400;color:#6d6d6d}.dnh .pb i{width:22px;height:22px;border-radius:11px;border:2px solid #acacac;flex:none;box-sizing:border-box}.dnh .pb [aria-pressed=true] i{border:7px solid #F8B538}.dnh input{margin:10px 0 0}
 .dnh>.b2{width:100%;height:50px;font-size:16px;font-weight:600;margin-top:14px}.dnh>.b2.sec{margin-top:8px}.dnh>[data-ok]{position:sticky;bottom:-6px;z-index:1;box-shadow:0 0 0 12px #fff,0 40px 0 12px #fff}.dnh>[data-no]{position:relative;z-index:2}.dnh:focus{outline:0}.dnv button:focus-visible{outline:3px solid #303030;outline-offset:2px}
+/* Box Score: lo que no cubre ya el estilo de BILL, del reto y de Deadline Night */
+.bsbar{height:8px;border-radius:4px;background:rgba(48,48,48,.1);overflow:hidden;margin:0 0 12px}
+.bsbar i{display:block;height:100%;width:100%;border-radius:4px;background:var(--accent-default);transform-origin:left}
+.bsbar.fin i{background:var(--status-alert)}
+html .qho.ord button{min-height:52px}
+.qho.ord button i{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border-default);font-size:13px;line-height:23px;text-align:center;box-sizing:border-box}
+.qho.ord button.sel i{background:var(--accent-default);border-color:var(--accent-default);color:var(--text-primary)}
+html .qho.ord button.ok i,html .qho.ord button.ko i{border-color:#fff}
+.qho button:disabled{opacity:1!important}.qho.fin button:not(.ok):not(.ko){color:var(--text-secondary)!important}
+.qho button em{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bscorte{font-size:12px;color:var(--text-secondary);text-align:center;margin:10px 0 0}
+.bsvs{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;text-align:center;margin:14px 0 4px}
+.bsvs .eq{font-size:13px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bsvs b{display:block;font:400 34px/1.1 var(--font-title);margin-top:2px}.bsvs .g b{color:var(--accent-default)}
+.bsvs>span{align-self:center;font-size:13px;color:#b9bec9}
+.bsdet{display:grid;grid-template-columns:minmax(0,1fr) 46px 46px;gap:0 8px;font-size:14px;line-height:1.35}
+.bsdet>*{padding:10px 0;border-bottom:1px solid rgba(48,48,48,.1)}.bsdet>*:nth-last-child(-n+3){border-bottom:0}
+.bsdet b,.bsdet .h{text-align:right;font-variant-numeric:tabular-nums}.bsdet .h{font-size:12px;color:var(--text-secondary)}.bsdet .z{color:var(--text-secondary);font-weight:400}
+.dnf .a.bs{grid-template-columns:44px minmax(0,1fr) auto;padding:14px 14px 4px}.dnf .a.bs>div{padding:0}.dnf .a.bs .n{margin:0;font-size:16px}
+.dnf .bs+.bt{padding-top:10px}
+.dnh .pb.bsr button>:first-child{flex:none}
+.bsdet{column-gap:0}.bsdet>span:nth-child(3n+1){padding-right:12px}
 .dnr{background:#16181d;color:#fff;border-radius:16px;overflow:hidden;margin:16px 0}.dnr canvas{display:block;width:100%;height:170px}.dnr .t{padding:14px 16px 16px}.dnr b.g{display:block;font:400 32px/1.05 'Anton SC',Impact,sans-serif;text-transform:uppercase}.dnr p{margin:6px 0 0;font-size:15px;line-height:1.4;color:#e4e6eb}.dnr .mar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin-top:12px;font-size:15px}.dnr .mar .w{color:#F8B538;font-weight:700}
 .lvc{display:flex;align-items:center;gap:12px;border:1px solid var(--accent-default,#F8B538);border-radius:16px;padding:12px 14px;margin:14px 0;background:var(--bg-surface,#fff)}.lvc>div{flex:1;min-width:0}.lvc .b2{flex:none}
 .lvl{list-style:none;margin:8px 0 0;padding:0}.lvl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.lvl li>div{flex:1;min-width:0}.lvl li.no{opacity:.45}.lvl .b2{flex:none}.lvl .lvp{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -1177,7 +1198,7 @@ function drawPista(){
 }
 // ---------- Ilustración de Plantilla (bustos y hero de jornada) ----------
 // Se dibuja en el dispositivo con assets/ilustra.js. Activa para toda la liga con leagues.ui.ilustra; mientras tanto, solo para el comisionado. ?ilustra=0/1 la fuerza.
-const IL_V = 14;
+const IL_V = 15;
 function ilOn(){ const m = /[?&]ilustra=([01])/.exec(location.search); if(m) return m[1] === '1'; return V2 && pistaOn() && !!S.league && (!!(S.league.ui && S.league.ui.ilustra) || isComm()); }
 let _ilP = null;
 function ilLoad(){ return _ilP || (_ilP = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'assets/ilustra.js?v=' + IL_V; s.onload = ok; s.onerror = () => { _ilP = null; s.remove(); ko(); }; document.head.appendChild(s); })
@@ -1316,7 +1337,13 @@ function cupHome(){
 async function loadReto(){ try{ const { data, error } = await sb.rpc('reto_state', { p_league:S.league.id }); S.reto = error ? null : data || null; }catch(e){ S.reto = null; } return S.reto; }
 const retoCur = () => { const c = S.reto && S.reto.cur; return c && new Date(c.closes) > new Date() ? c : null; };
 const retoOn = () => !!(S.reto && (S.reto.cur || S.reto.next || S.reto.last));
-function goReto(){ const c = retoCur(); if(!c) return goTab('pred'); ARC.game = c.game; openView('arcade'); }
+// Box Score: abierto desde ui.bs_from. El estado y las tarjetas (assets/quiz.js) se cargan a la vez
+const bsDue = () => { const t = S.league && S.league.ui && S.league.ui.bs_from; return !!t && S.league.draft_status === 'cerrado' && new Date(t) <= new Date(); };
+async function loadBS(){ if(!bsDue()) return S.bs = null; try{ const [{ data, error }] = await Promise.all([sb.rpc('bs_state', { p_league:S.league.id }), typeof BSQ === 'undefined' ? jsLoad('quiz') : 0]); if(error) throw error; S.bs = data; }catch(e){ if(typeof BSQ === 'undefined') S.bs = null; } return S.bs; }
+const bsOn = () => !!(S.bs && S.bs.on && typeof BSQ !== 'undefined');
+async function openBS(){ if(!bsOn()) await loadBS(); if(!bsOn()) return toast('No se ha podido cargar Box Score. Vuelve a intentarlo.', true); BSQ.lobby(); }
+async function viewBS(){ if(!bsOn()) await loadBS(); if(S.view !== 'bs') return; if(!bsOn()) return closeView(); BSQ.draw(); }
+function goReto(){ const c = retoCur(); if(!c) return goTab('pred'); if(c.game === 'boxscore') return S.bs && S.bs.reto === 'hecho' ? goTab('pred') : openBS(); ARC.game = c.game; openView('arcade'); }
 const retoLeft = t => { const m = Math.max(1, Math.floor((new Date(t) - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} d ${h} h` : h ? `${h} h ${m % 60} min` : `${m} min`; };
 function retoCard(full){ const R = S.reto, c = retoCur(), me = S.user.id, tm = u => esc(member(u).team);
   if(!c){ const l = R && R.last; if(!l || !l.winner || Date.now() - new Date(l.at) > 3 * 864e5) return '';
@@ -1326,8 +1353,8 @@ function retoCard(full){ const R = S.reto, c = retoCur(), me = S.user.id, tm = u
   const line = !top ? 'Nadie ha jugado todavía. <b>Pon tú la marca.</b>' : top.u === me ? `Lideras con <b>${arcFmt(top.score, g)}</b>.${rows[1] ? ` ${tm(rows[1].u)} te sigue con ${arcFmt(rows[1].score, g)}.` : ''}`
     : `A batir: <b>${arcFmt(top.score, g)}</b> de ${tm(top.u)}.${mine ? ` Tú llevas ${arcFmt(mine.score, g)}.` : ' Tú aún no has jugado.'}`;
   return `<div class="rt" onclick="goReto()"><div class="rth"><b>Reto de la semana</b><span>Quedan ${retoLeft(c.closes)}</span></div>
-    <div class="rtm"><div class="rtt">${esc(ARCG[g].name)}</div><button class="b2 s" onclick="event.stopPropagation();goReto()">Jugar</button></div><div class="rtl">${line}</div>
-    ${full ? `${rows.length ? retoList(c) : ''}<p class="rtp">Premio: un cambio o fichaje inmediato con la J${c.week + 1} en juego. Tienen que jugar al menos dos equipos.${c.sit ? ` ${c.sit === me ? 'Ganaste el anterior, así que esta semana el premio pasa al siguiente.' : tm(c.sit) + ' ganó el anterior: si repite, el premio pasa al siguiente.'}` : ''}</p>` : ''}</div>`; }
+    <div class="rtm"><div class="rtt">${esc(ARCG[g].name)}</div>${g === 'boxscore' && S.bs && S.bs.reto === 'hecho' ? '' : '<button class="b2 s" onclick="event.stopPropagation();goReto()">Jugar</button>'}</div><div class="rtl">${line}</div>
+    ${full ? `${rows.length ? retoList(c) : ''}<p class="rtp">${g === 'boxscore' ? 'Las mismas diez preguntas para todos y una sola partida. ' : ''}Premio: un cambio o fichaje inmediato con la J${c.week + 1} en juego. Tienen que jugar al menos dos equipos.${c.sit ? ` ${c.sit === me ? 'Ganaste el anterior, así que esta semana el premio pasa al siguiente.' : tm(c.sit) + ' ganó el anterior: si repite, el premio pasa al siguiente.'}` : ''}</p>` : ''}</div>`; }
 const retoList = c => `<ol>${c.rows.map((x, i) => `<li class="${x.u === S.user.id ? 'me' : ''}"><span>${i + 1}</span><span>${esc(member(x.u).team)}</span><b>${arcFmt(x.score, c.game)}</b></li>`).join('')}</ol>`;
 // Premio: cambio en directo. Lo usa quien lo tenga, con la jornada en juego
 function liveCard(){ const z = S.reto && S.reto.prize; if(!z) return '';
@@ -1371,11 +1398,11 @@ async function lvDo(){ const V = S.lv, b = $('#lvgo'); if(!b || b.disabled) retu
 // ---------- Playground: juegos en slider (tarjeta de medidas fijas) ----------
 function gamesSlider(){
   if(!ARC.recs) return '';
-  const short = { triples:"3'N BRICK", air:'AIR', wideopen:'AMARRAS', quehacemos:'BILL' };
-  const cards = arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g], b = G.laps && (S.billTop || [])[0];
+  const short = { triples:"3'N BRICK", air:'AIR', wideopen:'AMARRAS', quehacemos:'BILL', boxscore:'BOX SCORE' };
+  const cards = arcGames().sort((a, b) => (b === 'boxscore') - (a === 'boxscore')).map(g => { const r = ARC.recs[g], G = ARCG[g], b = G.laps && (S.billTop || [])[0];
     return `<div class="gmc"><div class="gmk"><i>${G.icon}</i>${G.kind === 'quiz' ? 'QUIZ' : 'ARCADE'}</div><div class="gmt">${short[g] || esc(G.name)}</div>
-      <div class="gml">${G.laps ? (b ? 'Más vueltas' : 'Nadie ha corrido aún') : r && (retoCur() || {}).game === g ? 'Récord histórico' : r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${G.laps ? (b ? b.laps + ' · ' + esc(member(b.u).team.slice(0, 3).toUpperCase()) : 'Estrénalo') : r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
-      <button class="b2 s" onclick="${G.kind === 'quiz' ? "openView('qh')" : `ARC.game='${g}';openView('arcade')`}">Jugar</button></div>`; });
+      <div class="gml">${g === 'boxscore' ? 'Preguntas' : G.laps ? (b ? 'Más vueltas' : 'Nadie ha corrido aún') : r && (retoCur() || {}).game === g ? 'Récord histórico' : r ? 'Récord de la liga' : 'Sin récord todavía'}</div><div class="gmv">${g === 'boxscore' ? arcFmt(S.bs.total, g) : G.laps ? (b ? b.laps + ' · ' + esc(member(b.u).team.slice(0, 3).toUpperCase()) : 'Estrénalo') : r ? arcFmt(r.score, g) + ' · ' + esc(tag3(r)) : 'Estrénalo'}</div>
+      <button class="b2 s" onclick="${G.kind === 'quiz' ? (g === 'boxscore' ? 'openBS()' : "openView('qh')") : `ARC.game='${g}';openView('arcade')`}">Jugar</button></div>`; });
   cards.push(`<div class="gmc"><div class="gmk"><i>🎛️</i>BEATS</div><div class="gmt">DROP</div><div class="gml">16 pads · 4 kits</div><div class="gmv">Feel Dilla</div>
       <button class="b2 s" onclick="openDrop()">Abrir</button></div>`);
   return `<div class="gms">${cards.join('')}</div>`;
@@ -2833,12 +2860,13 @@ async function openLink(k){
   if(String(k).startsWith('post:')){ S.postFocus = +k.slice(5); return goTab('hoy'); }
   if(String(k).startsWith('trade:')){ if(!S.td) await loadTD(); return openTrade(k.slice(6)); }
   if(String(k).startsWith('view:')){ S.prensaId = null; return openView(k.slice(5)); }
+  if(String(k).startsWith('duelo:')){ await loadBS(); return bsOn() ? BSQ.duel(+k.slice(6)) : goTab('pred'); }
   if(k === 'deadline'){ goTab('hoy'); return dnOnb(); }
   if(k === 'reto'){ await loadReto(); return goReto(); }
   if(k !== 'chronicle') return goTab(k);
   openView('hemeroteca');
 }
-function closeView(){ const back = S.view === 'arcade' || S.view === 'qh' ? 'pred' : null; arcClose(true); arcStop(); S.view = null; if(back) S.tab = back; render(); }
+function closeView(){ const back = S.view === 'arcade' || S.view === 'qh' || S.view === 'bs' ? 'pred' : null; arcClose(true); arcStop(); S.view = null; if(back) S.tab = back; render(); }
 // ---------- Arcade: «Piedras desde el triple» ----------
 const ARC = { game:'triples' };
 // Juegos del arcade: nombre, instrucciones y formato de la puntuación
@@ -2846,12 +2874,13 @@ const ARCG = {
   triples: { name:"3 'N BRICK", icon:'🕹️', how:'Toca cuando la marca esté en la zona verde, antes de que se acabe la posesión. Tres piedras y a la calle. Cada canasta acelera el tiro y el reloj.', fmt: v => Number(v).toLocaleString('es-ES') },
   air: { name:'AIR', icon:'✈️', how:'Toca para fijar la velocidad, toca para despegar y toca para elegir el ángulo. Ya en el aire, cuando empieces a caer, tienes dos toques de impulso (▲▲) para estirar el vuelo. El mate solo entra si llegas con las manos justo por encima del aro: corto, al hierro; alto, al tablero. Cuanto más lejos despegues, mejor: la línea de tiros libres (4,6 m) es la zona Jordan. Tres intentos, cuenta el mejor.', fmt: v => (Number(v) / 100).toLocaleString('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 }) + ' m' },
   wideopen: { name:'AMARRAS', icon:'🙌', how:'Aquí mandas tú: cómete todos los balones, cada uno es un tiro tuyo. Tus compañeros te persiguen pidiendo la bola; si te pillan, no te queda otra que pasarla, y con tres pases te vas a la ducha. El balón grande es ISO (de <i>isolation</i>): el equipo te despeja la pista y durante unos segundos ni les miras. Partido a 4 cuartos y, si sobrevives, prórrogas sin fin. Al final, tu USG% (<i>usage rate</i>): un jugador normal ronda el 20 %, las leyendas chuponas el 40 %. Aquí aspiramos a más. Desliza el dedo para moverte.', fmt: v => Number(v).toLocaleString('es-ES') },
-  quehacemos: { name:'BILL', icon:'📋', kind:'quiz', how:'Coach Smiley pregunta. Tú sabes la respuesta.', fmt: v => qhPts(v), laps:true }
+  quehacemos: { name:'BILL', icon:'📋', kind:'quiz', how:'Coach Smiley pregunta. Tú sabes la respuesta.', fmt: v => qhPts(v), laps:true },
+  boxscore: { name:'BOX SCORE', icon:'📊', kind:'quiz', how:'Diez preguntas de estadísticas y palmarés de la NBA.', fmt: v => Number(v).toLocaleString('es-ES', { useGrouping:'always' }) }
 };
 const arcFmt = (v, g) => ARCG[g || ARC.game].fmt(v);
-const arcGames = () => Object.keys(ARCG).filter(g => (g !== 'wideopen' || woOn()) && (g !== 'quehacemos' || qhOn()));
+const arcGames = () => Object.keys(ARCG).filter(g => (g !== 'wideopen' || woOn()) && (g !== 'quehacemos' || qhOn()) && (g !== 'boxscore' || bsOn()));
 async function arcLoad(){
-  await loadReto();
+  await Promise.all([loadReto(), loadBS()]);
   const { data:all } = await sb.from('arcade_scores').select('id,user_id,score,initials,created_at,game').eq('league_id', S.league.id).order('score', { ascending:false }).range(0, 999);
   ARC.recs = {}; (all || []).forEach(r => { if(!ARC.recs[r.game]) ARC.recs[r.game] = r; });
   await billLoad();
@@ -2882,7 +2911,7 @@ function arcadeCard(){
   return arcGames().map(g => { const r = ARC.recs[g], G = ARCG[g];
     return `<div class="card between" style="border-style:dashed"><div><div class="name">${G.icon} ${G.name} · arcade${g === 'air' && !r ? ' <span class="pill accent">Nuevo</span>' : ''}</div>
     <div class="small muted">${r ? `Récord de la liga: <b style="color:var(--text)">${arcFmt(r.score, g)}</b> · ${esc(tag3(r))}` : 'Nadie ha jugado todavía. El primer récord es tuyo.'}</div></div>
-    <button class="sm" onclick="${G.kind === 'quiz' ? "openView('qh')" : `ARC.game='${g}';openView('arcade')`}">Jugar</button></div>`; }).join('')
+    <button class="sm" onclick="${G.kind === 'quiz' ? (g === 'boxscore' ? 'openBS()' : "openView('qh')") : `ARC.game='${g}';openView('arcade')`}">Jugar</button></div>`; }).join('')
     + `<div class="card between" style="border-style:dashed"><div><div class="name">🎛️ DROP · máquina de beats <span class="pill accent">Nuevo</span></div>
       <div class="small muted">16 pads, 4 kits y un feel a lo Dilla. Graba un bucle y suéltalo en el Trash Talk.</div></div>
       <button class="sm" onclick="openDrop()">Abrir</button></div>`;
@@ -4072,7 +4101,7 @@ async function beatPlay(id){
 }
 
 function renderView(){
-  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa, qh:viewQH, entrevista:viewEntrevista, prensa:viewPrensa, cambio:viewCambio })[S.view]();
+  ({ perfil:viewProfile, reglas:viewRules, comi:viewComm, arcade:viewArcade, notis:viewNotis, jornada:viewJornada, hemeroteca:viewHemeroteca, jugador:viewPlayer, copa:viewCopa, qh:viewQH, bs:viewBS, entrevista:viewEntrevista, prensa:viewPrensa, cambio:viewCambio })[S.view]();
 }
 function viewProfile(){
   const me = member(S.user.id), cur = me.avatar || '';
@@ -4143,7 +4172,9 @@ function viewRules(){
       <p><b>La liga se decide solo por jornadas.</b> Todo lo demás está en <b>Playground</b> y no suma puntos de liga: da <b>insignias</b> que se gastan durante la temporada regular.</p>
       <p><b>Quinteto Drafteados</b> (cada lunes): +1M de saldo por cada jugador del quinteto que tuvieras alineado. <b>Rookie del mes</b>: 🌟 uno de tus rookies puntúa ×2 una jornada. <b>Mánager del mes</b>: 🏅 mención. <b>Pupas del mes</b>: 🏅 mención y +1M. <b>Copa NBA</b>: ⚡ segundo capitán y millones. <b>All-Star</b>: 🛡️ banquillo al 50 % una jornada y millones. <b>Pedradas</b>: ventaja para el draft de la temporada siguiente.</p>
       ${retoOn() ? `<p><b>Reto semanal:</b> cada jornada, un juego del Arcade, desde el cierre de alineaciones hasta el domingo a las 22:00. Todos empiezan de cero y la mejor marca gana un <b>cambio en directo</b>; en caso de empate, gana quien la hizo antes. Tienen que jugar al menos dos equipos. Quien se lleva el premio no opta al de la semana siguiente: si vuelve a ganar, pasa al segundo.</p>
-      <p><b>Cambio en directo:</b> con la jornada siguiente en juego, metes a un suplente o fichas a un agente libre por cualquiera de los tuyos menos el capitán. Pierdes lo que haya sumado quien sale y, de quien entra, cuenta la media de los partidos que empiecen después. Un fichaje se paga al momento y no puede dejarte en negativo. Vale solo para esa jornada.</p>` : ''}</div>
+      <p><b>Cambio en directo:</b> con la jornada siguiente en juego, metes a un suplente o fichas a un agente libre por cualquiera de los tuyos menos el capitán. Pierdes lo que haya sumado quien sale y, de quien entra, cuenta la media de los partidos que empiecen después. Un fichaje se paga al momento y no puede dejarte en negativo. Vale solo para esa jornada.</p>` : ''}
+      ${S.league.ui && S.league.ui.bs_from ? `<p><b>Duelos de Box Score:</b> retas a un rival y juegas tú primero; tiene 24 horas para responder a las mismas diez preguntas. Gana quien suma más puntos y, si empatáis, quien haya tardado menos. Podéis jugaros 1M cada uno: el tuyo queda bloqueado al retar y quien gana se lleva los dos. Si no acepta o caduca, lo recuperas. Cada equipo puede jugar un duelo con dinero por jornada, lo lance o lo acepte. Salir a mitad de partida no para el reloj.</p>
+      <p><b>Reto semanal con Box Score:</b> las mismas diez preguntas para todos y una sola partida.</p>` : ''}</div>
     <h2>Mercado</h2>
     <div class="card small">
       <p><b>Agentes libres.</b> Cada fichaje es un cambio uno por uno: sueltas a uno de los tuyos y recuperas lo que pagaste. Precios fijos toda la temporada y sin límite de cambios. Puedes fichar aunque el saldo quede en negativo, pero tienes que cuadrarlo antes del cierre: si cierras en negativo, se anulan tus fichajes pendientes empezando por el último (y si estabas en una mesa, sales de ella).</p>
@@ -4323,6 +4354,7 @@ function postHTML(p){
   else if(p.kind === 'frozen') txt = `<b>Negociación rota:</b> ${pname(d.player)} queda congelado y ${+d.week >= 3 ? 'paga 1M quien lo pidió primero y 3M el segundo' : 'cada implicado paga 3M'}.`;
   else if(p.kind === 'arcade'){ const gm = ARCG[d.game || 'triples'] || ARCG.triples, f = v => gm.fmt(v);
     txt = `${gm.icon} <b>${esc(d.initials)}</b> (${team(p.user_id)}) bate el récord de ${gm.name}: <b>${f(d.score)}</b>${d.prev_score ? ` · adiós al ${f(d.prev_score)} de ${d.prev_initials ? esc(d.prev_initials) : team(d.prev_user)}` : ''}.`; }
+  else if(p.kind === 'bs_duelo') txt = `⚔️ <b>Duelo de Box Score:</b> ${d.winner ? `<b>${team(d.winner)}</b> gana a <b>${team(d.winner === d.from ? d.to : d.from)}</b>, ${arcFmt(Math.max(d.sf, d.st), 'boxscore')} a ${arcFmt(Math.min(d.sf, d.st), 'boxscore')}${d.stake ? `, y se lleva ${d.stake}M` : ''}` : `<b>${team(d.from)}</b> y <b>${team(d.to)}</b> empatan`}.`;
   else if(p.kind === 'live_swap') txt = `🔁 <b>Cambio en directo:</b> ${team(d.user)} mete a <b>${pname(d.in)}</b> por ${pname(d.out)} con la jornada ${d.week} en juego${d.kind === 'fichaje' ? '. Es un fichaje' : ''}.`;
   else if(p.kind === 'reto_final') txt = `🎮 <b>Reto de la J${d.week} · ${esc((ARCG[d.game] || {}).name || '')}</b><br>Gana <b>${team(d.winner)}</b> con ${arcFmt((d.rows || [{}])[0].score, d.game)}. ${d.prize && d.prize !== d.winner ? `El cambio en directo es para <b>${team(d.prize)}</b>.` : 'Se lleva un cambio en directo.'}`;
   else if(p.kind === 'deadline') txt = `🌙 <b>Deadline Night:</b> ${team(d.winner)} se queda a <b>${pname(d.player)}</b> con una puja de ${d.bid}M (${(d.rows || []).slice(1).map(r => `${team(r.u)}, ${r.bid}M`).join('; ')}).${d.bid ? ` ${team(d.to)} cobra ${d.bid}M.` : ''}${(d.plans || []).filter(x => x.p).map(x => ` ${team(x.u)} ficha a ${pname(x.p)}, su plan B.`).join('')}`;
@@ -4590,10 +4622,10 @@ const NAVM_IT = [
   ['pred', 'Playground', '<path d="M12 8.8v5.6"/><circle class="f" cx="12" cy="5.4" r="3.4"/><path class="f" d="M5.4 14.4h13.2a2 2 0 0 1 2 2v2.2a2 2 0 0 1-2 2H5.4a2 2 0 0 1-2-2v-2.2a2 2 0 0 1 2-2zM16.2 14.2v-1.5h2.4v1.7"/><path class="w" d="M6.9 17.5h3"/>']];
 // Sin menú donde estorba o donde un toque perdería lo que llevas a medias: salas con chat, BILL, entrevista y cuadro de la Copa
 const navmOn = () => !!(NAVM && S.user && S.league && S.league.draft_status === 'cerrado' && document.querySelector('#app > main#tab')
-  && !['qh','entrevista','copa'].includes(S.view) && (S.view || S.tab !== 'mercado' || !(S.room || S.trade)));
+  && !['qh','entrevista','copa'].includes(S.view) && !(S.view === 'bs' && typeof BSQ !== 'undefined' && BSQ.playing()) && (S.view || S.tab !== 'mercado' || !(S.room || S.trade)));
 function navmPaint(){ const n = $('#navm'), on = navmOn(); document.documentElement.classList.toggle('navon', on); if(!on) return;
   if(!n.firstChild) n.innerHTML = NAVM_IT.map(([k, t, i]) => `<button data-k="${k}" aria-label="${t}" onclick="navmGo('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg></button>`).join('');
-  const cur = S.view === 'arcade' ? 'pred' : S.tab;
+  const cur = S.view === 'arcade' || S.view === 'bs' ? 'pred' : S.tab;
   n.querySelectorAll('button').forEach(b => b.dataset.k === cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
 function navmGo(k){ const v = S.view;
   if(!v && S.tab === k) return window.scrollTo({ top:0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
@@ -4625,7 +4657,7 @@ async function renderHome(){
     sb.from('nba_transactions').select('*').order('happened_at', { ascending:false }).range(0, 79),
     sb.from('predictions').select('award').eq('league_id', lid).eq('user_id', me),
     sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null).order('created_at', { ascending:false }).range(0, 49),
-    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadCup(), loadIv(), loadRace(), loadReto(), (S.weekView = null, loadScores())
+    loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadCup(), loadIv(), loadRace(), loadReto(), loadBS(), (S.weekView = null, loadScores())
   ]);
   const posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
   const draftMsg = $('#wmsg')?.value || '', wallTop = document.querySelector('.wall')?.scrollTop || 0;
@@ -4648,7 +4680,7 @@ async function renderHome(){
       ${mineP ? `<li><span>📝</span><div class="grow"><div style="white-space:normal">Tienes ${mineP} ${mineP===1?'fichaje pendiente':'fichajes pendientes'}</div><div class="small muted">${T.mineLive.some(t => dnEdit(t) && dnBid(t).disputed) ? 'Alguno está disputado: revisa tu puja' : 'Nadie más lo sabe'}</div></div><button class="b2 s sec" onclick="goTab('mercado')">Ver</button></li>` : ''}
       ${!Object.keys(rooms).length && !deals.length && !mineP && !tForMe.length && !(S.rum || []).length ? '<li class="muted">Sin movimientos todavía. El primero que fiche abre la veda.</li>' : ''}`;
   if(V2){ $('#tab').innerHTML = `
-    ${negWarn()}${dnRes(posts)}${ivCard()}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${dnRes(posts)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${gameTime2()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
     <section class="tt2"><h2 class="t2">Trash Talk</h2>
@@ -4662,7 +4694,7 @@ async function renderHome(){
         <div class="small">${new Date(x.happened_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${x.tags.length ? ' · ' + x.tags.map(t => `<b class="${t.tag==='tuyo'?'mine':''}">${pname(t.id)}: ${t.tag}</b>`).join(' · ') : ''}</div></div></li>`).join('') || '<li class="muted">Sin movimientos relevantes.</li>'}
     </ul></section>`; dlbPaint(); if($('.dnr')) dnPaint($('#tab')); }
   else $('#tab').innerHTML = `
-    ${negWarn()}${dnRes(posts)}${ivCard()}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${dnRes(posts)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${T.week && S.liveWeek && new Date(T.week.locks_at) - Date.now() > 864e5 ? `<div class="clock mini wait" style="margin-top:12px">
       <div class="between" style="gap:10px"><div><div class="small muted">Cierre jornada ${T.week.week_no} · ${fmtLock(T.week)}</div>
         <div class="cdl">faltan <span id="cd">${countdown(new Date(T.week.locks_at) - Date.now())}</span></div></div>
@@ -4742,7 +4774,7 @@ async function renderPred(){
   const mine = Object.fromEntries(data.filter(d=>d.user_id===S.user.id).map(d=>[d.award,d]));
   const opts = (rookie) => S.players.filter(p=>!rookie||p.rookie).map(p=>`<option value="${esc(p.name)} · ${p.team}">`).join('');
   // Las pedradas originales quedan ocultas (copia en predictions_backup_2026) hasta lanzar las nuevas
-  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div style="height:16px"></div>${retoCard(true)}${gamesSlider()}${challengesCard()}<div id="cupSlot"></div><div id="raceSlot"></div>`; fitGm(); cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); pgSumLoad(); return; }
+  if(S.league.draft_status === 'cerrado' && !SHOW_PEDRADAS){ $('#tab').innerHTML = `<div style="height:16px"></div>${retoCard(true)}${gamesSlider()}${bsOn() ? BSQ.slot() : ''}${challengesCard()}<div id="cupSlot"></div><div id="raceSlot"></div>`; fitGm(); cupCard().then(h => { const el = $('#cupSlot'); if(el) el.innerHTML = h; }); racePg(); pgSumLoad(); return; }
   $('#tab').innerHTML = `
     ${S.league.draft_status === 'cerrado' ? `${wal || ''}${challengesCard()}<h2>Tribunal</h2>${trib || ''}<h2>Arcade</h2>${arcadeCard()}<h2>Pedradas de temporada</h2>` : ''}
     <p class="muted small">${closed ? 'Pedradas cerradas.' : 'Se cierran el ' + (closeAt ? closeAt.toLocaleString('es-ES',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}) : '—') + '. Ya no suman puntos de liga: darán ventaja para el draft de la temporada que viene (se ampliarán con más categorías). Podéis repetir jugador.'}</p>
