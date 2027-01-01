@@ -538,5 +538,5 @@ function hero(cv, js, t) { const [c, W, H, d] = setup(cv, 2); if (!W || !js.leng
     c.globalAlpha = f.plano < 2 ? u : 1; c.drawImage(f.img, f.x - 145 * k, f.y - 104 * k + (1 - e) * (f.plano < 2 ? 26 : 190) + Math.sin(t * 1.8 + i * .9) * (f.plano + 1) * .3, 290 * k, 400 * k); c.globalAlpha = 1; }
   // La foto: destello general y, después, flashes sueltos en la grada
   if (t > 2.66 && t < 3.06) { c.fillStyle = `rgba(248,236,255,${.85 * (1 - Math.abs(t - 2.78) / (t < 2.78 ? .12 : .28))})`; c.fillRect(0, 0, W, H); } }
-return { bust, recorte, lineup, hero, look, has: id => !!FACE[id], kit: { figure, setup, layer, mix, look, bust, INK, clamp, ease, back } };
+return { bust, recorte, lineup, hero, look, has: id => !!FACE[id], kit: { figure, setup, layer, mix, look, bust, pabellon, INK, clamp, ease, back } };
 })();
