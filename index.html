@@ -408,8 +408,9 @@ html.skin2 .ment{color:var(--accent-on)} html.skin2 .ment.me{background:var(--ac
 .chd{width:8px;height:8px;border-radius:50%;background:var(--bad);flex:none}.chd.hidden{display:none}
 .h2act .chd{position:absolute;top:-2px;right:-4px;width:9px;height:9px;box-shadow:0 0 0 2px var(--bg-surface)}
 .h2sub .chd{display:inline-block;margin-left:8px;vertical-align:middle}.h2sub .chd.hidden{display:none}
-.dlb{display:flex;justify-content:center;padding:var(--space-12) var(--space-20);background:var(--accent-subtle);color:var(--text-primary);cursor:pointer}
+.dlb{display:flex;justify-content:space-between;align-items:center;gap:var(--space-12);padding:var(--space-8) var(--space-20);background:var(--accent-subtle);color:var(--text-primary);cursor:pointer}
 .dlb.ready{background:var(--accent-default)}
+.dlb:focus-visible{outline:2px solid var(--text-primary);outline-offset:-2px}
 .lr2{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:16px 0!important;align-items:stretch!important}
 .lr2-l{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 .lr2-nm{grid-column:1/-1;display:flex;align-items:center;gap:8px;max-width:100%;min-width:0;margin-bottom:-4px}.lr2-nm>*{flex:none}.lr2 .lr-n{flex:0 1 auto;min-width:0;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;text-align:left}
@@ -604,11 +605,23 @@ html .qho.ord button.ok i,html .qho.ord button.ko i{border-color:#fff}
 .mbar.neg>div:nth-child(2) b{color:var(--status-alert, #d33)}
 .mbar i{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font:italic 700 10px/14px Georgia,serif;text-align:center;opacity:.55}
 .dlb.missing{background:var(--status-alert);color:var(--text-inverse)}
-.dlb .row2{display:flex;gap:var(--space-8);align-items:baseline;white-space:nowrap}
-@media(max-width:350px){.dlb .row2{gap:6px}.dlb .row2 .l{font-size:12px;letter-spacing:-.01em}.dlb .row2 .c,.dlb .row2 .a{font-size:13px}}
-.dlb .l{font:400 14px/1.4 var(--font-body)}
-.dlb .c{font:700 16px/1 var(--font-body);font-variant-numeric:tabular-nums}
-.dlb .a{font:400 14px/1.4 var(--font-body);text-decoration:underline;text-underline-offset:2px}
+.dlb .tx{min-width:0;display:flex;flex-direction:column;gap:5px}
+.dlb .l{font:400 20px/1 var(--font-title);text-transform:uppercase;white-space:nowrap}
+.dlb .s{font:400 13px/1.3 var(--font-body);white-space:nowrap}
+.dlb .s u{text-underline-offset:2px}
+/* Marcador de posesión: bastidor negro, cristal ahumado y LED. Los segmentos apagados se ven, como en los de pista */
+.sck{flex:none;position:relative;display:block;height:48px;padding:3px;box-sizing:border-box;border-radius:6px;background:#141414;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 3px rgba(0,0,0,.28)}
+.sck svg{display:block;height:42px;width:auto;border-radius:3px;background:linear-gradient(160deg,#3d3d3d,#2c2c2c 55%,#262626)}
+.sck .off{stroke:#1b1b1b}
+.sck .am{stroke:#FFC22E}.sck .ro{stroke:#FF4B3A}
+.sck .led{filter:drop-shadow(0 0 1.6px currentColor)}
+.sck .led.am{color:rgba(255,178,26,.75)}.sck .led.ro{color:rgba(255,59,42,.85)}
+.sck .pt{stroke:rgba(255,255,255,.5)}
+.sck::after{content:'';position:absolute;inset:1px;border-radius:5px;border:2px solid transparent;pointer-events:none}
+.dlb.fin .sck::after{border-color:#FF4B3A;box-shadow:0 0 6px rgba(255,59,42,.9)}
+@media (prefers-reduced-motion:no-preference){.dlb.fin:not(.cero) .sck::after{animation:sckLuz 1s ease-in-out infinite}}
+@keyframes sckLuz{50%{opacity:.25}}
+@media(max-width:350px){.dlb .l{font-size:17px}.dlb .s{font-size:12px}.dlb .s .f{display:none}}
 /* Menú burger */
 .h2menu{position:fixed;inset:0;z-index:60;background:rgba(48,48,48,.4);display:flex;justify-content:flex-end;animation:h2fade .15s ease-out}
 .h2panel{width:min(86vw,340px);height:100%;background:var(--bg-surface);padding:calc(14px + env(safe-area-inset-top)) var(--space-20) calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow-y:auto;animation:h2slide .2s ease-out}
@@ -4714,10 +4727,38 @@ function dlbPaint(){ const el = $('#dlb'); if(!el) return; const T = S.td, w = T
   const neg = T.bal < 0, st = !saved || neg ? 'missing' : ms < 864e5 ? 'ready' : 'calm';
   // Sin tareas pendientes, el banner solo aparece en las 72 h previas al cierre
   if(st === 'calm' && ms > 72 * 36e5){ el.innerHTML = ''; clearInterval(S.dlbT); S.dlbT = setInterval(() => { if(!$('#dlb')){ clearInterval(S.dlbT); return; } if(new Date(w.locks_at) - Date.now() <= 72 * 36e5) dlbPaint(); }, 60000); return; }
-  const cd = ms <= 0 ? 'cerrada' : st === 'calm' ? (Math.floor(ms / 864e5) + 'd ' + String(Math.floor(ms % 864e5 / 36e5)).padStart(2, '0') + 'h') : countdown(ms);
-  const lbl = neg ? `J${w.week_no} · Saldo ${T.bal}M` : st === 'missing' ? `J${w.week_no} · Sin alineación` : st === 'ready' ? `J${w.week_no} · Cierre de alineaciones` : `J${w.week_no} · Cierre ${fmtLock(w)}`;
-  el.innerHTML = `<div class="dlb ${st}" role="button" tabindex="0" onclick="goTab('${neg ? 'mercado' : 'equipo'}')"><div class="row2"><span class="l">${lbl}</span><span class="c" id="dlbC">${cd}</span><span class="a">${neg ? 'Cuadrar' : st === 'missing' ? 'Alinear' : 'Revisar'}</span></div></div>`;
-  clearInterval(S.dlbT); S.dlbT = setInterval(() => { if(!$('#dlbC')){ clearInterval(S.dlbT); return; } dlbPaint(); }, st === 'calm' ? 30000 : 1000); }
+  const cero = ms <= 0, j = 'J' + w.week_no, go = neg ? 'mercado' : 'equipo', act = neg ? 'Cuadrar saldo' : st === 'missing' ? 'Alinear' : ms < 864e5 && ms >= 36e5 ? 'Revisar alineación' : 'Revisar';
+  const lbl = cero ? j + ' cerrada' : neg ? `Saldo ${T.bal}M` : st === 'missing' ? 'Sin alineación' : 'Cierre ' + j;
+  const pre = cero ? '' : st === 'missing' ? j + ' · ' : st === 'calm' ? `<span class="f">${fmtLock(w)} · </span>` : ms < 6e4 ? 'Último minuto · ' : ms < 36e5 ? 'Última hora · ' : '';
+  const cls = `dlb ${st}${ms < 24e3 ? ' fin' : ''}${cero ? ' cero' : ''}`, h = Math.floor(Math.max(0, ms) / 36e5), m = Math.floor(Math.max(0, ms) % 36e5 / 6e4);
+  const al = cero ? `${j} cerrada` : `${lbl}${st === 'missing' ? ', ' + j : ''}. Faltan ${h >= 24 ? Math.floor(h / 24) + ' d ' + h % 24 + ' h' : h ? h + ' h ' + m + ' min' : m ? m + ' min' : 'menos de un minuto'}. ${act}`;
+  // El texto solo se repinta si cambia; cada segundo solo se toca el reloj
+  const key = [cls, lbl, pre, act].join('|'); let d = el.querySelector('.dlb');
+  if(!d || d._k !== key){ el.innerHTML = `<div class="${cls}" role="button" tabindex="0" onclick="goTab('${go}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><div class="tx"><span class="l">${lbl}</span><span class="s">${pre}<u>${cero ? 'Ver equipo' : act}</u></span></div><span class="sck" id="dlbC" aria-hidden="true"></span></div>`; d = el.querySelector('.dlb'); d._k = key; }
+  if(d.getAttribute('aria-label') !== al) d.setAttribute('aria-label', al);
+  $('#dlbC').innerHTML = sckSVG(ms, st === 'calm');
+  clearInterval(S.dlbT); S.dlbT = setInterval(() => { if(!$('#dlbC')){ clearInterval(S.dlbT); return; } dlbPaint(); }, st === 'calm' ? 30000 : ms > 0 && ms < 7000 ? 100 : 1000); }
+// Marcador de posesión del banner. Grande: la unidad que manda (días, horas, minutos o segundos); pequeño: lo que sigue.
+// La cifra grande se enciende en rojo en las últimas 24 h (o si falta algo por hacer). Por debajo de 5 s, décimas, como en pista.
+const SCK_SEG = { 0:'abcdef', 1:'bc', 2:'abged', 3:'abgcd', 4:'fgbc', 5:'afgcd', 6:'afgedc', 7:'abc', 8:'abcdefg', 9:'abcdfg', d:'bcdeg', h:'cefg' };
+function sckSVG(ms, calm){ ms = Math.max(0, ms); const p2 = n => String(n).padStart(2, '0'), t = Math.floor(ms / 1000), D = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  let G, P = '    ', c1 = 0, c2 = 0, dot = 0;
+  if(D){ G = D + 'd'; P = p2(h) + 'h '; }
+  else if(h){ G = p2(h); P = p2(m) + p2(s); c1 = c2 = 1; }
+  else if(m){ G = p2(m); P = p2(s) + '  '; c1 = 1; }
+  else if(ms > 0 && ms < 5000){ G = s + '' + Math.floor(ms % 1000 / 100); dot = 1; }
+  else G = p2(s);
+  const big = calm ? 'am' : 'ro', off = [], on = { am:[], ro:[] };
+  const cifra = (ch, x, y, W, H, k, col) => { const g = k * .62, r = x + W, b = y + H, q = y + H / 2, S7 = { a:[x + g, y, r - g, y], b:[r, y + g, r, q - g], c:[r, q + g, r, b - g], d:[x + g, b, r - g, b], e:[x, q + g, x, b - g], f:[x, y + g, x, q - g], g:[x + g, q, r - g, q] };
+    for(const z in S7){ const [x1, y1, x2, y2] = S7[z], l = `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`; ((SCK_SEG[ch] || '').includes(z) ? on[col] : off).push([l, k]); } };
+  const punto = (x, y, k, si, col) => (si ? on[col] : off).push([`M${x} ${y}h.01`, k]);
+  cifra(G[0], 9, 7, 13, 28, 4, big); cifra(G[1], 31, 7, 13, 28, 4, big); punto(26.5, 35, 4, dot, big);
+  punto(52, 20, 3.2, c1, 'am'); punto(52, 29, 3.2, c1, 'am');
+  cifra(P[0], 60, 15, 9, 20, 3, 'am'); cifra(P[1], 76, 15, 9, 20, 3, 'am'); punto(92, 20, 3.2, c2, 'am'); punto(92, 29, 3.2, c2, 'am');
+  cifra(P[2], 99, 15, 9, 20, 3, 'am'); cifra(P[3], 115, 15, 9, 20, 3, 'am');
+  const path = (L, c, x = '') => [4, 3.2, 3].map(k => { const d = L.filter(l => l[1] === k).map(l => l[0]).join(''); return d ? `<path class="${c}" d="${d}" stroke-width="${x ? k * .36 : k}"${x}/>` : ''; }).join('');
+  const luz = c => on[c].length ? `<g class="led ${c}">${path(on[c], c)}</g>${path(on[c], 'pt', ' stroke-dasharray="0 2.05"')}` : '';
+  return `<svg viewBox="0 0 131 42" fill="none" stroke-linecap="round">${path(off, 'off')}${luz('am')}${luz('ro')}</svg>`; }
 function menu2(open){ const old = $('#h2m'); if(old) old.remove(); document.removeEventListener('keydown', menu2Esc); if(!open) return;
   const tabs = S.tabs2 || [], m = document.createElement('div'); m.id = 'h2m'; m.className = 'h2menu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Menú');
   m.innerHTML = `<nav class="h2panel"><div class="top"><div class="h2league">${esc(S.league.name)}</div><button class="x" onclick="menu2(false)" aria-label="Cerrar menú">✕</button></div>
