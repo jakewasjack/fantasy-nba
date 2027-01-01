@@ -1,7 +1,7 @@
 // Ilustraciones de Plantilla en estilo cómic: bustos de las tarjetas y hero de jornada. Se dibujan en canvas en el dispositivo, sin imágenes ni red.
 // Tinta de grosor variable, sombra dura en dos pasos y contraluz violeta. Dibujo propio: sin logos ni marcas.
 // Se carga solo si la ilustración está activa (ilOn en index.html). Al cambiar este archivo, subir IL_V en index.html.
-// Para añadir una cara: una línea en FACE con el id del jugador.
+// Para añadir una cara: una línea en FACE con el id del jugador y otra en MIRADA con sus ojos y cejas. Sin MIRADA sale el ojo genérico (solo Booker lo lleva a propósito).
 window.ILU = (() => {
 const INK = '#140a1c', LILA = ['#2a0f4a', '#e9a2ff'];
 let [VIO, RIM] = LILA; // sombra y contraluz: lilas en el hero; en las tarjetas, del color de la franquicia
