@@ -666,11 +666,33 @@ html.skin2 .imp button.on, html.skin2 .imp .who{background:rgba(214,69,69,.14);c
 html.skin2 .rx.pick{background:var(--greyscale-white100);border-radius:12px;padding:4px;gap:2px;width:max-content;margin:6px 0}
 html.skin2 .rx.pick button{height:44px;padding:0;font-size:21px;border-radius:10px}
 html.skin2 .rx.pick button.on{background:var(--rankings-mid50)}
-.mk2 .list>li{align-items:flex-start;gap:10px;padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--greyscale-whitefff)}
-.mk2 .list>li:last-child{margin-bottom:0}
-.mk2 .list>li>span:first-child{font-size:32px !important;line-height:42px;width:32px;flex:none}
-.mk2 .grow>div:first-child{font-size:15px;line-height:21px;letter-spacing:-.24px;color:var(--greyscale-black80)}
-.mk2 .grow .small{font-size:13px;line-height:18.2px;color:var(--greyscale-black60)}
+/* Mercado: cards acumuladas. La de arriba se desliza a cualquier lado y pasa al fondo; el recorte lateral evita scroll horizontal al lanzarla */
+.mk2{margin:30px -20px 0;padding:0 20px;overflow-x:clip}
+.mzh{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 14px}.mzh .t2{margin:0;flex:1}
+.mzh .n{font-size:13px;color:#6B6B6B;font-variant-numeric:tabular-nums}
+html.skin2 .mzh .nx{width:44px;height:44px;min-height:0;border-radius:10px;border:0;background:var(--bg-surface);box-shadow:0 2px 10px rgba(32,32,32,.1);display:grid;place-items:center;padding:0}
+html.skin2 .mzh .nx:active{background:#ECECEC}
+.mz{position:relative;list-style:none;margin:0;padding:0;height:238px;touch-action:pan-y}.mz.una{height:196px}
+.mzc{isolation:isolate;position:absolute;left:0;right:0;bottom:0;height:196px;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(32,32,32,.16);background:var(--c,#fff);color:var(--k,#303030);transition:transform .42s cubic-bezier(.2,.9,.3,1.15),opacity .25s;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.mz.una .mzc{cursor:default}.mzc.drag{transition:none;cursor:grabbing}.mzc[inert]{pointer-events:none}
+.mzc>div{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;align-items:flex-start;z-index:1}
+.mzc .top{font-size:13px;line-height:20px;white-space:nowrap}.mzc .top span{opacity:.82}
+.mzc h3{font:400 25px/1.12 var(--font-title);text-transform:uppercase;letter-spacing:.1px;margin:8px 0 5px;max-width:61%;text-wrap:balance}
+.mzc p{font-size:13px;line-height:1.35;margin:0;max-width:56%;opacity:.9}
+.mzc .pie{margin-top:auto;display:flex;align-items:center;gap:10px;min-height:32px}
+.mzc .avs{display:flex;margin-left:-2px}.mzc .avs>*{box-sizing:content-box;border:2px solid var(--c,#fff);border-radius:50%;margin-right:-8px}.mzc .avs>:last-child{margin-right:0}
+.mzc canvas{position:absolute;right:-8px;bottom:0;width:158px;height:172px;pointer-events:none}
+.mzc .b2{position:relative}.mzc .b2::after{content:'';position:absolute;inset:-6px 0}
+.mzc .q{position:absolute;right:48px;bottom:58px;font:400 52px/1 var(--font-title);color:#fff;z-index:1;transform:rotate(-6deg)}
+.mzc.rumor{--c:#FFE8C1}.mzc.inminente{--c:#F8B538}.mzc.acuerdo{--c:#A9E5C3}.mzc.oferta{--c:#303030;--k:#fff}
+.mzc.rumor h3{font:italic 500 18px/1.32 var(--font-body);text-transform:none;letter-spacing:-.2px;max-width:64%;text-wrap:pretty}
+.mzc.rumor.lg h3{font-size:16px}
+.mzc.inminente h3{font-size:31px}
+.mzc.cae{animation:mzcae .5s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:var(--d,0s)}
+.mz.espera .mzc{opacity:0!important}
+@keyframes mzcae{from{opacity:0;transform:translateY(-150px) rotate(var(--r0,7deg)) scale(1.06)}22%{opacity:1}}
+@media(max-width:360px){.mzc h3{font-size:21px;margin-top:6px}.mzc.inminente h3{font-size:26px}.mzc.rumor h3{font-size:16px}.mzc.rumor.lg h3{font-size:15px}.mzc p{font-size:12px}.mzc canvas{width:136px;height:150px;right:-12px}.mzc .q{right:36px;bottom:48px;font-size:46px}}
+@media(prefers-reduced-motion:reduce){.mzc{transition:none!important;animation:none!important}}
 .nba2 .list>li{padding:10px 0;border-bottom:1px solid var(--greyscale-whitefff)}
 .nba2 .pill{background:var(--greyscale-black100);border-color:var(--greyscale-black100);color:var(--greyscale-black40);font-size:12px;line-height:16.8px;padding:2px 8px}
 .nba2 .grow>div:first-child{font-size:14px !important;line-height:1.4;color:var(--greyscale-black80)}
@@ -4367,7 +4389,7 @@ async function tribunalCard(){
   const prevTxt = pv.impugnado || pv.fiscal ? `<p class="small muted" style="margin:8px 0 0">En ${pm}: ${pv.impugnado ? `impugnado, <b style="color:var(--text)">${esc(member(pv.impugnado.u).team)}</b>` : ''}${pv.impugnado && pv.fiscal ? ' · ' : ''}${pv.fiscal ? `fiscal, <b style="color:var(--text)">${esc(member(pv.fiscal.u).team)}</b>` : ''}.</p>` : '';
   return `<div class="card"><div class="between" style="margin-bottom:8px"><div class="name">⚖️ Tribunal de ${mes}</div><span class="small muted">honorífico</span></div>
     <div class="trib">${cell('Impugnado del mes', data.impugnados || [], 'impugnadas')}${cell('Fiscal del mes', data.fiscales || [], 'impugnaciones')}</div>
-    ${prevTxt}<p class="small muted" style="margin:8px 0 0">Se impugnan fichajes, acuerdos, récords del arcade y la victoria de cada jornada desde el Trash Talk. Lo tuyo no se puede impugnar.</p></div>`;
+    ${prevTxt}<p class="small muted" style="margin:8px 0 0">Se impugnan récords del arcade y la victoria de cada jornada desde el Trash Talk. Lo tuyo no se puede impugnar.</p></div>`;
 }
 // «ahora», «12 min», «3 h», «ayer, 21:40» o la fecha
 function ttWhen(t){
@@ -4699,16 +4721,64 @@ function gameTime2(){ const me = S.user.id;
   return `<section class="gtc"><h2 class="t2">Game Time!</h2><div class="gt2">${jCol || ''}${gCol}</div>
     ${ws.length > 1 ? `<div class="brow"><button class="b2" onclick="openJornada('box')">Box score</button><button class="b2 sec" onclick="openJornada('h2h')">Cara a cara</button></div>` : ''}
     ${ws.length && !closed ? `<p class="note2">Puntos <b>confirmados</b>${S.confUntil ? ' hasta el ' + new Date(S.confUntil + 'T12:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric' }) : ''}. Se actualizan una vez al día, por la mañana, cuando se carga el esfuerzo de los partidos de la noche anterior. Toca un equipo para ver su box score.</p>` : ''}</section>`; }
+// ---------- Mercado en Hoy: cards acumuladas ----------
+// Los fichajes se anuncian aquí, no en el Trash Talk. Durante MZ_H horas tras ejecutarse, la sección sube por encima del muro; después se limpian y vuelve debajo. Sin cards, no hay sección
+const MZ_H = 48, MZ_KINDS = ['signing', 'release', 'deadline', 'deal', 'room_open', 'frozen'];
+const MZ_TAG = { fichaje:'Fichaje', despido:'Despido', rumor:'Rumor', inminente:'Última hora', mesa:'Mesa abierta', acuerdo:'Acuerdo', oferta:'Te toca', pendiente:'Solo lo ves tú' };
+const mzCampo = id => { const lin = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; let c = [1, 3, 5].map(i => parseInt(((NBA_COL[(S.byId[id] || {}).team] || ['#595959'])[0]).slice(i, i + 2), 16));
+  for(let t = 0; t < 14 && .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]) > .14; t++) c = c.map((v, i) => v + ([20, 10, 28][i] - v) * .12); return `rgb(${c.map(Math.round)})`; };
+// De lo que te toca a ti a lo más antiguo. mkp = publicaciones de mercado de las últimas MZ_H horas
+function mzCards(mkp){ const T = S.td, me = S.user.id, tm = u => esc(member(u).team), jug = lastName, fch = x => new Date(x.created_at), out = [];
+  const sign = mkp.filter(p => p.kind === 'signing'), dl = mkp.filter(p => p.kind === 'deadline'), vs = d => d.rows.length > 1 ? ` a ${d.rows[1].bid}M` : '';
+  const last = {}; (T.trades || []).forEach(x => last[x.thread] = x);
+  Object.values(last).filter(x => x.status === 'open' && x.to_user === me).sort((a, b) => fch(b) - fch(a)).forEach(x => { const w = wkOf(x.week_no), ms = w ? new Date(w.locks_at) - Date.now() : 0;
+    out.push({ k:'o' + x.id, tipo:'oferta', eq:[x.from_user], p:x.give_player, t:`Te ofrecen a ${jug(x.give_player)}`, s:`${tm(x.from_user)} lo cambia por ${jug(x.get_player)}${x.amount_m ? (x.payer === me ? ` y ${x.amount_m}M tuyos` : ` y pone ${x.amount_m}M`) : ''}`, h:ms > 0 && ms < 864e5 ? `quedan ${trLeft(ms)}` : ttWhen(x.created_at), cta:'Responder', go:`openTrade('${x.thread}')` }); });
+  sign.forEach(p => { const d = p.data, b = dl.find(q => q.data.player === d.player && q.data.winner === d.user);
+    out.push({ k:'p' + p.id, tipo:'fichaje', eq:[d.user], p:d.player, t:pname(d.player), s:b ? `${tm(d.user)} gana la puja, ${b.data.bid}M${vs(b.data)}` : `${tm(d.user)} lo incorpora ${d.out ? `y suelta a ${jug(d.out)}` : 'a un puesto libre'}`, h:'J' + d.week }); });
+  mkp.filter(p => p.kind === 'release').forEach(p => out.push({ k:'p' + p.id, tipo:'despido', eq:[p.data.user], p:p.data.player, t:pname(p.data.player), s:`${tm(p.data.user)} lo despide y deja un puesto libre`, h:'J' + p.data.week }));
+  const vivo = [], wk = T.week ? T.week.week_no : 0;
+  dl.filter(p => p.data.week === wk && !sign.some(q => q.data.player === p.data.player)).forEach(p => vivo.push({ at:fch(p), k:'p' + p.id, tipo:'acuerdo', eq:[p.data.winner], p:p.data.player, t:`${jug(p.data.player)}, para ${tm(p.data.winner)}`, s:`Gana la puja, ${p.data.bid}M${vs(p.data)}`, h:ttWhen(p.created_at) }));
+  const rooms = {}; T.live.filter(t => t.status === 'negotiating').forEach(t => (rooms[t.player_in] = rooms[t.player_in] || []).push(t));
+  Object.entries(rooms).forEach(([pid, ts]) => { const at = new Date(Math.max(...ts.map(fch))), yo = ts.some(t => t.user_id === me);
+    vivo.push({ at, k:'m' + pid, tipo:'mesa', eq:ts.map(t => t.user_id), p:+pid, t:`${ts.length === 2 ? 'Dos' : ts.length} van a por ${jug(+pid)}`, s:yo ? 'Estás dentro de la negociación' : 'Están negociando en la mesa', h:ttWhen(at), cta:yo ? 'Negociar' : 'Ver la mesa', go:`openRoom(${pid})` }); });
+  T.reqs.filter(t => t.agreed && t.status === 'pending').forEach(t => vivo.push({ at:fch(t), k:'a' + t.id, tipo:'acuerdo', eq:[t.user_id], p:t.player_in, t:`${jug(t.player_in)}, para ${tm(t.user_id)}`, s:'Se confirma al cierre', h:ttWhen(t.created_at), cta:'Ver', go:`openRoom(${t.player_in})` }));
+  const mio = T.mineLive.filter(t => t.status === 'pending' && !t.agreed && t.player_in != null).sort((a, b) => fch(b) - fch(a)), dis = mio.find(t => dnEdit(t) && dnBid(t).disputed), m0 = dis || mio[0];
+  if(m0) vivo.push({ at:fch(m0), k:'y' + mio.map(t => t.id).join() + (dis ? '!' : ''), tipo:'pendiente', eq:[me], p:m0.player_in, t:dis ? `${jug(dis.player_in)}, disputado` : mio.length > 1 ? `${mio.length} fichajes a la espera` : `${jug(m0.player_in)}, a la espera`, s:dis ? 'Otro equipo lo quiere: revisa tu puja' : 'Se confirma al cierre', h:ttWhen(m0.created_at), cta:'Revisar', go:`goTab('mercado')` });
+  (S.rum || []).filter(r => r.week_no === wk).forEach(r => vivo.push(r.kind === 'inminente' ? { at:fch(r), k:'r' + r.id, tipo:'inminente', t:'Movimientos inminentes', s:'Hay operaciones a la espera del cierre', h:ttWhen(r.created_at) } : { at:fch(r), k:'r' + r.id, tipo:r.body.length > 56 ? 'rumor lg' : 'rumor', eq:r.user_id ? [r.user_id] : [], t:esc(r.body), s:'Nadie sabe por quién', h:ttWhen(r.created_at) }));
+  return out.concat(vivo.sort((a, b) => b.at - a.at)); }
+const mzCard = c => `<li class="mzc ${c.tipo}" data-k="${esc(c.k)}"${/fichaje|despido/.test(c.tipo) ? ` style="--c:${mzCampo(c.p)};--k:#fff"` : ''}><div><div class="top"><b>${MZ_TAG[c.tipo.split(' ')[0]]}</b> <span>· ${c.h}</span></div><h3>${c.t}</h3><p>${c.s}</p>
+  <div class="pie">${(c.eq || []).length ? `<span class="avs">${c.eq.map(u => avatar(u, 26)).join('')}</span>` : ''}${c.cta ? `<button class="b2 s ${c.tipo === 'oferta' ? '' : 'sec'}" onclick="${c.go}">${c.cta}</button>` : ''}</div></div>
+  <canvas data-p="${c.p || 0}" aria-hidden="true"></canvas>${/rumor|inminente/.test(c.tipo) ? `<span class="q" aria-hidden="true">${c.tipo === 'inminente' ? '!' : '?'}</span>` : ''}</li>`;
+const mzHTML = L => !L.length ? '' : `<section class="mk2"><div class="mzh"><h2 class="t2">Mercado</h2>${L.length > 1 ? '<span class="n" aria-live="polite"></span><button class="nx" onclick="mzPasa()" aria-label="Siguiente movimiento"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' : ''}</div>
+  <ul class="mz${L.length > 1 ? '' : ' una'}">${L.map(mzCard).join('')}</ul><div class="brow"><button class="b2" onclick="goTab('mercado')">Ir al mercado</button></div></section>`;
+// MZ.top = card que está arriba; MZ.seen = cards que ya han caído en esta visita. Así un repintado de Hoy no baraja el mazo y solo cae lo nuevo
+const MZ = { ks:[], top:null, seen:new Set(), io:null }, mzEl = k => [...document.querySelectorAll('.mzc')].find(e => e.dataset.k === k), mzCalma = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function mzPon(){ const n = MZ.ks.length, i0 = Math.max(0, MZ.ks.indexOf(MZ.top)), z = Math.min(1, 380 / ($('.mz')?.offsetWidth || 380)), G = [0, -1.7, 1.5, -.9].map(x => x * z); MZ.top = MZ.ks[i0];
+  MZ.ks.forEach((k, i) => { const e = mzEl(k), d = (i - i0 + n) % n, v = Math.min(d, 3); if(!e) return; e.style.zIndex = n - d; e.style.transform = `translateY(${-v * 13}px) rotate(${G[v]}deg) scale(${1 - v * .035})`; e.style.opacity = d > 3 ? 0 : 1; e.inert = d > 0; });
+  const c = $('.mzh .n'); if(c) c.textContent = `${i0 + 1} de ${n}`; }
+function mzPasa(dir = -1){ const n = MZ.ks.length, e = mzEl(MZ.top); if(n < 2 || !e || MZ.volando) return; MZ.top = MZ.ks[(MZ.ks.indexOf(MZ.top) + 1) % n]; if(mzCalma()) return mzPon();
+  MZ.volando = true; e.classList.remove('drag'); e.inert = true; e.style.transform = `translate(${dir * 115}%,-10px) rotate(${dir * 11}deg)`; setTimeout(() => { MZ.volando = false; mzPon(); }, 210); }
+function mzCaen(es){ es.forEach((e, i) => { e.style.setProperty('--d', i * .13 + 's'); e.style.setProperty('--r0', (i % 2 ? -8 : 7) + 'deg'); e.classList.add('cae'); e.addEventListener('animationend', () => e.classList.remove('cae'), { once:true }); }); }
+function mzArma(L){ const ul = $('.mz'); if(MZ.io) MZ.io.disconnect(); MZ.volando = false; MZ.ks = L.map(c => c.k); if(!ul){ MZ.top = null; return; }
+  const nuevas = MZ.ks.filter(k => !MZ.seen.has(k)); if(nuevas.length) MZ.top = nuevas[0]; mzPon();
+  ilLoad().then(() => ul.querySelectorAll('canvas').forEach(c => ILU.recorte(c, ilPlayer(+c.dataset.p))), () => {});
+  // Caen al llegar con el scroll, de la más antigua a la más nueva
+  if(nuevas.length && !mzCalma()){ ul.classList.add('espera'); MZ.io = new IntersectionObserver(es => { if(!es.some(x => x.isIntersecting)) return; MZ.io.disconnect(); ul.classList.remove('espera'); const i0 = MZ.ks.indexOf(MZ.top), vis = [0, 1, 2, 3].filter(d => d < MZ.ks.length).map(d => MZ.ks[(i0 + d) % MZ.ks.length]); mzCaen(vis.filter(k => !MZ.seen.has(k)).reverse().map(mzEl)); MZ.ks.forEach(k => MZ.seen.add(k)); }, { threshold:.35 }); MZ.io.observe(ul); }
+  let g = null; const fin = e => { if(!g || e.pointerId !== g.id) return; const q = g; g = null; q.c.classList.remove('drag'); e.type === 'pointerup' && Math.abs(q.d) > 64 ? mzPasa(Math.sign(q.d)) : mzPon(); };
+  ul.onpointerdown = e => { const c = e.target.closest('.mzc'); if(!c || MZ.ks.length < 2 || MZ.volando || e.button || e.target.closest('button')) return; g = { c, x:e.clientX, id:e.pointerId, d:0 }; };
+  ul.onpointermove = e => { if(!g || e.pointerId !== g.id) return; g.d = e.clientX - g.x; if(!g.on){ if(Math.abs(g.d) < 6) return; g.on = true; g.c.setPointerCapture(g.id); g.c.classList.add('drag'); } g.c.style.transform = `translate(${g.d}px,${-Math.abs(g.d) * .05}px) rotate(${g.d * .04}deg)`; };
+  ul.onpointerup = ul.onpointercancel = fin; }
 async function renderHome(){
   if(!S.td){ $('#tab').innerHTML = '<p class="muted">Cargando…</p>'; if(!await loadTD()) return; }
   const T = S.td, me = S.user.id, lid = S.league.id;
-  const [tx, pr, wl] = await Promise.all([
+  const [tx, pr, wl, mp] = await Promise.all([
     sb.from('nba_transactions').select('*').order('happened_at', { ascending:false }).range(0, 79),
     sb.from('predictions').select('award').eq('league_id', lid).eq('user_id', me),
-    sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null).order('created_at', { ascending:false }).range(0, 49),
+    (q => V2 ? q.not('kind', 'in', `(${MZ_KINDS})`) : q)(sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null)).order('created_at', { ascending:false }).range(0, 49),
+    sb.from('league_posts').select('*').eq('league_id', lid).in('kind', MZ_KINDS).gte('created_at', new Date(Date.now() - MZ_H * 36e5).toISOString()).order('created_at', { ascending:false }),
     loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadCup(), loadIv(), loadRace(), loadReto(), loadBS(), (S.weekView = null, loadScores())
   ]);
-  const posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
+  const mkp = mp.data || [], posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
   const draftMsg = $('#wmsg')?.value || '';
   if(S.postFocus && !posts.slice(0, TT_N).some(p => p.id === S.postFocus)){   // un aviso puede llevar a un mensaje antiguo o a una respuesta plegada
     const par = posts.find(p => ((S.replies || {})[p.id] || []).some(r => r.id === S.postFocus));
@@ -4727,26 +4797,21 @@ async function renderHome(){
     .filter(x => x.relevance >= 3 || x.player_ids.some(id => T.owner[id])).slice(0, 7);
   const lineupSaved = !!T.lineup || !!T.prevLineup;
   S.homeAt = Date.now();
-  const mkRows = `${rumorsHTML()}
-      ${Object.entries(rooms).map(([pid, ts]) => `<li><span>🤝</span><div class="grow"><div style="white-space:normal">${ts.map(t=>esc(member(t.user_id).team)).join(' y ')} negocian por ${pname(+pid)}</div><div class="small muted">Mesa abierta${ts.some(t=>t.user_id===me)?' · estás dentro':''}</div></div><button class="b2 s ${ts.some(t=>t.user_id===me)?'':'sec'}" onclick="openRoom(${pid})">Ver</button></li>`).join('')}
-      ${deals.map(t => `<li><span>✅</span><div class="grow"><div style="white-space:normal">Acuerdo: ${esc(member(t.user_id).team)} se queda a ${pname(t.player_in)}</div><div class="small muted">Se confirma al cierre de la jornada</div></div><button class="b2 s sec" onclick="openRoom(${t.player_in})">Ver</button></li>`).join('')}
-      ${tForMe.map(x => `<li><span>🔁</span><div class="grow"><div style="white-space:normal">${esc(member(x.from_user).team)} te ofrece un traspaso</div><div class="small muted">${tradeTerms(x)}</div><div class="small muted" style="white-space:normal">${trDeadline(x, true)}</div></div><button class="b2 s" onclick="openTrade('${x.thread}')">Ver</button></li>`).join('')}
-      ${mineP ? `<li><span>📝</span><div class="grow"><div style="white-space:normal">Tienes ${mineP} ${mineP===1?'fichaje pendiente':'fichajes pendientes'}</div><div class="small muted">${T.mineLive.some(t => dnEdit(t) && dnBid(t).disputed) ? 'Alguno está disputado: revisa tu puja' : 'Nadie más lo sabe'}</div></div><button class="b2 s sec" onclick="goTab('mercado')">Ver</button></li>` : ''}
-      ${!Object.keys(rooms).length && !deals.length && !mineP && !tForMe.length && !(S.rum || []).length ? '<li class="muted">Sin movimientos todavía. El primero que fiche abre la veda.</li>' : ''}`;
+  const mz = V2 ? mzCards(mkp) : [], anuncia = mkp.some(p => p.kind === 'signing' || p.kind === 'release');
   if(V2){ $('#tab').innerHTML = `
-    ${negWarn()}${dnRes(posts)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${dnRes(mkp)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${gameTime2()}
+    ${anuncia ? mzHTML(mz) : ''}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
     <section class="tt2"><h2 class="t2">Trash Talk</h2>
       ${wallForm(draftMsg)}<div id="ttw">${wallHTML(posts)}</div></section>
-    <section class="mk2"><h2 class="t2">Mercado</h2><ul class="list">${mkRows}</ul>
-      <div class="brow"><button class="b2" onclick="goTab('mercado')">Ir al mercado</button><button class="b2 sec" onclick="goTab('equipo')">Ver mi plantilla</button></div></section>
+    ${anuncia ? '' : mzHTML(mz)}
     <section class="nba2"><h2 class="t2">Movimientos NBA</h2><ul class="list">
       ${news.map(x => `<li><span class="pill">${esc(x.team||'NBA')}</span><div class="grow"><div>${esc(txES(x.description))}</div>
         <div class="small">${new Date(x.happened_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${x.tags.length ? ' · ' + x.tags.map(t => `<b class="${t.tag==='tuyo'?'mine':''}">${pname(t.id)}: ${t.tag}</b>`).join(' · ') : ''}</div></div></li>`).join('') || '<li class="muted">Sin movimientos relevantes.</li>'}
-    </ul></section>`; dlbPaint(); if($('.dnr')) dnPaint($('#tab')); }
+    </ul></section>`; mzArma(mz); dlbPaint(); if($('.dnr')) dnPaint($('#tab')); }
   else $('#tab').innerHTML = `
-    ${negWarn()}${dnRes(posts)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
+    ${negWarn()}${dnRes(mkp)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${T.week && S.liveWeek && new Date(T.week.locks_at) - Date.now() > 864e5 ? `<div class="clock mini wait" style="margin-top:12px">
       <div class="between" style="gap:10px"><div><div class="small muted">Cierre jornada ${T.week.week_no} · ${fmtLock(T.week)}</div>
         <div class="cdl">faltan <span id="cd">${countdown(new Date(T.week.locks_at) - Date.now())}</span></div></div>
