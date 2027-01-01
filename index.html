@@ -649,10 +649,12 @@ html .qho.ord button.ok i,html .qho.ord button.ko i{border-color:#fff}
 .tag2.done{background:rgba(48,48,48,.08)!important;color:var(--greyscale-black80,#595959)!important}
 .gtc{background:var(--bg-surface);border-radius:16px;box-shadow:0 4px 32px rgba(32,32,32,.13);padding:20px 16px;margin:16px 0 0}.gtc .t2{margin:0 0 16px}
 /* Podio de fin de jornada: overlay y tira en Hoy */
-html .pdt{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:92px;margin:16px 0 0;padding:0 16px 0 104px!important;border:0;border-radius:16px;background:linear-gradient(100deg,#2c1590,#170a4c)!important;color:#fff!important;text-align:left;overflow:hidden}
-.pdt canvas{position:absolute;left:4px;bottom:0;width:96px;height:88px}.pdt .t{flex:1;min-width:0;container-type:inline-size}.pdt small{display:block;white-space:nowrap;font:400 12px/1.3 var(--font-body);color:#FFD257}.pdt .r{color:#fff}
-.pdt strong{display:block;margin:2px 0 3px;font:400 min(24px,calc(200cqw/var(--n)))/1.1 var(--font-title);text-transform:uppercase;white-space:nowrap}.pdt .v{flex:none;padding:8px 14px;border-radius:var(--radius-md);background:var(--accent-default);color:var(--text-primary);font-size:12px;line-height:1.3}
-@media(max-width:350px){html .pdt{padding-left:88px!important;padding-right:12px!important;gap:8px}.pdt canvas{width:84px;height:77px}}
+html .pdt{position:relative;display:flex;align-items:center;gap:12px;width:100%;height:92px;margin:16px 0 0;padding:0 16px 0 104px!important;border:0;border-radius:16px;background:repeating-conic-gradient(from 4deg at 52px 46px,rgba(255,210,87,.34) 0 9deg,transparent 9deg 24deg),linear-gradient(100deg,#3a1fb0,#170a4c)!important;color:#fff!important;text-align:left;overflow:hidden}
+html .pdt.triste{background:repeating-linear-gradient(104deg,rgba(255,255,255,.1) 0 1px,transparent 1px 13px),linear-gradient(100deg,#7d7d7d,#4a4a4a 55%)!important}html .pdt.enfado{background:linear-gradient(100deg,#C4271C,#5c0f0b 34%,#140808 62%)!important}
+.pdt.triste canvas{filter:grayscale(.9) brightness(.92)}.pdt.triste small{color:#E6E6E6}.pdt.enfado small{color:#FFB4AB}.pdt.triste .r,.pdt.enfado .r{color:#fff}html .pdt.triste .v,html .pdt.enfado .v{background:none;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+.pdt canvas{position:absolute;left:6px;bottom:0;width:92px;height:92px}.pdt .t{flex:1;min-width:0;container-type:inline-size}.pdt small{display:block;white-space:nowrap;font:400 12px/1.3 var(--font-body);color:#FFD257}.pdt .r{color:#fff;overflow:hidden;text-overflow:ellipsis}
+.pdt strong{display:block;margin:2px 0 3px;font:400 min(32px,calc(200cqw/var(--n)))/1.1 var(--font-title);text-transform:uppercase;white-space:nowrap}.pdt .v{flex:none;padding:8px 14px;border-radius:var(--radius-md);background:var(--accent-default);color:var(--text-primary);font-size:12px;line-height:1.3}
+@media(max-width:350px){html .pdt{padding-left:88px!important;padding-right:12px!important;gap:8px}.pdt canvas{left:2px;width:84px;height:86px}}
 .pdt:focus-visible{outline:3px solid #303030;outline-offset:2px}
 .pdv{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));background:rgba(20,20,20,.6)}
 .pdo{width:100%;max-width:420px;max-height:100%;overflow:hidden auto;overscroll-behavior:contain;background:var(--bg-surface);color:var(--text-primary);border-radius:16px;box-shadow:0 8px 40px rgba(20,10,28,.4);outline:0}
@@ -2517,8 +2519,11 @@ function podioDatos(F){
   const me = S.user.id, R = F.rows, ch = R.filter(r => r.rank === R[0].rank), mine = R.find(r => r.user_id === me), yo = !!mine && ch.includes(mine), ult = !!mine && !yo && mine === R[R.length - 1] && R.length > 2;
   return { R, ch, mine, yo, ult, top:R[0], nom:ch.map(r => r.team_name.trim()).join(' y '), dif: mine ? +R[0].total - +mine.total : 0 };
 }
-function podioTira(F){ const { ch, mine, yo, top, nom, dif } = podioDatos(F), tp = podioTop(top);
-  return `<button class="pdt" onclick="podioAbre()" aria-label="Ver el podio de la jornada ${F.week}" aria-haspopup="dialog"><canvas aria-hidden="true" ${ilOn() && tp ? `data-p="${tp.id}"` : ''}></canvas><span class="t"><small>${ch.length > 1 ? 'Campeones' : 'Campeón'} de la J${F.week}</small><strong style="--n:${Math.max(9, nom.length)}">${esc(nom)}</strong><small class="r">${!mine ? fmtP(top.total) + ' puntos' : yo ? `Has ganado con ${fmtP(top.total)}` : `Has quedado ${mine.rank}.º, a ${fmtP(dif)}`}</small></span><span class="v">Ver</span></button>`; }
+// La tira habla de ti: tu mejor jugador y un tono por resultado (oro si ganas, gris y lluvia si quedas en medio, rojo y negro si acabas último). Sin equipo en la liga, la del campeón
+const PD_ORD = ['', 'Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo'];
+function podioTira(F){ const { ch, mine, yo, ult, top, nom, dif } = podioDatos(F), gana = !mine || yo, tp = podioTop(mine || top), an = gana ? 'feliz' : ult ? 'enfado' : 'triste';
+  const h = gana ? (yo && ch.length < 2 ? '¡Campeón!' : yo ? 'Campeones' : nom) : ult ? 'Último' : PD_ORD[mine.rank] || mine.rank + '.º', l = !mine ? `Gana con ${fmtP(top.total)}` : yo ? (ch.length > 1 ? `${fmtP(top.total)}, a medias` : `Ganas con ${fmtP(top.total)}`) : `A ${fmtP(dif)} de ${esc(nom)}`;
+  return `<button class="pdt ${an}" onclick="podioAbre()" aria-label="Jornada ${F.week}: ${esc(h)}. Ver el podio" aria-haspopup="dialog"><canvas aria-hidden="true" ${ilOn() && tp ? `data-p="${tp.id}" data-a="${an}"` : ''}></canvas><span class="t"><small>Final de la J${F.week}</small><strong style="--n:${Math.max(7, h.length)}">${esc(h)}</strong><small class="r">${l}</small></span><span class="v">Ver</span></button>`; }
 function podioHTML(F){
   const me = S.user.id, { R, ch, mine, yo, ult, top, nom, dif } = podioDatos(F), P = R.slice(0, 3), tp = podioTop(top), M = F.moves;
   const box = u => `podioCierra();S.jw=${F.week};openJornada('box'${u ? `,'${u}'` : ''})`;
@@ -2550,7 +2555,7 @@ function podioCierra(){ const v = $('.pdv'); if(!v) return; cancelAnimationFrame
 // Tras pintar Hoy: dibuja la tira, refresca el botón de impugnar y abre el podio si aún no se ha visto. Espera a la pantalla de arranque y no tapa otra capa ni a quien llega desde un aviso
 function podioArma(){ const F = S.lastFinal, t = $('.pdt'); if(!t || !F) return;
   const cv = t.querySelector('canvas'), im = $('.pdv .im'); if(im) im.innerHTML = podioImp();
-  if(cv.dataset.p) ilLoad().then(() => ILU.recorte(cv, ilPlayer(+cv.dataset.p)), () => {});
+  if(cv.dataset.p) ilLoad().then(() => ILU.recorte(cv, { ...ilPlayer(+cv.dataset.p), animo:cv.dataset.a }), () => {});
   if(localGet('pdseen') === podioKey() || S.postFocus) return; clearTimeout(PD.esp);
   const ir = () => { if(S.tab !== 'hoy' || S.view || !$('.pdt') || localGet('pdseen') === podioKey()) return; if($('#gb')) return PD.esp = setTimeout(ir, 250); if($('.dnv,.dnon,.h2menu,.arcm,.pgsh,.qhsh') || isTyping()) return; podioAbre(); }; PD.esp = setTimeout(ir, 350); }
 const podioCm = t => { const k = $('.pdo .cm canvas'); if(k) PODIO.comi(k, +k.parentNode.dataset.pose, PD.cm ? Math.max(0, (performance.now() - PD.cm) / 1000) : t - 1.5); };

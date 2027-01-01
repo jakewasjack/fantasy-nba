@@ -475,7 +475,10 @@ const RASGO = {
 const rasgo = (id, t) => { const q = RASGO[id]; if (!q) return {}; const [n, nw, b, bw, x = {}] = q, k = .55 + .42 * (t.f.lips || 1.05), B = BOCA[b]; return { nariz:{ ...NARIZ[n], n:Math.max(7.2, Math.min(14.6, 10.3 + (nw - 80) * .155)), ...x.n }, boca:{ ...B, ...x.b, a:(x.b && x.b.a || B.a) * k * 1.12, z:(x.b && x.b.z || B.z) * k * 1.15, w:Math.max(11, Math.min(20, 15.6 + (bw - 118) * .125)) } }; };
 // Quien no tenga rasgos sale como silueta gris con su camiseta. Altura por posición si no está definida
 const HS = { G:.95, 'G-F':.98, 'F-G':.99, F:1.01, 'F-C':1.04, 'C-F':1.05, C:1.06 };
-const look = p => { const t = FACE[p.id] || { tone:'s', f:{} }; return { ...t, ...mirada(p.id, t), ...rasgo(p.id, t), hs: t.hs || HS[p.pos] || 1, col: p.col, no: String(p.no ?? ''), cap: p.cap ? 1 : 0 }; };
+// Estado de ánimo (p.animo): cambia cejas y boca sobre la cara propia; quien no tiene mirada o rasgos se queda como está
+const ANIMO = { feliz:{ b:{ com:4.4, abre:7, dien:5.4, pliegue:.9 } }, triste:{ c:{ alto:10.6, arco:1.2, cima:.4, fin:4.6, pico:0 }, b:{ com:-3.6, abre:0, dien:0, bajos:0, encia:0, lado:0, pliegue:.5 }, o:{ sl:-1.2 } }, enfado:{ c:{ alto:5.6, arco:6.4, cima:.76, fin:-4, pico:1 }, b:{ com:-2.6, abre:3.6, dien:3.6, bajos:2.4, encia:0, lado:0, pliegue:.9 } } };
+const animo = (a, j) => { const q = ANIMO[a]; return !q ? j : { ...j, ...(j.ojo && { ojo:{ ...j.ojo, ...q.o }, ceja:{ ...j.ceja, ...q.c } }), ...(j.boca && { boca:{ ...j.boca, ...q.b } }) }; };
+const look = p => { const t = FACE[p.id] || { tone:'s', f:{} }; return { ...t, ...animo(p.animo, { ...mirada(p.id, t), ...rasgo(p.id, t) }), hs: t.hs || HS[p.pos] || 1, col: p.col, no: String(p.no ?? ''), cap: p.cap ? 1 : 0 }; };
 
 function setup(cv, max) { const d = Math.min(max, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight; if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return [c, W, H, d]; }
 // Fondo de las tarjetas: pabellón a oscuras con el anillo de luces y el color del equipo
