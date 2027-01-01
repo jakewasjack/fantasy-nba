@@ -694,12 +694,17 @@ html.skin2 .mzh .nx:active{background:#ECECEC}
 @keyframes mzcae{from{opacity:0;transform:translateY(-150px) rotate(var(--r0,7deg)) scale(1.06)}22%{opacity:1}}
 @media(max-width:360px){.mzc h3{font-size:21px;margin-top:6px}.mzc.inminente h3{font-size:26px}.mzc.rumor h3{font-size:16px}.mzc.rumor.lg h3{font-size:15px}.mzc p{font-size:12px}.mzc canvas{width:136px;height:150px;right:-12px}.mzc.traspaso h3{font-size:21px}.mzc.traspaso.lg h3{font-size:18px}.mzc.traspaso.xl h3{font-size:14px}.mzc.traspaso canvas{width:98px;height:107px}.mzc.traspaso canvas.c2{right:76px}.mzc .q{right:36px;bottom:48px;font-size:46px}}
 @media(prefers-reduced-motion:reduce){.mzc{transition:none!important;animation:none!important}}
-.nba2 .list>li{padding:10px 0;border-bottom:1px solid var(--greyscale-whitefff)}
-.nba2 .pill{background:var(--greyscale-black100);border-color:var(--greyscale-black100);color:var(--greyscale-black40);font-size:12px;line-height:16.8px;padding:2px 8px}
-.nba2 .grow>div:first-child{font-size:14px !important;line-height:1.4;color:var(--greyscale-black80)}
-.nba2 .grow .small{font-size:12px;line-height:1.3;color:var(--greyscale-black60)}
-.nba2 .grow .small b{font-weight:400;color:var(--greyscale-black80) !important}
-.nba2 .grow .small b.mine{font-weight:700;color:var(--accent-on) !important}
+/* Movimientos NBA: lista de texto, sin superficie ni etiquetas. Es la sección con menos peso de Hoy */
+.nba2 .t2{font-size:16px;margin-bottom:4px}
+.nba2 .list>li{display:block;padding:12px 0;border-bottom:1px solid rgba(48,48,48,.1)}
+.nba2 .list>li:last-child{border-bottom:0}
+.nba2 .a{display:flex;align-items:baseline;gap:12px;font-size:14px;line-height:1.4;color:var(--text-primary)}
+.nba2 .a>span{flex:1;min-width:0;text-wrap:pretty}
+.nba2 time{flex:none;font-size:12px}
+.nba2 time,.nba2 p{color:#6B6B6B}
+.nba2 p{margin:2px 0 0;font-size:12px;line-height:1.4}
+.nba2 p b{font-weight:600;color:var(--text-primary)}
+.nba2 .all{width:100%;height:48px;background:none!important;border:0;font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -1999,7 +2004,7 @@ async function goTab(k){
     if(S.leaveWarn !== k){ S.leaveWarn = k; toast('Tienes cambios sin guardar. Pulsa Guardar, o vuelve a tocar la pestaña para salir y descartarlos.'); return; }
     S.lu = null;   // descartados: al volver se parte otra vez de la última alineación guardada
   }
-  dnStale(); S.leaveWarn = null; if(k !== 'hoy') S.wallAll = false; S.tab = k; render();
+  dnStale(); S.leaveWarn = null; if(k !== 'hoy') S.wallAll = S.txAll = false; S.tab = k; render();
 }
 window.addEventListener('beforeunload', e => { if(S.lu && S.lu.dirty && S.tab === 'equipo'){ e.preventDefault(); e.returnValue = ''; } });
 function luTouch(){ S.lu.dirty = true; drawTeam(); }
@@ -4516,6 +4521,45 @@ function txES(d){
     if(m = s.match(/^Traded (.+?) to (?:the )?(.+?) (?:in exchange )?for (.+)$/)) return 'traspasa a ' + m[1] + ' a ' + m[2] + ' a cambio de ' + m[3];
     return s; }).join('; ').replace(/ and /g, ' y ').replace(/cash considerations/g, 'dinero').replace(/\b(a|de) the /g, '$1 ');
 }
+// Movimientos NBA en dos líneas: quién y adónde; debajo, el detalle. Lo que no se reconoce sale con el texto de txES
+const NBA_CITY = { ATL:'Atlanta', BOS:'Boston', BKN:'Brooklyn', CHA:'Charlotte', CHI:'Chicago', CLE:'Cleveland', DAL:'Dallas', DEN:'Denver', DET:'Detroit', GSW:'Golden State', HOU:'Houston', IND:'Indiana', LAC:'Clippers', LAL:'Lakers', MEM:'Memphis', MIA:'Miami', MIL:'Milwaukee', MIN:'Minnesota', NOP:'New Orleans', NYK:'New York', OKC:'Oklahoma City', ORL:'Orlando', PHI:'Philadelphia', PHX:'Phoenix', POR:'Portland', SAC:'Sacramento', SAS:'San Antonio', TOR:'Toronto', UTA:'Utah', WAS:'Washington' };
+function nbaMove(x){
+  const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), los = k => 'los ' + NBA_NAME[k], up = t => t[0].toUpperCase() + t.slice(1);
+  const ps = x.player_ids.map(id => S.byId[id]).filter(Boolean), val = t => Math.max(0, ...ps.filter(p => plain(t).includes(plain(p.name))).map(p => +p.price || 0));
+  const team = t => { const k = Object.keys(NBA_CITY).find(k => t.includes(NBA_CITY[k]) || t.includes(NBA_NAME[k])); return k ? los(k) : t.replace(/^the /, ''); };
+  const pick = t => t.replace(/^(?:a|an) (\d{4}) (first|second)-round(?: draft)? pick$/, (_, y, n) => `una ${n === 'first' ? 1 : 2}.ª ronda de ${y}`).replace(/^a future (first|second)-round(?: draft)? pick$/, (_, n) => `una futura ${n === 'first' ? 1 : 2}.ª ronda`)
+    .replace(/^a (first|second)-round pick swap$/, (_, n) => `un intercambio de ${n === 'first' ? 1 : 2}.ª ronda`).replace(/^(?:future )?draft considerations?$/, 'compensación de draft').replace(/^cash(?: considerations)?$/, 'dinero');
+  const lista = t => { const todo = t.split(/,\s*(?:and\s+)?|\s+and\s+/).map(n => { n = n.trim().replace(/^(?:PG|SG|SF|PF|Gs|Fs|Cs|G|F|C)\.?\s+/, '').replace(/\b(Jr|Sr)$/, '$1.'); const p = ps.find(p => plain(p.name) === plain(n)); return p ? p.name : pick(n); }).filter(Boolean);
+    const une = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (/^h?i[^aeou]/i.test(a[a.length-1]) ? ' e ' : ' y ') + a[a.length-1];
+    const a = todo.filter(n => /^[A-ZÀ-Ý]/.test(n)); return { n:a.length, t:une(todo), j:une(a.length ? a : todo), d:a.length ? une(todo.filter(n => !a.includes(n))) : '' }; };   // j: solo jugadores; d: rondas y dinero
+  const yo = NBA_NAME[x.team] ? los(x.team) : 'la NBA';
+  const recibe = (k, t) => { const l = lista(t); return up(k) + (/^[A-ZÀ-Ý]/.test(l.t) ? ' reciben a ' : ' reciben ') + l.t; };
+  const una = s => { let m, l;
+    if(m = s.match(/^Acquired (.+?) from (.+?) (?:in exchange )?for (.+)$/)) return (l = lista(m[1]), [l.j + ', a ' + yo, recibe(team(m[2]), m[3]) + (l.d ? ' y ceden también ' + l.d : ''), m[1]]);
+    if(m = s.match(/^Traded (.+?) to (.+?)(?: (?:in exchange )?for (.+))?$/)) return [lista(m[1]).j + ', a ' + team(m[2]), m[3] ? recibe(yo, m[3]) : 'Llega de ' + yo, m[1]];
+    if(m = s.match(/^(?:Re-signed|Signed) (.+?) to .*extension$/) || s.match(/^Re-signed (.+?)(?: to .+)?$/)) return (l = lista(m[1]), [l.t + (l.n > 1 ? ' renuevan con ' : ' renueva con ') + yo, '', m[1]]);
+    if(m = s.match(/^Signed (.+?)(?: to (.+))?$/)) return [lista(m[1]).t + ', a ' + yo, /two-way/i.test(m[2]) ? 'Contrato dual' : /10-day/.test(m[2]) ? 'Contrato de 10 días' : /rest-of-season|remainder/.test(m[2]) ? 'Hasta final de temporada' : 'Fichaje', m[1]];
+    if(m = s.match(/^Waived (.+)$/)) return (l = lista(m[1]), [l.t + (l.n > 1 ? ' dejan ' : ' deja ') + yo, l.n > 1 ? 'Cortados' : 'Cortado', m[1]]);
+    if(m = s.match(/^Claimed (.+?) off waivers$/)) return [lista(m[1]).t + ', a ' + yo, 'Recogido de los descartes', m[1]];
+    if(m = s.match(/^Exercised the (\w+)-year team options? on (.+)$/)) return (l = lista(m[2]), [l.t + (l.n > 1 ? ' siguen en ' : ' sigue en ') + yo, 'El equipo ejecuta su opción de contrato', m[2]]);
+    return [up(txES(s + '.')), up(yo), s]; };
+  const fs = x.description.split(/\.+\s+(?=(?:Re-signed|Signed|Waived|Claimed|Converted|Acquired|Traded|Exercised|Assigned|Recalled|Released)\b)|\.+$/).filter(s => s.trim()).map(s => una(s.trim())), best = fs.slice().sort((a, b) => val(b[2]) - val(a[2]))[0] || [x.description, up(yo), ''];
+  return { ...x, tit:best[0], sub:best[1], val:val(best[2]) };
+}
+// ESPN publica cada traspaso una vez por equipo y a veces repite: queda uno, contado desde el jugador de más precio
+function nbaMoves(rows){
+  const out = [], key = x => x.player_ids.map(String).sort().join();
+  rows.map(nbaMove).forEach(x => { const i = out.findIndex(y => Math.abs(new Date(y.happened_at) - new Date(x.happened_at)) < 3 * 864e5 && (y.tit === x.tit || x.player_ids.length > 1 && key(y) === key(x)));
+    if(i < 0) out.push(x); else if(x.val > out[i].val) out[i] = x; });
+  return out;
+}
+const TX_N = 3;
+function nbaHTML(){
+  const a = S.nbaTx || [], T = S.td, me = S.user.id;
+  const de = x => x.player_ids.filter(id => T.owner[id]).map(id => T.owner[id] === me ? `<b>${pname(id)} es tuyo</b>` : `${pname(id)}, de ${esc(member(T.owner[id]).team)}`).join(' · ');
+  return `<ul class="list">${a.slice(0, S.txAll ? 7 : TX_N).map(x => `<li><div class="a"><span>${esc(x.tit)}</span><time>${new Date(x.happened_at).toLocaleDateString('es-ES', { day:'numeric', month:'short' })}</time></div>${x.sub ? `<p>${esc(x.sub)}</p>` : ''}${de(x) ? `<p>${de(x)}</p>` : ''}</li>`).join('') || '<li><p>Sin movimientos relevantes.</p></li>'}</ul>
+    ${a.length > TX_N ? `<button class="all" onclick="S.txAll=!S.txAll;$('#txw').innerHTML=nbaHTML()">${S.txAll ? 'Ver menos' : 'Ver más movimientos'}</button>` : ''}`;
+}
 function countdown(ms){ if(ms <= 0) return 'cerrada'; const s = Math.floor(ms/1000), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), x = s%60;
   return (d ? d + 'd ' : '') + String(h).padStart(2,'0') + 'h ' + String(m).padStart(2,'0') + 'm ' + String(x).padStart(2,'0') + 's'; }
 function stopTick(){ if(S.tick) clearInterval(S.tick); S.tick = null; }
@@ -4805,6 +4849,7 @@ async function renderHome(){
   const ownerTag = id => { const o = T.owner[id]; return o === me ? 'tuyo' : o ? 'de ' + esc(member(o).team) : (S.byId[id]?.price >= 3 ? 'agente libre' : null); };
   const news = (tx.data || []).map(x => ({ ...x, tags: x.player_ids.map(id => ({ id, tag: ownerTag(id) })).filter(t => t.tag) }))
     .filter(x => x.relevance >= 3 || x.player_ids.some(id => T.owner[id])).slice(0, 7);
+  S.nbaTx = nbaMoves((tx.data || []).filter(x => x.relevance >= 3 || x.player_ids.some(id => T.owner[id])));
   const lineupSaved = !!T.lineup || !!T.prevLineup;
   S.homeAt = Date.now();
   const mz = V2 ? mzCards(mkp) : [], anuncia = mkp.some(p => p.kind === 'signing' || p.kind === 'release' || mzHecho(p));
@@ -4816,10 +4861,7 @@ async function renderHome(){
     <section class="tt2"><h2 class="t2">Trash Talk</h2>
       ${wallForm(draftMsg)}<div id="ttw">${wallHTML(posts)}</div></section>
     ${anuncia ? '' : mzHTML(mz)}
-    <section class="nba2"><h2 class="t2">Movimientos NBA</h2><ul class="list">
-      ${news.map(x => `<li><span class="pill">${esc(x.team||'NBA')}</span><div class="grow"><div>${esc(txES(x.description))}</div>
-        <div class="small">${new Date(x.happened_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${x.tags.length ? ' · ' + x.tags.map(t => `<b class="${t.tag==='tuyo'?'mine':''}">${pname(t.id)}: ${t.tag}</b>`).join(' · ') : ''}</div></div></li>`).join('') || '<li class="muted">Sin movimientos relevantes.</li>'}
-    </ul></section>`; mzArma(mz); dlbPaint(); if($('.dnr')) dnPaint($('#tab')); }
+    <section class="nba2"><h2 class="t2">Movimientos NBA</h2><div id="txw">${nbaHTML()}</div></section>`; mzArma(mz); dlbPaint(); if($('.dnr')) dnPaint($('#tab')); }
   else $('#tab').innerHTML = `
     ${negWarn()}${dnRes(mkp)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${T.week && S.liveWeek && new Date(T.week.locks_at) - Date.now() > 864e5 ? `<div class="clock mini wait" style="margin-top:12px">
