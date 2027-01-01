@@ -688,10 +688,11 @@ html.skin2 .mzh .nx:active{background:#ECECEC}
 .mzc.rumor h3{font:italic 500 18px/1.32 var(--font-body);text-transform:none;letter-spacing:-.2px;max-width:64%;text-wrap:pretty}
 .mzc.rumor.lg h3{font-size:16px}
 .mzc.inminente h3{font-size:31px}
+.mzc.traspaso h3{max-width:none;white-space:nowrap}.mzc.traspaso.lg h3{font-size:21px}.mzc.traspaso.xl h3{font-size:17px}.mzc.traspaso p{max-width:43%}.mzc.traspaso .pie{min-height:0}.van{list-style:none;margin:5px 0 6px;padding:0;max-width:43%;display:grid;gap:5px}.van li{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:22px}.van li span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mzc.traspaso canvas{width:112px;height:122px;right:-4px}.mzc.traspaso canvas.c2{right:86px}
 .mzc.cae{animation:mzcae .5s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:var(--d,0s)}
 .mz.espera .mzc{opacity:0!important}
 @keyframes mzcae{from{opacity:0;transform:translateY(-150px) rotate(var(--r0,7deg)) scale(1.06)}22%{opacity:1}}
-@media(max-width:360px){.mzc h3{font-size:21px;margin-top:6px}.mzc.inminente h3{font-size:26px}.mzc.rumor h3{font-size:16px}.mzc.rumor.lg h3{font-size:15px}.mzc p{font-size:12px}.mzc canvas{width:136px;height:150px;right:-12px}.mzc .q{right:36px;bottom:48px;font-size:46px}}
+@media(max-width:360px){.mzc h3{font-size:21px;margin-top:6px}.mzc.inminente h3{font-size:26px}.mzc.rumor h3{font-size:16px}.mzc.rumor.lg h3{font-size:15px}.mzc p{font-size:12px}.mzc canvas{width:136px;height:150px;right:-12px}.mzc.traspaso h3{font-size:21px}.mzc.traspaso.lg h3{font-size:18px}.mzc.traspaso.xl h3{font-size:14px}.mzc.traspaso canvas{width:98px;height:107px}.mzc.traspaso canvas.c2{right:76px}.mzc .q{right:36px;bottom:48px;font-size:46px}}
 @media(prefers-reduced-motion:reduce){.mzc{transition:none!important;animation:none!important}}
 .nba2 .list>li{padding:10px 0;border-bottom:1px solid var(--greyscale-whitefff)}
 .nba2 .pill{background:var(--greyscale-black100);border-color:var(--greyscale-black100);color:var(--greyscale-black40);font-size:12px;line-height:16.8px;padding:2px 8px}
@@ -4722,22 +4723,31 @@ function gameTime2(){ const me = S.user.id;
     ${ws.length > 1 ? `<div class="brow"><button class="b2" onclick="openJornada('box')">Box score</button><button class="b2 sec" onclick="openJornada('h2h')">Cara a cara</button></div>` : ''}
     ${ws.length && !closed ? `<p class="note2">Puntos <b>confirmados</b>${S.confUntil ? ' hasta el ' + new Date(S.confUntil + 'T12:00').toLocaleDateString('es-ES', { weekday:'long', day:'numeric' }) : ''}. Se actualizan una vez al día, por la mañana, cuando se carga el esfuerzo de los partidos de la noche anterior. Toca un equipo para ver su box score.</p>` : ''}</section>`; }
 // ---------- Mercado en Hoy: cards acumuladas ----------
-// Los fichajes se anuncian aquí, no en el Trash Talk. Durante MZ_H horas tras ejecutarse, la sección sube por encima del muro; después se limpian y vuelve debajo. Sin cards, no hay sección
-const MZ_H = 48, MZ_KINDS = ['signing', 'release', 'deadline', 'deal', 'room_open', 'frozen'];
-const MZ_TAG = { fichaje:'Fichaje', despido:'Despido', rumor:'Rumor', inminente:'Última hora', mesa:'Mesa abierta', acuerdo:'Acuerdo', oferta:'Te toca', pendiente:'Solo lo ves tú' };
+// Los fichajes y los traspasos se anuncian aquí, no en el Trash Talk. Durante MZ_H horas tras ejecutarse, la sección sube por encima del muro; después se limpian y vuelve debajo. Sin cards, no hay sección
+const MZ_H = 48, MZ_KINDS = ['signing', 'release', 'deadline', 'deal', 'room_open', 'frozen', 'trade', 'trade_offer', 'trade_rejected'];
+const mzHecho = p => { const w = p.kind === 'trade' && wkOf(p.data.week); return !!w && new Date(w.locks_at) <= new Date(); }; // un traspaso se acuerda antes y se ejecuta al cierre de su jornada
+const MZ_TAG = { traspaso:'Traspaso', tanteo:'Oferta de traspaso', negativa:'Oferta rechazada', fichaje:'Fichaje', despido:'Despido', rumor:'Rumor', inminente:'Última hora', mesa:'Mesa abierta', acuerdo:'Acuerdo', oferta:'Te toca', pendiente:'Solo lo ves tú' };
 const mzCampo = id => { const lin = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; let c = [1, 3, 5].map(i => parseInt(((NBA_COL[(S.byId[id] || {}).team] || ['#595959'])[0]).slice(i, i + 2), 16));
   for(let t = 0; t < 14 && .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]) > .14; t++) c = c.map((v, i) => v + ([20, 10, 28][i] - v) * .12); return `rgb(${c.map(Math.round)})`; };
-// De lo que te toca a ti a lo más antiguo. mkp = publicaciones de mercado de las últimas MZ_H horas
+// De lo que te toca a ti a lo más antiguo. mkp = publicaciones de mercado de las últimas MZ_H horas, más los traspasos acordados que aún no han entrado
 function mzCards(mkp){ const T = S.td, me = S.user.id, tm = u => esc(member(u).team), jug = lastName, fch = x => new Date(x.created_at), out = [];
   const sign = mkp.filter(p => p.kind === 'signing'), dl = mkp.filter(p => p.kind === 'deadline'), vs = d => d.rows.length > 1 ? ` a ${d.rows[1].bid}M` : '';
   const last = {}; (T.trades || []).forEach(x => last[x.thread] = x);
   Object.values(last).filter(x => x.status === 'open' && x.to_user === me).sort((a, b) => fch(b) - fch(a)).forEach(x => { const w = wkOf(x.week_no), ms = w ? new Date(w.locks_at) - Date.now() : 0;
     out.push({ k:'o' + x.id, tipo:'oferta', eq:[x.from_user], p:x.give_player, t:`Te ofrecen a ${jug(x.give_player)}`, s:`${tm(x.from_user)} lo cambia por ${jug(x.get_player)}${x.amount_m ? (x.payer === me ? ` y ${x.amount_m}M tuyos` : ` y pone ${x.amount_m}M`) : ''}`, h:ms > 0 && ms < 864e5 ? `quedan ${trLeft(ms)}` : ttWhen(x.created_at), cta:'Responder', go:`openTrade('${x.thread}')` }); });
+  const tras = p => { const d = p.data, ya = mzHecho(p), A = jug(d.get), B = jug(d.give), t = `${A} por ${B}`;
+    return { at:fch(p), k:'p' + p.id + (ya ? '' : 'a'), tipo:'traspaso' + (t.length > 30 ? ' xl' : t.length > 22 ? ' lg' : ''), p:d.give, p2:d.get, t, s:'Así queda:', van:[[d.from, A], [d.to, B]], pone:d.amount ? `${tm(d.payer)} pone ${d.amount}M` : '', h:ya ? 'J' + d.week : `acordado para la J${d.week}` }; };
+  mkp.filter(mzHecho).forEach(p => out.push(tras(p)));
   sign.forEach(p => { const d = p.data, b = dl.find(q => q.data.player === d.player && q.data.winner === d.user);
     out.push({ k:'p' + p.id, tipo:'fichaje', eq:[d.user], p:d.player, t:pname(d.player), s:b ? `${tm(d.user)} gana la puja, ${b.data.bid}M${vs(b.data)}` : `${tm(d.user)} lo incorpora ${d.out ? `y suelta a ${jug(d.out)}` : 'a un puesto libre'}`, h:'J' + d.week }); });
   mkp.filter(p => p.kind === 'release').forEach(p => out.push({ k:'p' + p.id, tipo:'despido', eq:[p.data.user], p:p.data.player, t:pname(p.data.player), s:`${tm(p.data.user)} lo despide y deja un puesto libre`, h:'J' + p.data.week }));
   const vivo = [], wk = T.week ? T.week.week_no : 0;
   dl.filter(p => p.data.week === wk && !sign.some(q => q.data.player === p.data.player)).forEach(p => vivo.push({ at:fch(p), k:'p' + p.id, tipo:'acuerdo', eq:[p.data.winner], p:p.data.player, t:`${jug(p.data.player)}, para ${tm(p.data.winner)}`, s:`Gana la puja, ${p.data.bid}M${vs(p.data)}`, h:ttWhen(p.created_at) }));
+  mkp.filter(p => p.kind === 'trade' && !mzHecho(p)).forEach(p => vivo.push(tras(p)));
+  // Ofertas entre otros, o mías: se ve por quién, nunca las condiciones
+  Object.values(last).filter(x => x.status === 'open' && x.to_user !== me).forEach(x => { const o = T.trades.find(y => y.thread === x.thread), mia = x.from_user === me;
+    vivo.push({ at:fch(x), k:'t' + x.id, tipo:'tanteo', eq:[o.from_user, o.to_user], p:o.get_player, t:`Van a por ${jug(o.get_player)}`, s:`${tm(o.from_user)} tienta a ${tm(o.to_user)}`, h:ttWhen(x.created_at), ...(mia ? { cta:'Ver', go:`openTrade('${x.thread}')` } : {}) }); });
+  mkp.filter(p => p.kind === 'trade_rejected').forEach(p => vivo.push({ at:fch(p), k:'p' + p.id, tipo:'negativa', eq:[p.data.from, p.data.to], p:p.data.get, t:`${jug(p.data.get)} no se mueve`, s:`${tm(p.data.to)} dice no a ${jug(p.data.give)}`, h:ttWhen(p.created_at) }));
   const rooms = {}; T.live.filter(t => t.status === 'negotiating').forEach(t => (rooms[t.player_in] = rooms[t.player_in] || []).push(t));
   Object.entries(rooms).forEach(([pid, ts]) => { const at = new Date(Math.max(...ts.map(fch))), yo = ts.some(t => t.user_id === me);
     vivo.push({ at, k:'m' + pid, tipo:'mesa', eq:ts.map(t => t.user_id), p:+pid, t:`${ts.length === 2 ? 'Dos' : ts.length} van a por ${jug(+pid)}`, s:yo ? 'Estás dentro de la negociación' : 'Están negociando en la mesa', h:ttWhen(at), cta:yo ? 'Negociar' : 'Ver la mesa', go:`openRoom(${pid})` }); });
@@ -4746,9 +4756,9 @@ function mzCards(mkp){ const T = S.td, me = S.user.id, tm = u => esc(member(u).t
   if(m0) vivo.push({ at:fch(m0), k:'y' + mio.map(t => t.id).join() + (dis ? '!' : ''), tipo:'pendiente', eq:[me], p:m0.player_in, t:dis ? `${jug(dis.player_in)}, disputado` : mio.length > 1 ? `${mio.length} fichajes a la espera` : `${jug(m0.player_in)}, a la espera`, s:dis ? 'Otro equipo lo quiere: revisa tu puja' : 'Se confirma al cierre', h:ttWhen(m0.created_at), cta:'Revisar', go:`goTab('mercado')` });
   (S.rum || []).filter(r => r.week_no === wk).forEach(r => vivo.push(r.kind === 'inminente' ? { at:fch(r), k:'r' + r.id, tipo:'inminente', t:'Movimientos inminentes', s:'Hay operaciones a la espera del cierre', h:ttWhen(r.created_at) } : { at:fch(r), k:'r' + r.id, tipo:r.body.length > 56 ? 'rumor lg' : 'rumor', eq:r.user_id ? [r.user_id] : [], t:esc(r.body), s:'Nadie sabe por quién', h:ttWhen(r.created_at) }));
   return out.concat(vivo.sort((a, b) => b.at - a.at)); }
-const mzCard = c => `<li class="mzc ${c.tipo}" data-k="${esc(c.k)}"${/fichaje|despido/.test(c.tipo) ? ` style="--c:${mzCampo(c.p)};--k:#fff"` : ''}><div><div class="top"><b>${MZ_TAG[c.tipo.split(' ')[0]]}</b> <span>· ${c.h}</span></div><h3>${c.t}</h3><p>${c.s}</p>
+const mzCard = c => `<li class="mzc ${c.tipo}" data-k="${esc(c.k)}"${/fichaje|despido|traspaso/.test(c.tipo) ? ` style="--c:${mzCampo(c.p2 || c.p)};--k:#fff${c.p2 ? `;background:linear-gradient(104deg,var(--c) 64%,${mzCampo(c.p)} 64.3%)` : ''}"` : ''}><div><div class="top"><b>${MZ_TAG[c.tipo.split(' ')[0]]}</b> <span>· ${c.h}</span></div><h3>${c.t}</h3><p>${c.s}</p>${c.van ? `<ul class="van">${c.van.map(([u, n]) => `<li aria-label="${esc(member(u).team)} recibe a ${n}">${avatar(u, 22)}<span>${n}</span></li>`).join('')}</ul>${c.pone ? `<p class="pone">${c.pone}</p>` : ''}` : ''}
   <div class="pie">${(c.eq || []).length ? `<span class="avs">${c.eq.map(u => avatar(u, 26)).join('')}</span>` : ''}${c.cta ? `<button class="b2 s ${c.tipo === 'oferta' ? '' : 'sec'}" onclick="${c.go}">${c.cta}</button>` : ''}</div></div>
-  <canvas data-p="${c.p || 0}" aria-hidden="true"></canvas>${/rumor|inminente/.test(c.tipo) ? `<span class="q" aria-hidden="true">${c.tipo === 'inminente' ? '!' : '?'}</span>` : ''}</li>`;
+  ${c.p2 ? `<canvas class="c2" data-p="${c.p2}" aria-hidden="true"></canvas>` : ''}<canvas data-p="${c.p || 0}" aria-hidden="true"></canvas>${/rumor|inminente/.test(c.tipo) ? `<span class="q" aria-hidden="true">${c.tipo === 'inminente' ? '!' : '?'}</span>` : ''}</li>`;
 const mzHTML = L => !L.length ? '' : `<section class="mk2"><div class="mzh"><h2 class="t2">Mercado</h2>${L.length > 1 ? '<span class="n" aria-live="polite"></span><button class="nx" onclick="mzPasa()" aria-label="Siguiente movimiento"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>' : ''}</div>
   <ul class="mz${L.length > 1 ? '' : ' una'}">${L.map(mzCard).join('')}</ul><div class="brow"><button class="b2" onclick="goTab('mercado')">Ir al mercado</button></div></section>`;
 // MZ.top = card que está arriba; MZ.seen = cards que ya han caído en esta visita. Así un repintado de Hoy no baraja el mazo y solo cae lo nuevo
@@ -4775,10 +4785,10 @@ async function renderHome(){
     sb.from('nba_transactions').select('*').order('happened_at', { ascending:false }).range(0, 79),
     sb.from('predictions').select('award').eq('league_id', lid).eq('user_id', me),
     (q => V2 ? q.not('kind', 'in', `(${MZ_KINDS})`) : q)(sb.from('league_posts').select('*').eq('league_id', lid).is('reply_to', null)).order('created_at', { ascending:false }).range(0, 49),
-    sb.from('league_posts').select('*').eq('league_id', lid).in('kind', MZ_KINDS).gte('created_at', new Date(Date.now() - MZ_H * 36e5).toISOString()).order('created_at', { ascending:false }),
+    sb.from('league_posts').select('*').eq('league_id', lid).in('kind', MZ_KINDS).gte('created_at', new Date(Date.now() - 10 * 864e5).toISOString()).order('created_at', { ascending:false }),
     loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadCup(), loadIv(), loadRace(), loadReto(), loadBS(), (S.weekView = null, loadScores())
   ]);
-  const mkp = mp.data || [], posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
+  const hace = t => Date.now() - new Date(t) < MZ_H * 36e5, mkp = (mp.data || []).filter(p => p.kind === 'trade' ? !mzHecho(p) || hace(wkOf(p.data.week).locks_at) : hace(p.created_at)), posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
   const draftMsg = $('#wmsg')?.value || '';
   if(S.postFocus && !posts.slice(0, TT_N).some(p => p.id === S.postFocus)){   // un aviso puede llevar a un mensaje antiguo o a una respuesta plegada
     const par = posts.find(p => ((S.replies || {})[p.id] || []).some(r => r.id === S.postFocus));
@@ -4797,7 +4807,7 @@ async function renderHome(){
     .filter(x => x.relevance >= 3 || x.player_ids.some(id => T.owner[id])).slice(0, 7);
   const lineupSaved = !!T.lineup || !!T.prevLineup;
   S.homeAt = Date.now();
-  const mz = V2 ? mzCards(mkp) : [], anuncia = mkp.some(p => p.kind === 'signing' || p.kind === 'release');
+  const mz = V2 ? mzCards(mkp) : [], anuncia = mkp.some(p => p.kind === 'signing' || p.kind === 'release' || mzHecho(p));
   if(V2){ $('#tab').innerHTML = `
     ${negWarn()}${dnRes(mkp)}${ivCard()}${bsOn() ? BSQ.hoy() : ''}${retoCard()}${cupHome()}${finalCard(posts)}${raceCard()}
     ${gameTime2()}
