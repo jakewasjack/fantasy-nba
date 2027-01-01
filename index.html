@@ -152,13 +152,37 @@ html.droplock,html.droplock body{overflow:hidden;overscroll-behavior:none}
 .dbar .mpc-feel{margin:10px 0}
 .mpc input#dCap{flex:1 1 140px;margin:0;font-size:16px;background:#efede7;color:#1d1d1f;border-color:#b5b2a9}
 .beatpost{display:flex;gap:10px;align-items:center;margin-top:4px}
-.thread{margin-top:4px}
-.thread .reply{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;padding-left:8px;border-left:2px solid var(--line)}
-.thread .reply.ment-me{background:rgba(242,140,40,.08);margin-left:0;margin-right:0;padding:4px 8px}
-.thread .reply-btn{color:var(--muted);text-decoration:none;font-size:13px;margin-top:6px}
-.thread .reply-form{margin-top:8px}
-.thread .reply .rx{margin-top:2px}
-.thread .reply .rx button{padding:2px 8px;font-size:12px}
+/* Trash Talk: rejilla de avatar (36) y texto; el hilo cuelga de la columna de avatares */
+.ttl{list-style:none;margin:8px 0 0;padding:0}
+.ttl>li{padding:16px 0 8px;border-bottom:1px solid var(--ttline,var(--line))}
+.ttl>li.muted{padding:16px 0}
+.ttr{display:flex;gap:12px}
+.ttr>.av{width:36px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ttr>.av .ic{width:36px;height:36px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:var(--muted)}
+li.has>.ttr>.av::after{content:'';flex:1;width:2px;border-radius:2px;background:var(--ttline,var(--line))}
+.ttr>.tx{flex:1;min-width:0}
+.ttr .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;line-height:18px;color:var(--ttmut,var(--muted))}
+.ttr .hd b{color:var(--text)}
+.ttr .bd{margin-top:3px;font-size:15px;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
+html .ttr .rxa{flex:none;width:44px;height:44px;margin:-13px -13px -13px 0;padding:0;background:none!important;border:0;color:var(--ttmut,var(--muted));display:flex;align-items:center;justify-content:center}
+.ttr .act{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-height:40px}
+.ttr .act .imp{margin:0}
+html .ttr .act .rpb{background:none!important;border:0;padding:0;height:40px;font-size:13px;color:var(--ttmut,var(--muted))}
+.reply{padding:6px 0 4px}
+.reply>.av{padding-top:0}
+.reply .hd{padding-top:3px}
+.reply .bd{margin-top:2px}
+.reply .rx{padding:6px 0 2px}
+.thread .mas{display:flex;gap:12px}
+.thread .mas::before{content:'';width:36px;flex:none;background:repeating-linear-gradient(var(--ttline,var(--line)) 0 3px,transparent 3px 7px) center/2px 100% no-repeat}
+html .thread .mas button{background:none!important;border:0;padding:0;height:36px;font-size:13px;font-weight:600;color:var(--text)}
+.reply-form{display:flex;align-items:center;gap:12px;padding:6px 0 10px}
+.reply-form>.av{width:36px;flex:none;display:flex;justify-content:center}
+.ttf{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid transparent;border-radius:12px;padding:3px 3px 3px 12px}
+.ttf:focus-within{border-color:var(--border-default,var(--line))}
+html .ttf input{flex:1;min-width:0;width:auto;height:38px;margin:0;padding:0;border:0!important;outline:0;background:none!important;font-size:16px;color:var(--text)}
+html .ttf button{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:10px;background:var(--accent)!important;color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
+.ttme{display:flex;align-items:center;gap:12px}
 html.arclock,html.arclock body{overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .arcm,.arcm *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .arcm input{-webkit-user-select:text;user-select:text}
@@ -169,8 +193,7 @@ html.arclock,html.arclock body{overflow:hidden;overscroll-behavior:none;touch-ac
 .ment.me{background:rgba(242,140,40,.18);border-radius:6px;padding:0 4px}
 .mchips{display:flex;gap:6px;margin:0 0 8px}
 .mchips .ment{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
-li.ment-me{background:rgba(242,140,40,.08);margin:0 -14px;padding-left:14px;padding-right:14px}
-li.flash{animation:flash 1.6s ease-out}
+li.flash,.reply.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%{background:rgba(242,140,40,.35)}100%{background:transparent}}
 .chron .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--text);padding-bottom:4px;margin-bottom:10px}
 .chron .mast b{font-family:Georgia,'Times New Roman',serif;font-size:19px;letter-spacing:.02em;font-style:italic}
@@ -205,8 +228,6 @@ li.bd{display:block;background:var(--surface2);border:1px solid var(--line);bord
 .seg button{flex:1;background:transparent;color:var(--muted);padding:8px 6px;font-size:14px;border-radius:8px}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 0 0 1px var(--line)}
 .trib .cell{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-.wall{max-height:380px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  mask-image:linear-gradient(to bottom,#000 85%,transparent);-webkit-mask-image:linear-gradient(to bottom,#000 85%,transparent);padding-bottom:24px}
 .bell{position:relative;background:transparent;border:0;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .bellN{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--bad);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center}
 .ta{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:-6px 0 10px;overflow:hidden}
@@ -625,26 +646,26 @@ button.fr2:active{background:none;opacity:.7}
 .fr2 .m b{color:var(--greyscale-black100)}
 .note2{font:400 12px/1.3 var(--font-body);color:var(--greyscale-black80);margin:16px 0 0}
 .note2 b{color:var(--greyscale-black80)}
-.tt2 .mchips{margin:0 0 10px}
-.tt2 .mchips .ment{background:var(--bg-surface);border:1px solid var(--border-default);color:var(--greyscale-black80);font-weight:400;padding:4px 12px}
-.tt2 form{display:flex;gap:12px;align-items:center}
-.tt2 form input{height:40px;margin:0;border-radius:12px;padding:10px;font-size:15px;letter-spacing:-.24px;background:var(--greyscale-whitefff);border:1px solid var(--greyscale-black40)}
-.tt2 form input::placeholder{color:var(--greyscale-black60)}
-.wallbox{position:relative;margin-top:12px}
-html.skin2 .wallbox .wall{max-height:415px;padding:0 6px}
-.wallbox.more::after{content:'';position:absolute;left:0;right:0;bottom:0;height:88px;pointer-events:none;background:linear-gradient(to bottom,rgba(244,244,244,0) 34.7%,var(--greyscale-white100) 65.6%)}
-.wallbox .cap{position:absolute;left:0;right:0;bottom:6px;z-index:1;text-align:center;font:400 12px/1.3 var(--font-body);color:var(--greyscale-black60);pointer-events:none}
-.wallbox.more .wall{padding-bottom:70px}
-html.skin2 .wall .list>li{padding:10px;gap:8px;border-bottom:1px solid var(--greyscale-whitefff)}
-html.skin2 .wall .list>li>img, html.skin2 .wall .list>li>span[aria-hidden]{border-radius:8px !important}
-html.skin2 .wall .small.muted{font-size:12px;line-height:1.3;color:var(--greyscale-black60);letter-spacing:-.078px}
-html.skin2 .wall .small.muted b{color:var(--greyscale-black100) !important}
-html.skin2 .wall .grow>div:not(.small):not(.rx):not(.thread):not(.beatpost){font-size:14px;line-height:1.4;color:var(--greyscale-black80)}
-html.skin2 .rx{padding:6px 0 0;margin-top:4px}
-html.skin2 .rx button{background:var(--accentlight-orange15);border:1px solid var(--accent-default);color:var(--greyscale-black80);font-weight:510;font-size:13px;line-height:16.9px;padding:3px 9px;letter-spacing:-.078px}
+/* Trash Talk: banda blanca a sangre (la sombra pinta los lados sin crear scroll horizontal) */
+.tt2{--ttline:#ECECEC;--ttmut:#6B6B6B;margin-top:32px;padding:24px 0 8px;background:var(--bg-surface);box-shadow:0 0 0 100vmax var(--bg-surface);clip-path:inset(0 -100vmax)}
+.tt2 .t2{margin-top:0}
+.tt2 .mchips{display:none;margin:8px 0 0 48px}
+.tt2.esc .mchips{display:flex}
+.tt2 .mchips .ment{background:var(--bg-surface);border:1px solid var(--border-default);color:var(--greyscale-black80);font-weight:400;height:32px;padding:0 12px}
+.tt2 .ttf input::placeholder{color:var(--ttmut)}
+.tt2 .all{width:100%;height:48px;background:none!important;border:0;font-size:14px;font-weight:600}
+html.skin2 .rx{padding:0;margin:0}
+html.skin2 .reply .rx{padding:6px 0 2px}
+html.skin2 .rx.none{display:none}
+html.skin2 .rx button{background:var(--greyscale-white100);border:0;color:var(--greyscale-black80);font-size:13px;height:28px;padding:0 9px}
 html.skin2 .rx button.on{background:var(--rankings-mid50);color:var(--greyscale-black100)}
-html.skin2 .rx button.add{color:var(--greyscale-black40)}
-html.skin2 .wall .pill.accent{background:var(--greyscale-black100);border-color:var(--greyscale-black100);color:var(--greyscale-whitefff)}
+html.skin2 .imp button, html.skin2 .imp .who{height:28px;border:0;font-size:13px;font-weight:400;letter-spacing:0}
+html.skin2 .imp button{background:var(--greyscale-white100);color:var(--greyscale-black80);padding:0 10px}
+html.skin2 .imp button.on, html.skin2 .imp .who{background:rgba(214,69,69,.14);color:#A82E2E}
+.beatpost .sm{flex:none;white-space:nowrap}
+html.skin2 .rx.pick{background:var(--greyscale-white100);border-radius:12px;padding:4px;gap:2px;width:max-content;margin:6px 0}
+html.skin2 .rx.pick button{height:44px;padding:0;font-size:21px;border-radius:10px}
+html.skin2 .rx.pick button.on{background:var(--rankings-mid50)}
 .mk2 .list>li{align-items:flex-start;gap:10px;padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--greyscale-whitefff)}
 .mk2 .list>li:last-child{margin-bottom:0}
 .mk2 .list>li>span:first-child{font-size:32px !important;line-height:42px;width:32px;flex:none}
@@ -1955,7 +1976,7 @@ async function goTab(k){
     if(S.leaveWarn !== k){ S.leaveWarn = k; toast('Tienes cambios sin guardar. Pulsa Guardar, o vuelve a tocar la pestaña para salir y descartarlos.'); return; }
     S.lu = null;   // descartados: al volver se parte otra vez de la última alineación guardada
   }
-  dnStale(); S.leaveWarn = null; S.tab = k; render();
+  dnStale(); S.leaveWarn = null; if(k !== 'hoy') S.wallAll = false; S.tab = k; render();
 }
 window.addEventListener('beforeunload', e => { if(S.lu && S.lu.dirty && S.tab === 'equipo'){ e.preventDefault(); e.returnValue = ''; } });
 function luTouch(){ S.lu.dirty = true; drawTeam(); }
@@ -4289,8 +4310,8 @@ async function loadRx(){
 function rxBar(type, id){
   const k = type + ':' + id, r = (S.rx || {})[k] || { c:{}, mine:null }, open = S.rxOpen === k;
   const chips = RX.filter(e => r.c[e]).map(e => `<button class="${r.mine===e?'on':''}" onclick="doReact('${type}','${id}','${e}')">${e} ${r.c[e]}</button>`).join('');
-  const picker = open ? RX.map(e => `<button class="${r.mine===e?'on':''}" onclick="doReact('${type}','${id}','${e}')" aria-label="Reaccionar ${e}">${e}</button>`).join('') : `<button class="add" onclick="rxOpenAt('${type}','${id}')" aria-label="Reaccionar">☺ +</button>`;
-  return `<div class="rx${open ? ' pick' : ''}" data-rx="${k}">${open ? '' : chips}${picker}</div>`;
+  const picker = open ? RX.map(e => `<button class="${r.mine===e?'on':''}" onclick="doReact('${type}','${id}','${e}')" aria-label="Reaccionar ${e}">${e}</button>`).join('') : '';
+  return `<div class="rx${open ? ' pick' : chips ? '' : ' none'}" data-rx="${k}">${open ? '' : chips}${picker}</div>`;
 }
 function rxRedraw(){ if(S.view) return; if(S.tab === 'draft') renderDraft(); else if(S.tab === 'hoy') renderHome(); }
 // Repinta solo la barra de reacciones afectada: sin recargar la pantalla ni esperar a la red
@@ -4298,9 +4319,10 @@ function rxPaint(type, id){
   const k = type + ':' + id;
   document.querySelectorAll(`[data-rx="${CSS.escape(k)}"]`).forEach(el => { el.outerHTML = rxBar(type, id); });
 }
-function rxOpenAt(type, id){
-  const prev = S.rxOpen; S.rxOpen = type + ':' + id;
-  if(prev){ const [pt, ...pid] = prev.split(':'); rxPaint(pt, pid.join(':')); }
+const rxAdd = id => `<button class="rxa" onclick="rxOpenAt('post','${id}')" aria-label="Reaccionar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20.5 11.5a8.7 8.7 0 1 1-8-8M8.5 14.5c1.8 2 5.2 2 7 0M9 9.5v.5M15 9.5v.5M19 2.5v6M16 5.5h6"/></svg></button>`;
+function rxOpenAt(type, id){   // tocar otra vez el mismo icono lo cierra
+  const prev = S.rxOpen, k = type + ':' + id; S.rxOpen = prev === k ? null : k;
+  if(prev && prev !== k){ const [pt, ...pid] = prev.split(':'); rxPaint(pt, pid.join(':')); }
   rxPaint(type, id);
 }
 async function doReact(type, id, e){
@@ -4347,15 +4369,23 @@ async function tribunalCard(){
     <div class="trib">${cell('Impugnado del mes', data.impugnados || [], 'impugnadas')}${cell('Fiscal del mes', data.fiscales || [], 'impugnaciones')}</div>
     ${prevTxt}<p class="small muted" style="margin:8px 0 0">Se impugnan fichajes, acuerdos, récords del arcade y la victoria de cada jornada desde el Trash Talk. Lo tuyo no se puede impugnar.</p></div>`;
 }
+// «ahora», «12 min», «3 h», «ayer, 21:40» o la fecha
+function ttWhen(t){
+  const d = new Date(t), m = Math.floor((Date.now() - d) / 6e4), hm = d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' }), y = new Date(); y.setDate(y.getDate() - 1);
+  return m < 1 ? 'ahora' : m < 60 ? m + ' min' : d.toDateString() === new Date().toDateString() ? Math.floor(m / 60) + ' h' : d.toDateString() === y.toDateString() ? 'ayer, ' + hm : d.toLocaleDateString('es-ES', { day:'numeric', month:'short' }) + ', ' + hm;
+}
+const TT_LIGA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>';
+function ttPost(p, av, head, body){
+  return `<li id="post-${p.id}" class="${((S.replies || {})[p.id] || []).length ? 'has' : ''}"><div class="ttr"><div class="av">${av}</div><div class="tx"><div class="hd"><div>${head}</div>${rxAdd(p.id)}</div>${body}
+    <div class="act">${rxBar('post', p.id)}${impBar(p)}<button class="rpb" onclick="replyOpen(${p.id})">Responder</button></div></div></div>${threadHTML(p)}</li>`;
+}
 function postHTML(p){
-  const when = new Date(p.created_at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}), d = p.data || {};
+  const when = ttWhen(p.created_at), d = p.data || {};
   const team = uid => esc(member(uid).team);
-  if(p.kind === 'beat') return `<li id="post-${p.id}" style="align-items:flex-start">${avatar(p.user_id, 32)}<div class="grow"><div class="small muted"><b style="color:var(--text)">${team(p.user_id)}</b> · ${when}</div>
-    <div class="beatpost"><button class="sm" data-beat="${p.id}" onclick="beatPlay(${p.id})">▶ Escuchar</button><div><div class="name">${d.voice ? '🎤 Suelta barras' : '🎛️ Suelta un beat'}</div><div class="small muted">DROP · ${esc((DKITS[d.kit] || {}).name || d.kit)} · ${d.bpm} BPM · ${d.voice ? 'voz ' + esc((BFX[d.voice.fx] || (d.voice.fx === 'tel' ? 'megáfono' : 'normal')).toLowerCase()) : 'feel ' + Math.round((d.feel ?? .5) * 100) + ' %'}</div></div></div>
-    ${p.body ? `<div style="overflow-wrap:anywhere;margin-top:4px">${mentHTML(p.body)}</div>` : ''}${rxBar('post', p.id)}${threadHTML(p)}</div></li>`;
+  const who = `<b>${team(p.user_id)}</b> · ${when}`, body = p.body ? `<div class="bd">${mentHTML(p.body)}</div>` : '';
+  if(p.kind === 'beat') return ttPost(p, avatar(p.user_id, 36), who, `<div class="beatpost"><button class="sm" data-beat="${p.id}" onclick="beatPlay(${p.id})">▶ Escuchar</button><div><div class="name">${d.voice ? '🎤 Suelta barras' : '🎛️ Suelta un beat'}</div><div class="small muted">DROP · ${esc((DKITS[d.kit] || {}).name || d.kit)} · ${d.bpm} BPM · ${d.voice ? 'voz ' + esc((BFX[d.voice.fx] || (d.voice.fx === 'tel' ? 'megáfono' : 'normal')).toLowerCase()) : 'feel ' + Math.round((d.feel ?? .5) * 100) + ' %'}</div></div></div>${body}`);
   if(p.kind === 'press_special') return '';
-  if(p.kind === 'msg'){ const forMe = (d.mentions || []).includes(S.user.id) && p.user_id !== S.user.id;
-    return `<li id="post-${p.id}" class="${forMe ? 'ment-me' : ''}" style="align-items:flex-start">${avatar(p.user_id, 32)}<div class="grow"><div class="small muted"><b style="color:var(--text)">${team(p.user_id)}</b> · ${when}</div><div style="overflow-wrap:anywhere">${mentHTML(p.body)}</div>${rxBar('post', p.id)}${threadHTML(p)}</div></li>`; }
+  if(p.kind === 'msg') return ttPost(p, avatar(p.user_id, 36), who, body);
   let txt = '';
   if(p.kind === 'room_open') txt = `<b>${(d.users||[]).map(team).join(' y ')}</b> se pelean por <b>${pname(d.player)}</b>. Mesa de negociación abierta.`;
   else if(p.kind === 'deal') txt = `<b>Acuerdo alcanzado:</b> ${team(d.keeper)} se queda a <b>${pname(d.player)}</b>.`;
@@ -4376,7 +4406,9 @@ function postHTML(p){
   else if(p.kind === 'week_final') txt = `🏆 <b>Jornada ${d.week} · resultado final</b><br>${(d.rows || []).map(r => `${r.r}º ${team(r.u)} <b>${fmtP(r.t)}</b>`).join(' · ')}`;
   else if(p.kind === 'drafteados') txt = d.none ? `<b>Jornada ${d.week} cerrada sin quinteto de Drafteados.</b> Esta semana no hay millones.` : `<b>Quinteto Drafteados · jornada ${d.week}:</b> ${(d.players||[]).map(pname).join(', ')}. +1M de saldo por cada uno que tuvieras alineado. Jornada cerrada.`;
   else return '';
-  return `<li id="post-${p.id}" style="align-items:flex-start"><span class="pill accent" style="flex-shrink:0;margin-top:2px">Liga</span><div class="grow"><div>${txt}</div><div class="small muted">${when}</div>${rxBar('post', p.id)}${impBar(p)}${threadHTML(p)}</div></li>`;
+  // movimientos de la liga: el emoji del texto pasa a la columna del avatar
+  const em = txt.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+  return ttPost(p, `<span class="ic" aria-hidden="true">${em ? em[1] : TT_LIGA}</span>`, `<b>Liga</b> · ${when}`, `<div class="bd">${em ? txt.slice(em[0].length) : txt}</div>`);
 }
 // ---------- Respuestas en hilo del Trash Talk ----------
 async function loadReplies(ids){
@@ -4386,17 +4418,26 @@ async function loadReplies(ids){
 }
 function threadHTML(p){
   const rs = (S.replies || {})[p.id] || [], open = S.replyOpen === p.id, all = (S.threadAll || {})[p.id];
-  const shown = all ? rs : rs.slice(-2), hidden = rs.length - shown.length;
+  const shown = all ? rs : rs.slice(-1), hidden = rs.length - shown.length;
   return `<div class="thread" id="th-${p.id}">
-    ${hidden > 0 ? `<button class="lnk small" onclick="threadAll(${p.id})">Ver ${hidden} ${hidden === 1 ? 'respuesta más' : 'respuestas más'}</button>` : ''}
-    ${shown.map(r => { const forMe = (r.data?.mentions || []).includes(S.user.id) && r.user_id !== S.user.id;
-      return `<div class="reply ${forMe ? 'ment-me' : ''}" id="post-${r.id}">${avatar(r.user_id, 22)}<div class="grow"><div class="small muted"><b style="color:var(--text)">${esc(member(r.user_id).team)}</b> · ${new Date(r.created_at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
-        <div style="overflow-wrap:anywhere">${mentHTML(r.body)}</div>${rxBar('post', r.id)}</div></div>`; }).join('')}
-    ${open ? `<form class="row reply-form" onsubmit="replySend(event, ${p.id})"><input id="rp-${p.id}" enterkeyhint="send" autocomplete="off" maxlength="280" placeholder="Responde… (puedes mencionar con @)" style="margin:0" value="${esc((S.replyDraft || {})[p.id] || '')}"><button class="sm" style="flex:0 0 auto" ${S.replySending === p.id ? 'disabled' : ''}>Enviar</button></form>`
-      : `<button class="lnk small reply-btn" onclick="replyOpen(${p.id})">💬 ${rs.length ? 'Responder · ' + rs.length : 'Responder'}</button>`}
+    ${hidden > 0 ? `<div class="mas"><button onclick="threadAll(${p.id})">Ver ${hidden} ${hidden === 1 ? 'respuesta más' : 'respuestas más'}</button></div>` : ''}
+    ${shown.map(r => `<div class="ttr reply" id="post-${r.id}"><div class="av">${avatar(r.user_id, 24)}</div><div class="tx"><div class="hd"><div><b>${esc(member(r.user_id).team)}</b> · ${ttWhen(r.created_at)}</div>${rxAdd(r.id)}</div>
+        <div class="bd">${mentHTML(r.body)}</div>${rxBar('post', r.id)}</div></div>`).join('')}
+    ${open ? `<form class="reply-form" onsubmit="replySend(event, ${p.id})"><div class="av">${avatar(S.user.id, 24)}</div><div class="ttf"><input id="rp-${p.id}" aria-label="Respuesta" enterkeyhint="send" autocomplete="off" maxlength="280" placeholder="Responde… (menciona con @)" value="${esc((S.replyDraft || {})[p.id] || '')}"><button aria-label="Enviar respuesta" ${S.replySending === p.id ? 'disabled' : ''}>${TT_SEND}</button></div></form>` : ''}
   </div>`;
 }
-function threadPaint(id){ const el = $('#th-' + id), p = (S.wallPosts || []).find(x => x.id === id); if(el && p) el.outerHTML = threadHTML(p); }
+const TT_SEND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+// Muro de Hoy: lo último a la vista y el resto con «Ver todo», sin scroll propio
+const TT_N = 3;
+function wallHTML(posts){
+  const all = posts.map(p => [p.id, postHTML(p)]).filter(x => x[1]);
+  return `<ul class="ttl">${(S.wallAll ? all : all.slice(0, TT_N)).map(x => x[1]).join('') || '<li class="muted">El muro está vacío. Alguien tiene que tirar la primera piedra.</li>'}</ul>
+    ${all.length > TT_N ? `<button class="all" onclick="wallToggle()">${S.wallAll ? 'Ver menos' : 'Ver todo el Trash Talk'}</button>` : ''}`;
+}
+function wallPaint(){ const el = $('#ttw'); if(el) el.innerHTML = wallHTML(S.wallPosts || []); }
+function wallToggle(){ S.wallAll = !S.wallAll; wallPaint(); if(!S.wallAll) $('.tt2')?.scrollIntoView({ block:'start' }); }
+const wallForm = draft => `<div class="ttme">${avatar(S.user.id, 36)}<form id="wform" class="ttf"><input id="wmsg" aria-label="Mensaje para la liga" enterkeyhint="send" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draft)}" onfocus="this.closest('section')?.classList.add('esc')"><button aria-label="Enviar">${TT_SEND}</button></form></div>${mentChips()}`;
+function threadPaint(id){ const el = $('#th-' + id), p = (S.wallPosts || []).find(x => x.id === id); if(el && p){ el.closest('li')?.classList.toggle('has', !!((S.replies || {})[id] || []).length); el.outerHTML = threadHTML(p); } }
 function threadAll(id){ S.threadAll = S.threadAll || {}; S.threadAll[id] = true; threadPaint(id); }
 function replyOpen(id){
   const prev = S.replyOpen; S.replyOpen = id; if(prev && prev !== id) threadPaint(prev); threadPaint(id);
@@ -4668,7 +4709,12 @@ async function renderHome(){
     loadRx(), loadImp(), loadIntel(), loadRumors(), loadLastFinal(), loadCup(), loadIv(), loadRace(), loadReto(), loadBS(), (S.weekView = null, loadScores())
   ]);
   const posts = wl.data || []; S.wallPosts = posts; await loadReplies(posts.map(p => p.id));
-  const draftMsg = $('#wmsg')?.value || '', wallTop = document.querySelector('.wall')?.scrollTop || 0;
+  const draftMsg = $('#wmsg')?.value || '';
+  if(S.postFocus && !posts.slice(0, TT_N).some(p => p.id === S.postFocus)){   // un aviso puede llevar a un mensaje antiguo o a una respuesta plegada
+    const par = posts.find(p => ((S.replies || {})[p.id] || []).some(r => r.id === S.postFocus));
+    if(par) (S.threadAll = S.threadAll || {})[par.id] = true;
+    if(!par || !posts.slice(0, TT_N).includes(par)) S.wallAll = true;
+  }
   if(S.tab !== 'hoy') return;
   const preds = (pr.data || []).length, predOpen = S.league.predictions_close_at && new Date() < new Date(S.league.predictions_close_at);
   const rooms = {}; T.live.filter(t => t.status === 'negotiating').forEach(t => (rooms[t.player_in] = rooms[t.player_in] || []).push(t));
@@ -4692,9 +4738,7 @@ async function renderHome(){
     ${gameTime2()}
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="b2 s" onclick="goTab('pred')">Completar</button></div>` : ''}
     <section class="tt2"><h2 class="t2">Trash Talk</h2>
-      ${mentChips()}<form id="wform"><input id="wmsg" enterkeyhint="send" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draftMsg)}"><button class="b2" style="flex:none">Enviar</button></form>
-      <div class="wallbox ${posts.length > 4 ? 'more' : ''}"><div class="wall"><ul class="list">${posts.map(postHTML).join('') || '<li class="muted">El muro está vacío. Alguien tiene que tirar la primera piedra.</li>'}</ul></div>
-        ${posts.length > 4 ? `<div class="cap">Desliza dentro del muro para ver más · ${posts.length} mensajes</div>` : ''}</div></section>
+      ${wallForm(draftMsg)}<div id="ttw">${wallHTML(posts)}</div></section>
     <section class="mk2"><h2 class="t2">Mercado</h2><ul class="list">${mkRows}</ul>
       <div class="brow"><button class="b2" onclick="goTab('mercado')">Ir al mercado</button><button class="b2 sec" onclick="goTab('equipo')">Ver mi plantilla</button></div></section>
     <section class="nba2"><h2 class="t2">Movimientos NBA</h2><ul class="list">
@@ -4717,9 +4761,7 @@ async function renderHome(){
     ${predOpen && preds < 6 ? `<div class="card between"><div><div class="name">Pedradas de temporada</div><div class="small muted">Llevas ${preds} de 6 · 3 puntos por acierto</div></div><button class="sm" onclick="S.tab='pred';render()">Completar</button></div>` : ''}
     <h2>Trash Talk</h2>
     <div class="card" style="padding:10px 14px">
-      ${mentChips()}<form id="wform" class="row"><input id="wmsg" enterkeyhint="send" maxlength="280" placeholder="Suelta algo a la liga…" value="${esc(draftMsg)}" style="margin:0"><button class="sm" style="flex:0 0 auto">Enviar</button></form>
-      <div class="wall"><ul class="list" style="margin-top:6px">${posts.map(postHTML).join('') || '<li class="muted">El muro está vacío. Alguien tiene que tirar la primera piedra.</li>'}</ul></div>
-      ${posts.length > 4 ? `<p class="small muted" style="margin:6px 0 0;text-align:center">Desliza dentro del muro para ver más · ${posts.length} mensajes</p>` : ''}
+      ${wallForm(draftMsg)}<div id="ttw">${wallHTML(posts)}</div>
     </div>
     <h2>Mercado</h2>
     <div class="card" style="padding:4px 14px"><ul class="list">
@@ -4738,7 +4780,6 @@ async function renderHome(){
         <div class="small muted">${new Date(x.happened_at).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}${x.tags.length ? ' · ' + x.tags.map(t => `<b style="color:${t.tag==='tuyo'?'var(--accent)':'var(--text)'}">${pname(t.id)}: ${t.tag}</b>`).join(' · ') : ''}</div></div></li>`).join('') || '<li class="muted">Sin movimientos relevantes.</li>'}
     </ul></div>`;
   $('#wform').onsubmit = wallSend;
-  const wEl = document.querySelector('.wall'); if(wEl) wEl.scrollTop = wallTop;
   if(S.postFocus){ const el = $('#post-' + S.postFocus); S.postFocus = null; if(el){ el.scrollIntoView({ behavior:'smooth', block:'center' }); el.classList.add('flash'); } }
   stopTick();
   if(T.week) S.tick = setInterval(() => { const el = $('#cd'); if(!el || S.tab !== 'hoy') return stopTick(); el.textContent = countdown(new Date(T.week.locks_at) - Date.now()); }, 1000);
